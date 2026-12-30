@@ -867,6 +867,14 @@ Il2CppObject* localNetPlayer() {
     return nullptr;
 }
 
+// The NetPlayer of another live rig, or null if the rig is gone, local, or has no valid owner.
+Il2CppObject* otherRigOwner(Il2CppObject* rig, Il2CppObject* mine, Il2CppObject* localPlayer) {
+    if (!isRigObject(rig) || rig == mine) return nullptr;
+    auto* creator = rigCreator(rig);
+    if (!creator || creator == localPlayer || netBool(creator, netIsLocalGetter)) return nullptr;
+    return creator;
+}
+
 // Calls GameMode.ReportTag(NetPlayer). The method itself checks that you are in a room and
 // sends RPC_ReportTag through the active GameModeSerializer; the master then validates the tag.
 bool reportTagPlayer(Il2CppObject* player) {
@@ -908,9 +916,8 @@ std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDi
     std::optional<TagCandidate> best;
     float bestScore = 1e9f;
     for (auto* rig : rigs) {
-        if (!rig || rig == mine || !isAlive(rig)) continue;
-        auto* creator = rigCreator(rig);
-        if (!creator || creator == localPlayer || netBool(creator, netIsLocalGetter)) continue;
+        auto* creator = otherRigOwner(rig, mine, localPlayer);
+        if (!creator) continue;
         auto bodyPose = poseOf(call(componentGetTransform, rig));
         if (!bodyPose) continue;
         Vec3 at = bodyPose->pos;
@@ -940,8 +947,8 @@ std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDi
 
 bool tagReady() {
     if (!has(Need::Tag)) return false;
-    auto state = localTaggedState();
-    return state ? *state : true;  // no LocalIsTagged in this build: try anyway, the game/server decides
+    if (!tagLocalTaggedMethod) return true;  // no local check in this build: let the game/server decide
+    return localTaggedState().value_or(false);  // a failed call must not turn the dot green or send RPCs
 }
 
 std::optional<Vec3> tagTarget(Vec3 from, Vec3 direction, float maxDistance) {
@@ -962,9 +969,8 @@ int reportTagsNear(Vec3 from, float maxDistance) {
     auto* localPlayer = localNetPlayer();
     int tagged = 0;
     for (auto* rig : rigs) {
-        if (!rig || rig == mine || !isAlive(rig)) continue;
-        auto* creator = rigCreator(rig);
-        if (!creator || creator == localPlayer || netBool(creator, netIsLocalGetter)) continue;
+        auto* creator = otherRigOwner(rig, mine, localPlayer);
+        if (!creator) continue;
         auto bodyPose = poseOf(call(componentGetTransform, rig));
         if (!bodyPose || length(bodyPose->pos - from) > maxDistance) continue;
         // The game's own server check compares rig roots, so the same distance is used here.
@@ -1034,9 +1040,8 @@ std::vector<PlayerLabel> playerPlatforms() {
     auto* localPlayer = localNetPlayer();
     for (auto* rig : rigs) {
         if (out.size() >= 24) break;
-        if (!rig || rig == mine || !isAlive(rig)) continue;
-        auto* creator = rigCreator(rig);
-        if (!creator || creator == localPlayer || netBool(creator, netIsLocalGetter)) continue;
+        auto* creator = otherRigOwner(rig, mine, localPlayer);
+        if (!creator) continue;
         auto bodyPose = poseOf(call(componentGetTransform, rig));
         if (!bodyPose) continue;
         Vec3 at = bodyPose->pos + Vec3{0, 1.15f, 0};
@@ -1064,9 +1069,8 @@ std::vector<PlayerBones> playerBones() {
     };
     for (auto* rig : rigs) {
         if (out.size() >= 24) break;
-        if (!rig || rig == mine || !isAlive(rig)) continue;
-        auto* creator = rigCreator(rig);
-        if (!creator || creator == localPlayer || netBool(creator, netIsLocalGetter)) continue;
+        auto* creator = otherRigOwner(rig, mine, localPlayer);
+        if (!creator) continue;
         auto bodyPose = poseOf(call(componentGetTransform, rig));
         if (!bodyPose) continue;
         PlayerBones b;

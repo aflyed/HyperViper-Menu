@@ -113,11 +113,13 @@ jobs:
 
           Root is required. If Android says the app was not installed, uninstall the old HyperViper Root Menu first and install again (new signing key). These Tag changes are tested on the PC test game, not yet in a live Quest game.
           EOF
+          TITLE="HyperViper Root Menu $TAG (Build $BUILD)"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/HyperViper-Launcher.apk --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
           else
             gh release create "$TAG" dist/HyperViper-Launcher.apk --target "$GITHUB_SHA" \
-              --title "HyperViper Root Menu $TAG (Build $BUILD)" --notes-file /tmp/notes.md
+              --title "$TITLE" --notes-file /tmp/notes.md
           fi
 
       - name: Upload build artifact
