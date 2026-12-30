@@ -441,17 +441,20 @@ The source is published on GitHub in this repository (public, branch `main`).
 
 The built APK is attached to the [latest release](../../releases/latest):
 
-    HyperViper-Launcher.apk (36,996,141 bytes, build 51209ef)
-    SHA-256 f2c66ff20ef4eae1bc1ca44e0f8021966f6edd5cda91d0357b126038847a36bc
+    HyperViper-Launcher.apk (36,996,141 bytes, build 3820f60)
+    SHA-256 2e601c6160aacc931aa5971f4613bd1ff5b9d9aa74fff38120238138d2a6bfc3
 
-Release `v1.0.5` adds **Info ESP** (platform and FPS labels above every other player, also
+Release `v1.0.6` fixes **Tag Gun** (its wall raycast rejected targets when it hit the other
+player's own collider), adds **Tag Self** to the **Tag** category (makes you It or infected right
+away as host) and updates the launcher's About credits (authors and the aflyed GitHub repo).
+Release `v1.0.5` added **Info ESP** (platform and FPS labels above every other player, also
 through walls) and the headset-log lines for the label shader and the FPS probes. Release `v1.0.4`
 added host (master client) direct tagging with `GorillaTagManager` up to 24 m, the Tag page
 footer diagnostics (`host=`, `mgr=`, `it=`) and the new default menu theme. Release `v1.0.3`
 added saved spots, the saved soundboard pick, Ball Cannon, Companion Cube and Fireworks, and kept
 the Tag fixes from `v1.0.2`. Releases from `v1.0.3` on are signed with the build key saved in the
 GitHub Actions secrets; the older `v1.0.0` APK used a different key, so uninstall it before
-installing `v1.0.5`.
+installing `v1.0.6`.
 
 To push later changes, save a GitHub token with `repo` scope as `GITHUB_TOKEN` (in Freebuff under
 Settings -> Project settings -> Secrets, or in your shell) and run from `quest-mod`:
