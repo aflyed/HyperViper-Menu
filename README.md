@@ -7,9 +7,11 @@ search with a keyboard, and **three languages: English, Deutsch and Español**.
 
 This build adds:
 
-- **Tag Gun fixed**: it no longer loses its target when the aim ray touches the other player's own
-  collider. It now picks the nearest monkey along your aim line, the same way Auto Tag picks
-  nearby ones.
+- **Tag Gun**: picks its target like Auto Tag picks nearby players (nearest to the aim line, no
+  wall check) and writes what it sees to the headset log: `tag gun aim:` every 2 s while you aim,
+  `tag gun click:` on every trigger pull and `tag gun: trigger without grip` when right grip is
+  not held. The cause of "Tag Gun does nothing" in the live game is not confirmed yet; the log
+  shows where it stops. See "Tag tools" below.
 - **Tag Self** in **Tag**: press it to make yourself It (or infected) right away. Works as host
   (master client), like the other direct Tag mods. See "Tag tools" below.
 - **Info ESP** in **Effects**: draws the platform (**Steam** or **Meta**) and the current FPS of every
@@ -115,11 +117,20 @@ How the tag tools work in this build:
 - The rig owner is read from `VRRig.Creator` (or the `creator` field) and must be a real
   `NetPlayer`. The local player and players who are not in the room are skipped.
 - Tag Gun picks the non-local `VRRig` nearest the aim line (chest height, with a small aim
-  tolerance), up to 6 m (24 m as host). It does not cast a physics ray to look for walls: that ray
-  also hit the other player's own collider and made Tag Gun refuse valid targets (fixed in
-  v1.0.6). Tag Blast, Auto Tag and Tag Self do not check walls either; the game/server still
+  tolerance), up to 6 m (24 m as host). It does not cast a physics ray to look for walls: a wall
+  or prop between you and the player no longer hides the target. (The ray used the player's
+  movement layers and only hit map geometry, so it was not the confirmed cause of the live
+  problem.) Tag Blast, Auto Tag and Tag Self do not check walls either; the game/server still
   validates every tag. Tag Blast and Auto Tag tag every other valid rig whose root is within 6 m
   of you (24 m as host).
+- Tag Gun logs what it sees to the headset log. `tag gun aim: target=... others=... cone=...
+  best=(along=... across=... limit=...) nearest=(dist=... along=... across=...) wall=... ready=...
+  host=...` appears once every 2 seconds while you hold right grip. `nearest` is the other player
+  closest to your hand: `along` is how far that player is along your aim ray (negative means
+  behind you) and `across` is the distance from the ray. `best` is the player the gun picked, if
+  any. `tag gun click: ready=... found=... report=... reach=... host=... direct=...` appears on
+  every trigger pull. `tag gun: trigger without grip ...` means right trigger was pulled without
+  holding right grip.
 - Tag Self calls `GorillaTagManager.AddInfectedPlayer(localPlayer)` (or `ChangeCurrentIt` in "It"
   mode) as host, with the same checks as the other direct tags. It logs
   `tag self: host=1 mgr=1 direct=1 local=1 -> 1` when it runs.
@@ -141,9 +152,13 @@ Limits:
   private lobby and check the Tag page footer: it should show `host=1 mgr=1 ... direct=1`.
 - **Tag Self works only as host.** `ReportTag` is refused by the master client for self tags
   (you must be It, or infected, to tag someone), and `AddInfectedPlayer` / `ChangeCurrentIt` only
-  do anything on the master client. It was not run in a live game.
-- **The Tag Gun fix is untested in a live game.** The PC tests cover the mod and its aim/dot
-  behavior, but the old wall raycast against other players' colliders could not be replayed here.
+  do anything on the master client. As host alone in an Infection round, Tag Self infects the last
+  player who is not infected, so the game's own rule ends the round and starts a new one. It was
+  not run in a live game.
+- **The Tag Gun problem is not confirmed fixed.** v1.0.6 removed its wall raycast and the extra
+  range check; v1.0.7 adds the `tag gun` log lines. The PC tests cover the mod and its aim/dot
+  behavior, but the live target scan cannot be replayed here. If Tag Gun still does nothing, send
+  the `tag gun aim:` and `tag gun click:` lines from the headset log.
 - A game update can still change how tagging works in a way the exact signature check cannot
   follow.
 - They are not instant-tag: they do not teleport your rig onto the target. Out-of-range targets do

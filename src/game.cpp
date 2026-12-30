@@ -5,6 +5,7 @@
 #include <array>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <string>
 #include <unordered_map>
@@ -1041,8 +1042,17 @@ std::optional<bool> localTaggedState() {
 
 struct TagCandidate { Il2CppObject* player; Vec3 at; };
 
+// What one Tag Gun aim scan saw, for the headset log.
+struct TagAimInfo {
+    int others = 0;                    // other live rigs with a pose
+    int inCone = 0;                    // rigs inside the aim cone and reach
+    float bestAlong = -1, bestAcross = -1, bestLimit = -1;  // best rig in the cone
+    float nearDist = -1, nearAlong = -1, nearAcross = -1;   // rig nearest to the hand
+    float wall = -1;                   // first wall on the movement layers along the aim ray
+};
+
 // Finds the other rig closest to the aim line. The game still checks whether a tag is allowed.
-std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDistance) {
+std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDistance, TagAimInfo* info = nullptr) {
     if (!has(Need::Tag) || maxDistance <= 0) return std::nullopt;
     float d = length(direction);
     if (d < 1e-4f) return std::nullopt;
@@ -1051,9 +1061,12 @@ std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDi
     if (rigs.empty()) return std::nullopt;
     auto* mine = localRigObject();
     auto* localPlayer = localNetPlayer();
-    // No wall check: a physics ray also hits the other player's own collider, and that made Tag Gun
-    // reject valid targets. Tag Blast and Auto Tag do not check walls either; the game still
-    // validates every tag.
+    // No wall check for picking the target: Tag Gun picks the other monkey nearest the aim line,
+    // like Auto Tag picks everyone near you (the game still validates every tag). The ray only hits
+    // map geometry on the player's movement layers; it is measured for the log only.
+    if (info) {
+        if (auto wall = raycast(from, direction, maxDistance)) info->wall = length(*wall - from);
+    }
     std::optional<TagCandidate> best;
     float bestScore = 1e9f;
     for (auto* rig : rigs) {
@@ -1072,14 +1085,21 @@ std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDi
         }
         Vec3 rel = at - from;
         float along = dot(rel, direction);
-        if (along < 0.25f || along > maxDistance) continue;
         float across = length(rel - direction * along);
+        if (info) {
+            info->others++;
+            float dist = length(rel);
+            if (info->nearDist < 0 || dist < info->nearDist) info->nearDist = dist, info->nearAlong = along, info->nearAcross = across;
+        }
+        if (along < 0.25f || along > maxDistance) continue;
         float near = 0.7f + along * 0.05f;  // how far off the aim line can still hit
         if (across > near) continue;
+        if (info) info->inCone++;
         float score = across / near + along * 0.002f;
         if (score < bestScore) {
             bestScore = score;
             best = TagCandidate{creator, at};
+            if (info) info->bestAlong = along, info->bestAcross = across, info->bestLimit = near;
         }
     }
     return best;
@@ -1100,10 +1120,27 @@ std::optional<Vec3> tagTarget(Vec3 from, Vec3 direction, float maxDistance) {
     return target ? std::optional<Vec3>(target->at) : std::nullopt;
 }
 
+// One log line about what Tag Gun sees along the aim ray: the target in the cone, the rig nearest
+// to the hand (also when it is behind you) and the first wall on the movement layers.
+std::string tagAimReport(Vec3 from, Vec3 direction, float maxDistance) {
+    TagAimInfo info;
+    auto target = findTagTarget(from, direction, maxDistance, &info);
+    char b[220];
+    std::snprintf(b, sizeof b,
+                  "target=%d others=%d cone=%d best=(along=%.2f across=%.2f limit=%.2f) nearest=(dist=%.2f along=%.2f across=%.2f) wall=%.2f",
+                  target ? 1 : 0, info.others, info.inCone, info.bestAlong, info.bestAcross, info.bestLimit, info.nearDist, info.nearAlong,
+                  info.nearAcross, info.wall);
+    return b;
+}
+
 bool reportTag(Vec3 from, Vec3 direction, float maxDistance) {
-    if (!tagReady()) return false;
+    bool ready = tagReady();
+    std::string aim = tagAimReport(from, direction, maxDistance);
     auto target = findTagTarget(from, direction, maxDistance);
-    return target && reportTagPlayer(target->player);
+    bool ok = ready && target && reportTagPlayer(target->player);
+    LOGI("tag gun click: ready=%d found=%d report=%d reach=%.1f host=%d direct=%d %s", ready ? 1 : 0, target ? 1 : 0, ok ? 1 : 0,
+         maxDistance, isMasterClient() ? 1 : 0, tagDirectReady() ? 1 : 0, aim.c_str());
+    return ok;
 }
 
 int reportTagsNear(Vec3 from, float maxDistance) {
@@ -1128,9 +1165,11 @@ int reportTagsNear(Vec3 from, float maxDistance) {
 bool tagSelf() {
     if (!has(Need::Tag)) return false;
     auto* local = localNetPlayer();
-    bool ok = local && isNetPlayerObject(local) && tagDirectActive() && directTagPlayer(local);
+    bool localOk = local && isNetPlayerObject(local);
+    bool active = tagDirectActive();
+    bool ok = localOk && active && directTagPlayer(local);
     LOGI("tag self: host=%d mgr=%d direct=%d local=%d -> %d", isMasterClient() ? 1 : 0, activeTagManager() ? 1 : 0,
-         tagDirectReady() ? 1 : 0, local ? 1 : 0, ok ? 1 : 0);
+         tagDirectReady() ? 1 : 0, localOk ? 1 : 0, ok ? 1 : 0);
     return ok;
 }
 

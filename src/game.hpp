@@ -63,6 +63,8 @@ std::optional<Vec3> tagTarget(Vec3 from, Vec3 direction, float maxDistance);
 bool tagReady();
 float tagRange();  // 6 m normally, 24 m as master client with direct tagging
 bool reportTag(Vec3 from, Vec3 direction, float maxDistance);
+// What Tag Gun sees along the aim ray, as one line for the headset log (target, nearest rig, wall).
+std::string tagAimReport(Vec3 from, Vec3 direction, float maxDistance);
 // Tag Blast and Auto Tag: reports a tag for every other monkey within `maxDistance` of `from`.
 // Does nothing unless the game says you are tagged (It), or you are master client. Returns how many tags were reported.
 int reportTagsNear(Vec3 from, float maxDistance);

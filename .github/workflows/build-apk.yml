@@ -101,17 +101,17 @@ jobs:
           Menu build: \`$BUILD\`
 
           Changes in this build:
-          - **Tag Gun fixed**: it no longer loses its target when the aim ray touches the other player's own collider. It now picks the nearest monkey along your aim line, like Auto Tag picks nearby ones; the game still validates the tag.
-          - **New Tag Self** in the Tag category: press it to make yourself It (or infected) right away. Works as host (master client), like the other direct Tag mods; in other lobbies the game refuses self tags.
-          - **Launcher credits**: the About card now names the authors (ii's Stupid Menu by Goldentrophy Software, HyperViper Menu by Amogususer227, published by aflyed on GitHub) and lists Tag Self and Info ESP.
-          - Keeps Info ESP from v1.0.5 and the host (master client) Tag mods and new menu theme from v1.0.4.
+          - **Tag Gun diagnostics**: Tag Gun now writes what it sees to the headset log — `tag gun aim: ...` every 2 s while you hold right grip, `tag gun click: ...` on every trigger pull, and `tag gun: trigger without grip` when right grip is not held.
+          - **Tag Gun** picks the nearest player along the aim line without a wall raycast, and the aim dot and the click use the same range rule. The cause of "Tag Gun does nothing" is not confirmed yet; the log lines show where it stops.
+          - **Tag Self** (from v1.0.6) stays: makes you It (or infected) as host; logs `tag self: host=1 mgr=1 direct=1 local=1 -> 1`.
+          - Launcher credits from v1.0.6 stay (authors, aflyed GitHub repo, Tag Self and Info ESP listed), plus Info ESP from v1.0.5.
 
           APK:
           - File: \`HyperViper-Launcher.apk\`
           - Size: $SIZE bytes
           - SHA-256: \`$HASH\`
 
-          Root is required. The Tag changes and Info ESP are tested on the PC test game, not yet in a live Quest game. Tag Gun and Tag Self work best as host (master client) in a private lobby; if nothing happens, the Tag page footer shows \`host=\`, \`mgr=\`, \`it=\` and \`direct=\`. The headset log gets \`tag self: host=1 mgr=1 direct=1 local=1 -> 1\` when Tag Self runs.
+          Root is required. The Tag changes and Info ESP are tested on the PC test game, not yet in a live Quest game. If Tag Gun still does nothing, check the headset log for \`tag gun aim:\` and \`tag gun click:\` lines. Tag Self works as host (master client); the Tag page footer shows \`host=\`, \`mgr=\`, \`it=\` and \`direct=\`.
           EOF
           TITLE="HyperViper Root Menu $TAG (Build $BUILD)"
           if gh release view "$TAG" >/dev/null 2>&1; then

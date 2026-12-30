@@ -111,6 +111,7 @@ std::optional<Vec3> tagTarget(Vec3 from, Vec3 d, float far) {
     if (sim::tagTargetNone || far < 1.0f) return std::nullopt;
     return from + normalized(d) * std::min(far, 5.0f);
 }
+std::string tagAimReport(Vec3, Vec3, float) { return "aim test"; }
 bool reportTag(Vec3 from, Vec3 d, float far) {
     if (!sim::tagged) return false;
     auto t = tagTarget(from, d, far);

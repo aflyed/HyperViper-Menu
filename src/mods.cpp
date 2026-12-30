@@ -1333,8 +1333,21 @@ std::vector<Category> build() {
 
     all.push_back({"Tag", {
         toggle("Tag Gun [RG + RT]", Need::Tag, [](Frame& f) {
-            // reportTag does the range check along the aim ray from the hand, the same way Auto Tag works.
-            if (tagGunState.aim(f) && tagGunState.clicked &&
+            tagGunState.aim(f);
+            static double lastLog = -10;
+            // What the gun sees goes to the headset log: every click (inside reportTag), every 2 s
+            // while aiming, and a trigger pull without grip.
+            if (tagGunState.clicked && !tagGunState.visible) {
+                LOGI("tag gun: trigger without grip (hold right grip to aim; gripless=%d gunLeft=%d)", menuSettings.gripless ? 1 : 0,
+                     menuSettings.gunLeft ? 1 : 0);
+            } else if (tagGunState.visible && !tagGunState.clicked && f.time - lastLog >= 2.0) {
+                lastLog = f.time;
+                LOGI("tag gun aim: %s ready=%d host=%d",
+                     game::tagAimReport(tagGunState.hand.pos, pointing(tagGunState.hand), game::tagRange()).c_str(), game::tagReady() ? 1 : 0,
+                     game::tagHost() ? 1 : 0);
+            }
+            // reportTag logs the click and does the range check along the aim ray from the hand.
+            if (tagGunState.clicked && tagGunState.visible &&
                 game::reportTag(tagGunState.hand.pos, pointing(tagGunState.hand), game::tagRange()))
                 game::vibrate(menuSettings.gunLeft, 1, 0.15f);
         }, [] { tagGunState.clear(); tagGunState = {}; }),
