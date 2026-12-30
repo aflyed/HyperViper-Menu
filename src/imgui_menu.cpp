@@ -342,4 +342,45 @@ void mesh(game::PanelMesh& out) {
     // What is left over from a fuller page
     std::fill(out.triangles.begin() + static_cast<long>(points), out.triangles.end(), 0);
 }
+
+Picture const& letters() {
+    static Picture picture = start();
+    return picture;
+}
+
+void labelMesh(game::PanelMesh& out, std::vector<Label> const& items, Vec3 eye) {
+    out.at.clear(), out.uv.clear(), out.color.clear(), out.triangles.clear();
+    if (!normal || items.empty()) return;
+    ImFontBaked* baked = normal->GetFontBaked(27.0f);  // the size `normal` was added with
+    if (!baked) return;
+    constexpr float kLine = 27.0f, kHeight = 0.075f;  // font pixels per line, world height of a line
+    for (auto const& item : items) {
+        Vec3 to = item.at - eye;
+        if (item.text.empty() || length(to) < 0.05f) continue;
+        Quat face = lookAlong(to);  // same as the world text labels: reads left to right, up is up
+        Vec3 across = rotate(face, {1, 0, 0}), up = rotate(face, {0, 1, 0});
+        float s = kHeight / kLine, width = 0;
+        for (unsigned char c : item.text) width += baked->FindGlyph(static_cast<ImWchar>(c))->AdvanceX;
+        float x = -width * s / 2, top = kHeight / 2;
+        for (unsigned char c : item.text) {
+            ImFontGlyph const* g = baked->FindGlyph(static_cast<ImWchar>(c));
+            if (!g) continue;
+            if (g->Visible) {  // spaces and missing glyphs have no pixels
+                float l = x + g->X0 * s, r = x + g->X1 * s, t = top - g->Y0 * s, b = top - g->Y1 * s;
+                auto corner = [&](float cx, float cy, float u, float v) {
+                    out.at.push_back(item.at + across * cx + up * cy);
+                    out.uv.push_back({u, v});
+                    out.color.push_back(item.color);
+                };
+                int i = static_cast<int>(out.at.size());
+                corner(l, t, g->U0, g->V0);
+                corner(r, t, g->U1, g->V0);
+                corner(r, b, g->U1, g->V1);
+                corner(l, b, g->U0, g->V1);
+                for (int k : {0, 1, 2, 0, 2, 3}) out.triangles.push_back(i + k);
+            }
+            x += g->AdvanceX * s;
+        }
+    }
+}
 }  // namespace imgui_menu

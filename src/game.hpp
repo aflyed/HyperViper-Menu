@@ -69,6 +69,9 @@ int reportTagsNear(Vec3 from, float maxDistance);
 // through whatever platform getter this game build has; if none matches, the label is "?".
 struct PlayerLabel { Vec3 at; std::string platform; };
 std::vector<PlayerLabel> playerPlatforms();
+// Other players with their platform and their frame rate (FPS, -1 if the game does not sync it), for Info ESP.
+struct PlayerInfo { Vec3 at; std::string platform; int fps = -1; };
+std::vector<PlayerInfo> playerInfos();
 // Other players' skeleton points (root, head, hands), for the bone ESP. Uses approximate
 // hand positions when this game build has no hand mapping.
 struct PlayerBones { Vec3 root, head, left, right; std::string platform; };
@@ -176,7 +179,8 @@ struct PanelMesh {
 class Panel {
 public:
     // `pixels` is width*height*4 bytes. False if this version of the game can't show it.
-    bool create(unsigned char const* pixels, int width, int height);
+    // With `overWalls`, the triangles ignore depth and draw over walls and players.
+    bool create(unsigned char const* pixels, int width, int height, bool overWalls = false);
     bool alive() const;
     void setMesh(PanelMesh const& mesh);
     void setPose(Pose p, float scale);

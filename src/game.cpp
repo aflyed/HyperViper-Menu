@@ -73,8 +73,8 @@ F bendPlayer, bendCan, bendUsing, bendBody, bendLeft, bendRight, bendShoulders;
 enum { kNotYet, kHooked, kFailed } rigHook = kNotYet;
 C tmpClass, rigidbodyClass, audioSourceClass;
 // For the ImGui Menu
-M materialCtor, materialTexture, materialQueue, rendererSetMaterial, rendererOrder, colorSpace;
-M meshCtor, meshAt, meshUv, meshColor, meshColor32, meshTriangles, meshSetTriangles, meshDynamic, filterMesh;
+M materialCtor, materialTexture, materialQueue, materialSetInt, rendererSetMaterial, rendererOrder, colorSpace;
+M meshCtor, meshAt, meshUv, meshColor, meshColor32, meshTriangles, meshSetTriangles, meshDynamic, meshRecalcBounds, filterMesh;
 M textureCtor, texturePixels, texturePixelsLevel, textureColors, textureRaw, textureApply, textureApply2;
 C materialClass, meshRendererClass, filterClass, meshClass, textureClass, vec3Class, vec2Class, colorClass, color32Class, intClass, byteClass;
 bool panelReady = false;
@@ -156,7 +156,7 @@ void fill(Il2CppObject* array, std::vector<T> const& from) { std::memcpy(il2cpp:
 // Everything the ImGui Menu is drawn with. Without it, only that setting is lost.
 bool findPanel() {
     using il2cpp::findClass, il2cpp::findMethod;
-    constexpr auto INT = "System.Int32", BOOL = "System.Boolean";
+    constexpr auto INT = "System.Int32", BOOL = "System.Boolean", STR = "System.String";
     bool ok = shaderFind && goCtor && goAddComponent && goSetActive && dontDestroy;
     auto need = [&ok](auto& slot, auto* found) { slot = found; ok = ok && found; };
     auto unity = [](char const* name) { return findClass(kCore, "UnityEngine", name); };
@@ -174,6 +174,8 @@ bool findPanel() {
     need(materialCtor, findMethod(materialClass, ".ctor", {"UnityEngine.Shader"}));
     need(materialTexture, findMethod(materialClass, "set_mainTexture", {"UnityEngine.Texture"}));
     materialQueue = findMethod(materialClass, "set_renderQueue", {INT});
+    materialSetInt = findMethod(materialClass, "SetInt", {STR, INT});
+    meshRecalcBounds = findMethod(meshClass, "RecalculateBounds");
     rendererSetMaterial = findMethod(rendererClass, "set_sharedMaterial", {"UnityEngine.Material"});
     if (!rendererSetMaterial) need(rendererSetMaterial, findMethod(rendererClass, "set_material", {"UnityEngine.Material"}));
     rendererOrder = findMethod(rendererClass, "set_sortingOrder", {INT});
@@ -1180,10 +1182,78 @@ struct PlatformProbe {
         return "?";
     }
 } platformProbe;
+
+// Reads a number field of any simple type (short, int, byte, float...) into an int.
+bool readNumber(Il2CppObject* obj, FieldInfo* f, std::string const& type, int& out) {
+    if (type == "System.Int16") { int16_t v{}; il2cpp::readField(obj, f, &v); out = v; return true; }
+    if (type == "System.Int32") { int32_t v{}; il2cpp::readField(obj, f, &v); out = v; return true; }
+    if (type == "System.Byte") { uint8_t v{}; il2cpp::readField(obj, f, &v); out = v; return true; }
+    if (type == "System.SByte") { int8_t v{}; il2cpp::readField(obj, f, &v); out = v; return true; }
+    if (type == "System.UInt16") { uint16_t v{}; il2cpp::readField(obj, f, &v); out = v; return true; }
+    if (type == "System.Single") { float v{}; il2cpp::readField(obj, f, &v); out = static_cast<int>(std::lround(v)); return true; }
+    return false;
+}
+
+// Other players' FPS. The game syncs every player's stats (ping, FPS, target FPS) into
+// RigContainer.PlayerStats (PlayerStatsReadonly.FPS, a short). Older rigs also keep VRRig.fps (an
+// int). Anything else stays unknown (-1): the label shows ?, never a made-up number.
+struct FpsProbe {
+    bool probed = false;
+    FieldInfo* containerField = nullptr;  // VRRig.rigContainer
+    FieldInfo* rigFpsField = nullptr;     // VRRig.fps
+
+    int read(Il2CppObject* rig) {
+        if (!probed) {
+            probed = true;
+            auto* rc = il2cpp::classOf(rig);
+            for (auto* name : {"rigContainer", "RigContainer"})
+                if (auto* f = il2cpp::findFieldQuiet(rc, name)) { containerField = f; break; }
+            for (auto* name : {"fps", "FPS"})
+                if (auto* f = il2cpp::findFieldQuiet(rc, name)) { rigFpsField = f; break; }
+            LOGI("player fps probes: container=%d rigfps=%d", containerField ? 1 : 0, rigFpsField ? 1 : 0);
+        }
+        int fps = -1;
+        if (containerField) {
+            auto* container = field<Il2CppObject*>(rig, containerField);
+            if (isAlive(container)) {
+                static C statsClass = nullptr;
+                static M statsGet = nullptr;
+                static C readonlyClass = nullptr;
+                static FieldInfo* readonlyFps = nullptr;
+                static std::string readonlyType;
+                auto* cc = il2cpp::classOf(container);
+                if (cc != statsClass) {
+                    statsClass = cc;
+                    statsGet = nullptr;
+                    for (auto* m : il2cpp::findMethodsQuiet(cc, "get_PlayerStats"))
+                        if (il2cpp::paramTypes(m).empty()) { statsGet = m; break; }
+                }
+                if (statsGet) {
+                    auto r = il2cpp::invoke(statsGet, container);  // returns a boxed PlayerStatsReadonly
+                    if (r.ok && r.value) {
+                        auto* sc = il2cpp::classOf(r.value);
+                        if (sc != readonlyClass) {
+                            readonlyClass = sc;
+                            readonlyFps = il2cpp::findFieldQuiet(sc, "FPS");
+                            readonlyType = readonlyFps ? il2cpp::fieldTypeName(readonlyFps) : "";
+                        }
+                        int v = -1;
+                        if (readonlyFps && readNumber(r.value, readonlyFps, readonlyType, v) && v > 0) fps = v;
+                    }
+                }
+            }
+        }
+        if (fps <= 0 && rigFpsField) {
+            int v = -1;
+            if (readNumber(rig, rigFpsField, il2cpp::fieldTypeName(rigFpsField), v) && v > 0) fps = v;
+        }
+        return fps > 0 ? std::min(fps, 360) : -1;
+    }
+} fpsProbe;
 }  // namespace
 
-std::vector<PlayerLabel> playerPlatforms() {
-    std::vector<PlayerLabel> out;
+std::vector<PlayerInfo> playerInfos() {
+    std::vector<PlayerInfo> out;
     auto rigs = tagRigs();
     if (rigs.empty()) return out;
     auto* mine = localRigObject();
@@ -1200,8 +1270,14 @@ std::vector<PlayerLabel> playerPlatforms() {
             auto* headTarget = headMap ? field<Il2CppObject*>(headMap, mapTarget) : nullptr;
             if (auto headPose = poseOf(headTarget)) at = headPose->pos + Vec3{0, 0.34f, 0};
         }
-        out.push_back({at, platformProbe.read(creator)});
+        out.push_back({at, platformProbe.read(creator), fpsProbe.read(rig)});
     }
+    return out;
+}
+
+std::vector<PlayerLabel> playerPlatforms() {
+    std::vector<PlayerLabel> out;
+    for (auto& p : playerInfos()) out.push_back({p.at, p.platform});
     return out;
 }
 
@@ -1574,8 +1650,9 @@ void Object::addPhysics(Vec3 velocity) {
     if (isAlive(rb)) call(bodySetVel, rb, velocity);
 }
 
-bool Panel::create(unsigned char const* pixels, int width, int height) {
-    auto* shader = findShader({"Sprites/Default", "UI/Default"});
+bool Panel::create(unsigned char const* pixels, int width, int height, bool overWalls) {
+    // UI/Default has ZTest [unity_GUIZTestMode]; set it to Always below to draw over walls.
+    auto* shader = overWalls ? findShader({"UI/Default", "Sprites/Default"}) : findShader({"Sprites/Default", "UI/Default"});
     if (!shader) { LOGE("no shader to draw the menu with"); return false; }
     auto count = static_cast<size_t>(width) * static_cast<size_t>(height);
     il2cpp::Ref texture(il2cpp::newObject(textureClass));
@@ -1600,6 +1677,9 @@ bool Panel::create(unsigned char const* pixels, int width, int height) {
     call(materialCtor, material.get(), shader);
     call(materialTexture, material.get(), texture.get());
     call(materialQueue, material.get(), 4000);  // after everything else
+    // CompareFunction.Always: no depth test, so the triangles show through walls. Does nothing for
+    // shaders without that property (then the labels are only hidden by walls, not broken).
+    if (overWalls && materialSetInt) call(materialSetInt, material.get(), il2cpp::newString("unity_GUIZTestMode"), 8);
     mesh_ = il2cpp::Ref(il2cpp::newObject(meshClass));
     call(meshCtor, mesh_.get());
     call(meshDynamic, mesh_.get());
@@ -1661,6 +1741,8 @@ void Panel::setMesh(PanelMesh const& m) {
     call(meshColor ? meshColor : meshColor32, mesh, color_.get());
     if (meshTriangles) call(meshTriangles, mesh, triangles_.get());
     else call(meshSetTriangles, mesh, triangles_.get(), 0);
+    // World-space triangles need their own bounds, or Unity can cull the whole panel
+    if (meshRecalcBounds) call(meshRecalcBounds, mesh);
 }
 void Panel::setPose(Pose p, float scale) {
     auto* t = transform_.get();

@@ -243,6 +243,15 @@ OVERRIDES = {
         "Schalte es ein und geh nah an andere Affen. Es taggt alle 0,8 Sekunden.",
         "Actívalo y acércate a otros monos. Hace tag cada 0,8 segundos.",
     ),
+    "Info ESP": ("Info-ESP", "Info ESP"),
+    "Shows the platform (Steam or Meta) and the FPS of every other player, also through walls.": (
+        "Zeigt die Plattform (Steam oder Meta) und die FPS jedes anderen Spielers, auch durch Wände.",
+        "Muestra la plataforma (Steam o Meta) y los FPS de cada otro jugador, también a través de paredes.",
+    ),
+    "Switch it on. The labels follow the players and stay visible behind walls.": (
+        "Schalte es ein. Die Labels folgen den Spielern und bleiben hinter Wänden sichtbar.",
+        "Actívalo. Las etiquetas siguen a los jugadores y se ven detrás de paredes.",
+    ),
     "Tag: you must be It, or host (master client), to tag": (
         "Tag: Du musst It oder Host (Master Client) sein, um zu taggen",
         "Tag: debes ser It o anfitrión (master client) para hacer tag",

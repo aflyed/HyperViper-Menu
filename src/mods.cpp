@@ -11,6 +11,7 @@
 #include <fstream>
 #include <sstream>
 
+#include "imgui_menu.hpp"
 #include "lang.hpp"
 #include "log.hpp"
 #include "menu_state.hpp"
@@ -896,6 +897,50 @@ void boxEsp(Frame& f) {
 }
 void clearEsp() { boneLines.clear(); tracerLines.clear(); boxLines.clear(); }
 
+// ---- Info ESP ----
+// Platform (Steam or Meta) and FPS above every other player, drawn over walls with the menu's font.
+// It uses the same UI panel as the ImGui Menu, with depth testing turned off.
+game::Panel infoPanel;
+game::PanelMesh infoMesh;
+bool infoPanelFailed = false;
+std::vector<game::PlayerInfo> const& otherInfos() {
+    static std::vector<game::PlayerInfo> list;
+    static double at = -1;
+    if (at != clock_) { at = clock_; list = game::playerInfos(); }
+    return list;
+}
+void infoEsp(Frame& f) {
+    if (!game::has(game::Need::Panel)) return;  // no UI panel in this game build
+    if (!infoPanel.alive() && !infoPanelFailed) {
+        auto const& pic = imgui_menu::letters();
+        if (!pic.pixels || pic.width <= 0 || !infoPanel.create(pic.pixels, pic.width, pic.height, true)) {
+            infoPanelFailed = true;
+            LOGE("couldn't make the Info ESP labels");
+            return;
+        }
+        infoPanel.setPose({{0, 0, 0}, {}}, 1);  // the labels are already in world space
+    }
+    if (!infoPanel.alive()) return;
+    std::vector<imgui_menu::Label> labels;
+    for (auto const& p : otherInfos()) {
+        Color c = p.platform == "Steam" ? Color{0.55f, 0.8f, 1.0f, 1}
+                : p.platform == "Meta" ? Color{0.35f, 0.65f, 1.0f, 1} : Color{0.9f, 0.9f, 0.9f, 1};
+        std::string who = p.platform.empty() ? "?" : p.platform;
+        std::string fps = p.fps >= 0 ? std::to_string(p.fps) : "?";
+        labels.push_back({{p.at.x, p.at.y + 0.12f, p.at.z}, who + "  " + fps + " FPS", c});
+    }
+    if (labels.empty()) {
+        infoPanel.setVisible(false);
+        return;
+    }
+    imgui_menu::labelMesh(infoMesh, labels, f.head.pos);
+    infoPanel.setMesh(infoMesh);
+    infoPanel.setVisible(true);
+}
+void clearInfoEsp() {
+    if (infoPanel.alive()) infoPanel.setVisible(false);
+}
+
 // ---- Spider swing ----
 // Holds you on a rope around the point the web hit. The game still moves you; this only keeps the
 // rope length and pushes you along the swing, so the arc is real physics (gravity + rope constraint).
@@ -1461,6 +1506,7 @@ std::vector<Category> build() {
         v.push_back(toggle("Bone ESP", Need::Players, boneEsp, [] { boneLines.clear(); }));
         v.push_back(toggle("Player Tracers", Need::Players, tracerEsp, [] { tracerLines.clear(); }));
         v.push_back(toggle("Player Box ESP", Need::Players, boxEsp, [] { boxLines.clear(); }));
+        v.push_back(toggle("Info ESP", Need::Players, infoEsp, clearInfoEsp));
         v.push_back(flag<&rainbowBones>("Rainbow ESP"));
         v.push_back(choice("ESP Color", &espColorSel, espColorNames()));
         v.push_back(choice("ESP Thickness", &espThickness, {"Thin", "Normal", "Thick"}));

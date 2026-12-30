@@ -1,12 +1,14 @@
 # HyperViper Root Menu
 
 A Gorilla Tag mod menu and launcher for **rooted Meta Quest 2, 3 and 3S** headsets, based on
-HyperViper Menu and **ii's Stupid Menu**. It has 16 categories, **452 mods and settings**, saved
+HyperViper Menu and **ii's Stupid Menu**. It has 16 categories, **453 mods and settings**, saved
 settings, an on-screen list of enabled mods, 32 themes and 5 menu designs, a floating ImGui window, a
 search with a keyboard, and **three languages: English, Deutsch and Español**.
 
 This build adds:
 
+- **Info ESP** in **Effects**: draws the platform (**Steam** or **Meta**) and the current FPS of every
+  other player above their head, also through walls. See "Info ESP" below.
 - **Tag mods as host**: as **host (master client)**, **Tag Gun [RG + RT]**, **Tag Blast [RT]** and
   **Auto Tag [Near]** tag directly through the game's tag manager (`GorillaTagManager`), without
   being It and up to 24 m. In every other case they use `GameMode.ReportTag` as before (It only,
@@ -38,7 +40,7 @@ This build adds:
   game still checks whether you are It (6 m).
 - Two speed mods in **Speed**: **Speed Boost Gun [RG + RT]** and **Momentum Boost [A]**. The
   existing **Speed Boost** and **Grip Speed Boost [RG]** share **Boost Strength** with the new gun.
-- **Bone ESP**, **Player Tracers**, **Player Box ESP**, **Rainbow ESP**, **ESP Color** and **ESP Thickness** in **Effects**.
+- **Info ESP**, **Bone ESP**, **Player Tracers**, **Player Box ESP**, **Rainbow ESP**, **ESP Color** and **ESP Thickness** in **Effects**.
 - **Spider Swing [RT]** and **Spider Swing [LT]** with physics rope webs, plus **Spider Swing Power** in **Movement**.
 - Better and worse graphics: **Potato Graphics** and **Ultra Graphics** in **Performance**, and **Narrow / Wide / Ultra Wide FOV** in **Effects**.
 - **Soundboard**: import MP3 files in the launcher **Sounds** tab, then play them from the **Sound** tab in the game (`Soundboard Sound`, `Play Selected Sound`, `Soundboard Volume`, `Stop All Sounds`, `Refresh Soundboard List`).
@@ -131,6 +133,25 @@ Limits:
 - Tag Blast and Auto Tag can report several tags in one frame. The server can reject any of them.
 - The aim tolerance of Tag Gun is deliberately generous but not magic. Check the dot on your target.
 - **Not run in Gorilla Tag.** Treat the first try as a test.
+
+## Info ESP
+
+**Info ESP** is in **Effects**, directly under **Player Box ESP**. It shows a label above every
+other player with their platform and their frame rate, for example `Steam  72 FPS` or
+`Meta  45 FPS`. The labels face you and draw over walls, so you can read them through walls. The
+color shows the platform: light blue for **Steam**, blue for **Meta**, grey for **?**.
+
+- **Platform**: read from the player's `NetPlayer`, the same way as **Player Platforms**.
+- **FPS**: read from the stats the game syncs for every player,
+  `RigContainer.PlayerStats.FPS` (the FPS the player's headset measured). If a player's game
+  does not sync it, the label shows `?` instead of a number. `VRRig.fps` is used as a fallback.
+- **Through walls**: the labels use the same UI triangles as the ImGui Menu, with depth testing
+  turned off (`unity_GUIZTestMode` = Always on the game's `UI/Default` shader). If a game build
+  has no `UI/Default` shader, the labels still show, but walls can hide them.
+- Like the other ESP mods it needs **Players** and the game's UI panel, and it is locked in public
+  lobbies unless **Illegal Mode** is on. Only you see the labels.
+- **Not run in Gorilla Tag.** The PC tests check the labels (text, glyphs, positions) and draw
+  them; the real shader and the synced FPS values were not checked in a live game.
 
 ## New speed mods
 
@@ -416,6 +437,9 @@ missing, commits all staged changes (set `GITHUB_COMMIT_MSG` for a custom messag
 
 ## Honest limitations
 
+- **Info ESP is untested in Gorilla Tag.** The labels are drawn as UI triangles with depth testing
+  off; the PC tests check the text mesh and the FPS text, but the `UI/Default` shader path and the
+  `PlayerStats.FPS` field names were not checked in a live game. A missing field shows `?`.
 - **The new soundboard, ESP, swing, graphics and design changes are untested on a Quest.** The C++
   and Java code compiles, the host tests pass, and the sound list/PCM parsing, sound picker, graphics
   restore, FOV, Bone ESP cleanup, swing attach/release and the 16 built-in menu sounds are simulated.

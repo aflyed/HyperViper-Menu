@@ -735,7 +735,7 @@ public:
     // Made before it's needed, so it opens the moment you press the button.
     void prepare() {
         if (failed_ || panel_.alive()) return;
-        static imgui_menu::Picture letters = imgui_menu::start();
+        auto const& letters = imgui_menu::letters();
         failed_ = !panel_.create(letters.pixels, letters.width, letters.height);
         if (failed_) LOGE("couldn't make the ImGui Menu, so the normal one is used");
         else panel_.setVisible(false);

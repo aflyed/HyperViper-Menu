@@ -487,6 +487,7 @@ std::unordered_map<std::string_view, Text> const& texts() {
         {"Bone ESP", {"Draws a skeleton on every other player: spine, arms and legs.", "Switch it on. ESP Color and ESP Thickness change how it looks."}},
         {"Player Tracers", {"Draws a line from your view to every other player.", "Switch it on. ESP Color and ESP Thickness change how it looks."}},
         {"Player Box ESP", {"Draws a box around every other player.", "Switch it on. ESP Color and ESP Thickness change how it looks."}},
+        {"Info ESP", {"Shows the platform (Steam or Meta) and the FPS of every other player, also through walls.", "Switch it on. The labels follow the players and stay visible behind walls."}},
         {"Rainbow ESP", {"Makes the bone ESP, tracers and boxes cycle through all colors."}},
         {"ESP Color", {"The color of the bone ESP, tracers and boxes."}},
         {"ESP Thickness", {"How thick the ESP lines are."}},

@@ -7,6 +7,7 @@
 #include <functional>
 #include <set>
 #include <sstream>
+#include <unordered_map>
 
 #include "about.hpp"
 #include "game.hpp"
@@ -50,6 +51,7 @@ int clicks = 0, leaves = 0, changes = 0;
 std::set<game::Need> missing;
 game::RigPose rig{{}, {}, {}, {}, euler(0, 0, 90), euler(0, 0, -90)};  // your monkey, as others see it
 std::vector<game::PlayerLabel> players;  // other players for the Steam/Meta labels
+std::vector<game::PlayerInfo> infos;  // other players for Info ESP
 std::vector<std::pair<int, bool>> heard;  // sounds: number, left hand
 bool micThere = true, recording = true, echo = false;
 int restarts = 0;
@@ -67,7 +69,7 @@ Quat torso;
 game::Torso bend;
 Quat seenTorso() { return rig.body.rot * (bending ? bend.body : Quat{}); }  // what everyone sees
 size_t peak = 0;
-struct { bool made = false, visible = false, works = true; Pose pose; float scale = 1; game::PanelMesh mesh; } panel;  // the ImGui Menu
+struct { bool made = false, visible = false, works = true; Pose pose; float scale = 1; game::PanelMesh mesh; } panel, infoPanel;  // the ImGui Menu, the Info ESP labels
 }  // namespace sim
 
 namespace game {
@@ -124,6 +126,10 @@ int reportTagsNear(Vec3, float far) {
     return 1;
 }
 std::vector<PlayerLabel> playerPlatforms() { return sim::players; }
+std::vector<PlayerInfo> playerInfos() {
+    if (!sim::infos.empty()) return sim::infos;
+    return {{{12, 2.1f, 0}, "Steam", 72}};  // one test player, like playerBones
+}
 std::vector<PlayerBones> playerBones() {
     std::vector<PlayerBones> out;
     if (!sim::players.empty()) {
@@ -204,16 +210,43 @@ void Object::setColor(Color c) { if (alive()) object_.get()->color = c; }
 void Object::setVisible(bool on) { if (alive()) object_.get()->visible = on; }
 void Object::setText(std::string const& s) { if (alive()) object_.get()->text = s; }
 void Object::addPhysics(Vec3) {}
-bool Panel::create(unsigned char const* pixels, int w, int h) {
-    if (!sim::panel.works) return false;
+namespace {
+std::unordered_map<Panel const*, bool> panelOverWalls;  // per Panel: true for Info ESP panels
+bool panelState(Panel const* p, bool& kind) {
+    auto it = panelOverWalls.find(p);
+    if (it == panelOverWalls.end()) return false;
+    kind = it->second;
+    return true;
+}
+}  // namespace
+bool Panel::create(unsigned char const* pixels, int w, int h, bool overWalls) {
+    panelOverWalls[this] = overWalls;
+    auto& st = overWalls ? sim::infoPanel : sim::panel;
+    if (!st.works) return false;
     std::ofstream("letters.raw", std::ios::binary).write(reinterpret_cast<char const*>(pixels), w * h * 4);
     std::ofstream("letters.txt") << w << ' ' << h;
-    return sim::panel.made = true;
+    if (overWalls) sim::changes++;  // the labels exist now
+    return st.made = true;
 }
-bool Panel::alive() const { return sim::panel.made; }
-void Panel::setMesh(PanelMesh const& m) { sim::panel.mesh = m; }
-void Panel::setPose(Pose p, float scale) { sim::panel.pose = p, sim::panel.scale = scale; }
-void Panel::setVisible(bool on) { sim::panel.visible = on; }
+bool Panel::alive() const {
+    bool walls = false;
+    if (!panelState(this, walls)) return false;
+    return (walls ? sim::infoPanel : sim::panel).made;
+}
+void Panel::setMesh(PanelMesh const& m) {
+    bool walls = false;
+    if (panelState(this, walls)) (walls ? sim::infoPanel : sim::panel).mesh = m;
+}
+void Panel::setPose(Pose p, float scale) {
+    bool walls = false;
+    if (!panelState(this, walls)) return;
+    auto& st = walls ? sim::infoPanel : sim::panel;
+    st.pose = p, st.scale = scale;
+}
+void Panel::setVisible(bool on) {
+    bool walls = false;
+    if (panelState(this, walls)) (walls ? sim::infoPanel : sim::panel).visible = on;
+}
 }  // namespace game
 
 static double now = 1;
@@ -401,7 +434,7 @@ static void testEveryMod() {
     CHECK(dead == 0);
     CHECK(restored());
     std::printf("%zu categories, %zu mods and settings\n", all.size(), total);
-    CHECK(total == 452);  // README.md says how many
+    CHECK(total == 453);  // README.md says how many
 }
 
 static void enableAll(bool withPublicTag = false) {
@@ -2668,6 +2701,67 @@ static void testStreamer() {
     clean();
 }
 
+// Info ESP: platform and FPS labels above every other player, drawn over walls
+static void testInfoEsp() {
+    clean();
+    menuSettings = {};
+    sim::in = {};
+    sim::infos.clear();
+    sim::head = {{0, 2, 0}, {}};
+    sim::lobby = {true, true, "forest;DEFAULT;Infection;;"};
+    frames(2);
+    pressMod("Info ESP");
+    frames(2);
+    CHECK(named("Info ESP").running);
+    CHECK(sim::infoPanel.made && sim::infoPanel.visible);
+    // World-space triangles: the panel sits at the origin, unscaled and unturned
+    CHECK(sim::infoPanel.pose.pos.x == 0 && sim::infoPanel.pose.pos.y == 0 && sim::infoPanel.pose.pos.z == 0);
+    CHECK(sim::infoPanel.pose.rot.x == 0 && sim::infoPanel.pose.rot.y == 0 && sim::infoPanel.pose.rot.z == 0 && sim::infoPanel.pose.rot.w == 1);
+    CHECK(sim::infoPanel.scale == 1);
+    auto quads = [](game::PanelMesh const& m) { return m.triangles.size() / 6; };
+    auto state = [](game::PanelMesh const& m) {
+        CHECK(m.at.size() % 4 == 0 && m.triangles.size() == m.at.size() / 4 * 6);
+        CHECK(m.uv.size() == m.at.size() && m.color.size() == m.at.size());
+        for (int i : m.triangles) if (i < 0 || static_cast<size_t>(i) >= m.at.size()) { CHECK(!"triangle in range"); break; }
+        for (auto& v : m.uv) if (v.x < 0 || v.x > 1 || v.y < 0 || v.y > 1) { CHECK(!"uv in atlas"); break; }
+    };
+    // One test player by default: Steam, 72 FPS -> "Steam  72 FPS" has 10 glyphs that draw pixels
+    state(sim::infoPanel.mesh);
+    CHECK(quads(sim::infoPanel.mesh) == 10);
+    for (auto& v : sim::infoPanel.mesh.at) if (length(v - Vec3{12, 2.22f, 0}) > 0.45f) { CHECK(!"label around the player"); break; }
+    // Three players: Steam 72, Meta 45, unknown platform and FPS -> 10 + 9 + 5 glyphs
+    sim::infos = {{{1.2f, 1.7f, 2.0f}, "Steam", 72}, {{-1.2f, 1.7f, 2.0f}, "Meta", 45}, {{0.0f, 1.7f, 2.6f}, "?", -1}};
+    frames(2);
+    state(sim::infoPanel.mesh);
+    CHECK(quads(sim::infoPanel.mesh) == 10 + 9 + 5);
+    for (auto& p : sim::infos) {
+        Vec3 at{p.at.x, p.at.y + 0.12f, p.at.z};
+        int near = 0;
+        for (auto& v : sim::infoPanel.mesh.at) if (length(v - at) < 0.4f) near++;
+        CHECK(near >= 4);  // every player has a label right above them
+    }
+    {
+        std::ofstream f("info.mesh", std::ios::binary);
+        auto put = [&f](auto const& v) {
+            auto n = static_cast<uint32_t>(v.size());
+            f.write(reinterpret_cast<char const*>(&n), 4);
+            f.write(reinterpret_cast<char const*>(v.data()), static_cast<std::streamsize>(n * sizeof v[0]));
+        };
+        put(sim::infoPanel.mesh.at), put(sim::infoPanel.mesh.uv), put(sim::infoPanel.mesh.color), put(sim::infoPanel.mesh.triangles);
+    }
+    // FPS changes are shown right away, without rebuilding the panel
+    sim::infos = {{{0.0f, 1.7f, 2.6f}, "Meta", 120}};
+    frames(2);
+    CHECK(quads(sim::infoPanel.mesh) == 10);  // M e t a 1 2 0 F P S
+    // Switching it off hides the labels; the panel stays for next time
+    sim::infos.clear();
+    pressMod("Info ESP");
+    frames(2);
+    CHECK(!named("Info ESP").running && !sim::infoPanel.visible && sim::infoPanel.made);
+    sim::infos.clear();
+    clean();
+}
+
 static void testWindow() {
     clean();
     menuSettings = {};
@@ -3049,6 +3143,7 @@ int main() {
     testNewMods();
     testTagGun();
     testMoreTagAndSpeed();
+    testInfoEsp();
     testRig();
     testSound();
     testExtras();

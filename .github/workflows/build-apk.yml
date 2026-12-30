@@ -101,17 +101,17 @@ jobs:
           Menu build: \`$BUILD\`
 
           Changes in this build:
-          - Tag Gun, Tag Blast and Auto Tag now work as host (master client) even when you are not It: they tag directly through \`GorillaTagManager\` (\`AddInfectedPlayer\` / \`ChangeCurrentIt\`), up to 24 m.
-          - In every other lobby they still use the real static \`GameMode.ReportTag(NetPlayer)\` method, up to 6 m, and only while you are It.
-          - Tag Gun shows a dot and a dotted aim line while right grip is held. The Tag page footer shows \`host=\`, \`mgr=\` and \`it=\` plus the probe result (\`direct=1\`) while tagging is off.
-          - New default menu theme: deeper violet-to-indigo gradient, a soft accent glow under the title, a clearer edge and the page number in the accent color. All 32 themes and 5 menu designs still work.
+          - New **Info ESP** mod in Effects: shows the platform (Steam or Meta) and the FPS of every other player above their head, also through walls.
+          - FPS is read from the stats the game syncs for every player (\`RigContainer.PlayerStats.FPS\`, with \`VRRig.fps\` as fallback). A \`?\` means the game did not send a value.
+          - Info ESP uses the game's UI panel with depth testing off (\`UI/Default\`, \`unity_GUIZTestMode\` = Always) and the menu's font. It is locked in public lobbies unless Illegal Mode is on.
+          - Keeps the host (master client) Tag mods and the new menu theme from v1.0.4.
 
           APK:
           - File: \`HyperViper-Launcher.apk\`
           - Size: $SIZE bytes
           - SHA-256: \`$HASH\`
 
-          Root is required. These Tag changes are tested on the PC test game, not yet in a live Quest game. If Tag mods do nothing as host, check the Tag page footer for \`host=1 mgr=1 ... direct=1\`.
+          Root is required. Info ESP and the Tag changes are tested on the PC test game, not yet in a live Quest game. If Info ESP shows no labels, check whether \`UI/Default\` and \`RigContainer.PlayerStats\` exist in your game build; a \`?\` instead of a number means the FPS was not synced.
           EOF
           TITLE="HyperViper Root Menu $TAG (Build $BUILD)"
           if gh release view "$TAG" >/dev/null 2>&1; then

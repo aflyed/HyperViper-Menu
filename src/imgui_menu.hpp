@@ -39,8 +39,13 @@ struct Clicked { int tab = -1, row = -1; char key = 0; bool leave = false, back 
 
 struct Picture { unsigned char* pixels; int width, height; };
 Picture start();  // the letters, once
+Picture const& letters();  // the same picture, made on first use (also used by Info ESP)
 Clicked draw(Pointer const& p, View const& view, float dt);
 // The last thing drawn, one metre wide and centred.
 void mesh(game::PanelMesh& out);
+// Info ESP: text labels placed in the world, facing `eye`, drawn with the menu's font atlas.
+// Vertices are in world space, so the Panel has to sit at the origin with scale 1.
+struct Label { Vec3 at; std::string text; Color color; };
+void labelMesh(game::PanelMesh& out, std::vector<Label> const& labels, Vec3 eye);
 
 }  // namespace imgui_menu
