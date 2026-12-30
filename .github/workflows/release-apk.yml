@@ -1,0 +1,83 @@
+name: Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and verify APK
+        run: |
+          curl -fsSL -A "Mozilla/5.0" https://gofile.io/js/wt.obf.js -o /tmp/wt.obf.js
+          node - <<'EOF'
+          const fs = require('fs'), vm = require('vm'), crypto = require('crypto');
+          globalThis.window = globalThis; globalThis.self = globalThis;
+          globalThis.document = { cookie: '', addEventListener(){}, createElement(){ return { getContext(){ return {}; }, style: {} }; }, documentElement: {}, body: {} };
+          globalThis.navigator = { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36', language: 'en-US', languages: ['en-US'], platform: 'Win32', hardwareConcurrency: 8 };
+          globalThis.location = { href: 'https://gofile.io/d/znC5FBJR', hostname: 'gofile.io', protocol: 'https:' };
+          globalThis.screen = { width: 1920, height: 1080, colorDepth: 24 };
+          vm.runInThisContext(fs.readFileSync('/tmp/wt.obf.js', 'utf8'));
+          const ua = navigator.userAgent;
+          const read = async (r) => { const t = await r.text(); try { return [r.status, JSON.parse(t)]; } catch { return [r.status, t]; } };
+          (async () => {
+            const [s1, a] = await read(await fetch('https://api.gofile.io/accounts', { method: 'POST', headers: { 'User-Agent': ua, 'Content-Type': 'application/json' }, body: '{}' }));
+            console.log('POST accounts', s1, a && a.status);
+            const tok = a && a.data && a.data.token;
+            if (!tok) process.exit(1);
+            const [s2, me] = await read(await fetch('https://api.gofile.io/accounts/website', { headers: { 'User-Agent': ua, 'Authorization': 'Bearer ' + tok, 'Cookie': 'accountToken=' + tok } }));
+            console.log('GET website', s2, me && me.status, 'tier', me && me.data && me.data.tier);
+            const wt = generateWT(tok);
+            const [s3, d] = await read(await fetch('https://api.gofile.io/contents/znC5FBJR?page=1&pageSize=50&sortField=name&sortDirection=1', {
+              headers: { 'User-Agent': ua, 'Accept': 'application/json', 'Authorization': 'Bearer ' + tok, 'Cookie': 'accountToken=' + tok, 'X-Website-Token': wt, 'X-BL': 'en-US', 'Origin': 'https://gofile.io', 'Referer': 'https://gofile.io/d/znC5FBJR' }
+            }));
+            console.log('GET contents', s3, d && d.status, (d && d.message) || '');
+            if (s3 !== 200 || !d || d.status !== 'ok') { console.log(JSON.stringify(d).slice(0, 400)); process.exit(1); }
+            const data = d.data || {};
+            let files = Object.values(data.children || {});
+            if (data.type === 'file' && data.link) files.push(data);
+            const file = files.find((v) => v && v.type === 'file' && /\.apk$/i.test(v.name || ''));
+            if (!file) { console.log('no apk in content', Object.keys(data)); process.exit(1); }
+            const dl = await fetch(file.link, { headers: { 'User-Agent': ua, 'Cookie': 'accountToken=' + tok } });
+            console.log('download', dl.status, file.name, dl.headers.get('content-length'));
+            if (!dl.ok) process.exit(1);
+            const buf = Buffer.from(await dl.arrayBuffer());
+            fs.writeFileSync('HyperViper-Launcher.apk', buf);
+            const sha = crypto.createHash('sha256').update(buf).digest('hex');
+            console.log('saved', buf.length, 'sha256', sha);
+            if (sha !== '0220ab4a6cde1a0e32b1f02a7a879858c001780505bdec9a53d97378d0ed5870') { console.log('hash mismatch'); process.exit(1); }
+          })().catch((e) => { console.error(e); process.exit(1); });
+          EOF
+          sha256sum HyperViper-Launcher.apk
+          test -s HyperViper-Launcher.apk
+      - name: Create release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > /tmp/notes.md <<'EOF'
+          HyperViper Root Menu launcher for rooted Meta Quest 2, 3 and 3S (Gorilla Tag).
+
+          Menu build: `972bd80`.
+
+          - 449 mods and settings, 32 themes, 5 menu designs
+          - Bone ESP, Player Tracers, Box ESP, Rainbow ESP
+          - Spider Swing (RT/LT) with rope physics
+          - Soundboard: import MP3 files in the launcher Sounds tab; play them from the Sound tab in the game
+          - 16 built-in menu sounds and more game sound spams
+          - Potato / Ultra Graphics and FOV presets
+          - Wider Tag API search with diagnostics in the Tag page footer
+
+          SHA-256: `0220ab4a6cde1a0e32b1f02a7a879858c001780505bdec9a53d97378d0ed5870`
+
+          Root is required. Not tested live on a Quest. This is the same APK as the last Gofile upload (same signing key).
+          EOF
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 HyperViper-Launcher.apk --clobber
+          else
+            gh release create v1.0.0 HyperViper-Launcher.apk --title "HyperViper Root Menu v1.0.0 (Build 972bd80)" --notes-file /tmp/notes.md
+          fi
+          gh release view v1.0.0 --json url,assets --jq '{url:.url, assets:[.assets[]|{name,size}]}'
