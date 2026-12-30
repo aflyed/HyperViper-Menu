@@ -348,15 +348,19 @@ There is also a version for games patched with scotland2: run `scripts/setup.ps1
 - `tests/tests.cpp`: presses every button in a simulated game; `tests/render.py` draws the result
 - `extern/frida/`: `frida-inject` and its license, used by `launcher/build.py`
 
-## GitHub upload
+## GitHub
 
-The build environment has no GitHub login. To put the source on GitHub, save a GitHub token with
-`repo` scope as `GITHUB_TOKEN` in Freebuff under Settings -> Project settings -> Secrets, then run:
+The source is published at https://github.com/leon-janz/HyperViper-Menu (public, branch `main`).
+`quest-mod` is its own git repository; the APK and test outputs are not committed.
+
+To push later changes, save a GitHub token with `repo` scope as `GITHUB_TOKEN` (in Freebuff under
+Settings -> Project settings -> Secrets, or in your shell) and run from `quest-mod`:
 
     python3 tools/publish_github.py
 
-The script creates a repository named `HyperViper-Menu` (change it with `GITHUB_REPO`) and pushes
-`quest-mod` as the first commit. It never stores the token in the repository.
+The script creates the repository named `HyperViper-Menu` (change it with `GITHUB_REPO`) if it is
+missing, commits all staged changes (set `GITHUB_COMMIT_MSG` for a custom message) and pushes to
+`main`. It never stores the token in the repository.
 
 ## Honest limitations
 

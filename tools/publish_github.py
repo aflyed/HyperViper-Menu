@@ -80,12 +80,17 @@ def main():
     if not git_dir.exists():
         run(["git", "init", "-b", "main"])
     if not (ROOT / ".gitignore").exists():
-        (ROOT / ".gitignore").write_text("build/\ndist/\n__pycache__/\n*.pyc\n*.o\n*.so\n*.apk\nidsig\n.hyperviper/\n", encoding="utf-8")
+        (ROOT / ".gitignore").write_text("build/\ndist/\n__pycache__/\n*.pyc\n*.o\n*.so\n*.apk\nidsig\n.hyperviper/\n/*.tsv\n/letters.raw\n/letters.txt\n/window-*.mesh\n", encoding="utf-8")
     run(["git", "config", "user.name", "HyperViper"])
     run(["git", "config", "user.email", "hyperviper@users.noreply.github.com"])
     run(["git", "add", "-A"])
-    if subprocess.run(["git", "rev-parse", "--verify", "HEAD"], cwd=ROOT, capture_output=True).returncode:
-        run(["git", "commit", "-m", "HyperViper Root Menu: ESP, Spider Swing, soundboard, graphics presets and menu designs"])
+    has_head = subprocess.run(["git", "rev-parse", "--verify", "HEAD"], cwd=ROOT, capture_output=True).returncode == 0
+    staged = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT, capture_output=True).returncode != 0
+    if staged:
+        message = os.environ.get("GITHUB_COMMIT_MSG") or ("Update HyperViper Root Menu" if has_head else "HyperViper Root Menu: ESP, Spider Swing, soundboard, graphics presets and menu designs")
+        run(["git", "commit", "-m", message])
+    elif not has_head:
+        raise SystemExit("Nothing to commit")
     # Token goes through a temporary askpass script, not the remote URL or the git config.
     fd, askpass = tempfile.mkstemp(prefix="hv-askpass-")
     os.close(fd)

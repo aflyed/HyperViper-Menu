@@ -6,3 +6,8 @@
 HyperViper-Menu.zip
 *.apk
 __pycache__/
+*.pyc
+/*.tsv
+/letters.raw
+/letters.txt
+/window-*.mesh
