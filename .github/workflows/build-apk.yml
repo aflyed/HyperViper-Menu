@@ -101,9 +101,9 @@ jobs:
           Menu build: \`$BUILD\`
 
           Changes in this build:
-          - **Tag Gun diagnostics**: Tag Gun now writes what it sees to the headset log — `tag gun aim: ...` every 2 s while you hold right grip, `tag gun click: ...` on every trigger pull, and `tag gun: trigger without grip` when right grip is not held.
+          - **Tag Gun diagnostics**: Tag Gun now writes what it sees to the headset log — \`tag gun aim: ...\` every 2 s while you hold right grip, \`tag gun click: ...\` on every trigger pull, and \`tag gun: trigger without grip\` when right grip is not held.
           - **Tag Gun** picks the nearest player along the aim line without a wall raycast, and the aim dot and the click use the same range rule. The cause of "Tag Gun does nothing" is not confirmed yet; the log lines show where it stops.
-          - **Tag Self** (from v1.0.6) stays: makes you It (or infected) as host; logs `tag self: host=1 mgr=1 direct=1 local=1 -> 1`.
+          - **Tag Self** (from v1.0.6) stays: makes you It (or infected) as host; logs \`tag self: host=1 mgr=1 direct=1 local=1 -> 1\`.
           - Launcher credits from v1.0.6 stay (authors, aflyed GitHub repo, Tag Self and Info ESP listed), plus Info ESP from v1.0.5.
 
           APK:
