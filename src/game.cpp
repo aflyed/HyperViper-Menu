@@ -63,6 +63,7 @@ C tagManagerClass = nullptr;
 M netMasterGetter = nullptr, netPlayerMasterGetter = nullptr, activeGameModeGet = nullptr;
 F activeGameModeField = nullptr, tagIsCurrentlyTagField = nullptr, tagCurrentItField = nullptr, tagInfectedField = nullptr;
 M tagAddInfected = nullptr, tagChangeIt = nullptr;
+bool tagDirectReady();
 bool tagProbed = false;
 std::string tagStatus = "not probed";
 void probeTagApi();
@@ -407,7 +408,7 @@ bool has(Need n) {
         case Need::Noclip: return has(Need::Move) && bodySetCollisions && layersField;
         case Need::Turn: return playerInstance && playerTurn;
         case Need::Raycast: return has(Need::Move) && physicsRaycast && layersField;
-        case Need::Tag: return has(Need::Players) && tagReportMethod;
+        case Need::Tag: return has(Need::Players) && (tagReportMethod || tagDirectReady());
         case Need::Players: {
             bool finder = (findObjectsOfType || findObjectsByType) && rigClass;
             bool cache = rigCacheClass && (rigCacheGet || rigCacheInstanceField) && (!rigListMethods.empty() || !rigListFields.empty());
@@ -781,8 +782,7 @@ void probeTagApi() {
                 " report=" + (tagReportMethod ? "1" : "0") + " local=" + (tagLocalTaggedMethod ? "1" : "0") +
                 " netplayer=" + (netPlayerClass ? "1" : "0") +
                 " master=" + ((netMasterGetter || netPlayerMasterGetter) ? "1" : "0") +
-                " direct=" + ((tagManagerClass && tagIsCurrentlyTagField && tagAddInfected && tagChangeIt &&
-                              (activeGameModeGet || activeGameModeField)) ? "1" : "0");
+                " direct=" + (tagDirectReady() ? "1" : "0");
     if (tagReportMethod) tagStatus += " [GameMode.ReportTag(NetPlayer)]";
     if (tagLocalTaggedMethod) tagStatus += " [LocalIsTagged(NetPlayer)]";
     LOGI("tag api: %s", tagStatus.c_str());
@@ -941,7 +941,7 @@ bool isMasterClient() {
 }
 
 bool tagDirectReady() {
-    return tagManagerClass && tagIsCurrentlyTagField && tagAddInfected && tagChangeIt &&
+    return tagManagerClass && tagIsCurrentlyTagField && tagCurrentItField && tagInfectedField && tagAddInfected && tagChangeIt &&
            (activeGameModeGet || activeGameModeField);
 }
 
@@ -957,22 +957,40 @@ Il2CppObject* activeGameMode() {
     return nullptr;
 }
 
+// The active game mode, if it is the GorillaTagManager (infection mode or "It" mode).
+Il2CppObject* activeTagManager() {
+    if (!tagManagerClass) return nullptr;
+    auto* manager = activeGameMode();
+    return manager && il2cpp::classIsOrDerivesFrom(il2cpp::classOf(manager), tagManagerClass) ? manager : nullptr;
+}
+
+// Host with the direct tag state available: no It check, 24 m.
+bool tagDirectActive() { return tagDirectReady() && isMasterClient() && activeTagManager() != nullptr; }
+
 bool tagInfectedHas(Il2CppObject* manager, Il2CppObject* player) {
     auto* list = field<Il2CppObject*>(manager, tagInfectedField);
-    if (!list) return false;
-    for (auto* m : il2cpp::findMethodsQuiet(il2cpp::classOf(list), "Contains")) {
-        if (il2cpp::paramTypes(m).size() != 1) continue;
-        void* args[]{player};
-        auto r = il2cpp::invoke(m, list, args);
-        return il2cpp::unbox<bool>(r).value_or(false);
+    if (!list) return true;  // nothing to check: do not add the player again
+    static M contains = nullptr;
+    static C listClass = nullptr;
+    auto* cls = il2cpp::classOf(list);
+    if (cls != listClass) {
+        contains = nullptr;
+        for (auto* m : il2cpp::findMethodsQuiet(cls, "Contains")) {
+            auto p = il2cpp::paramTypes(m);
+            if (p.size() == 1 && netPlayerType(p[0])) { contains = m; break; }
+        }
+        listClass = cls;
     }
-    return false;
+    if (!contains) return true;  // unknown list: skip instead of adding duplicates
+    void* args[]{player};
+    auto r = il2cpp::invoke(contains, list, args);
+    return il2cpp::unbox<bool>(r).value_or(true);
 }
 
 bool directTagPlayer(Il2CppObject* player) {
     if (!tagDirectReady()) return false;
-    auto* manager = activeGameMode();
-    if (!manager || !il2cpp::classIsOrDerivesFrom(il2cpp::classOf(manager), tagManagerClass)) return false;
+    auto* manager = activeTagManager();
+    if (!manager) return false;
     bool yes = true;
     if (field<bool>(manager, tagIsCurrentlyTagField)) {
         if (tagCurrentItField && field<Il2CppObject*>(manager, tagCurrentItField) == player) return false;
@@ -1000,9 +1018,7 @@ bool reportTagPlayer(Il2CppObject* player) {
     if (netActorGetter && netActor(player) <= 0) return false;
     if (netInRoomGetter && !netBool(player, netInRoomGetter)) return false;
     if (isMasterClient() && tagDirectReady()) {
-        auto* manager = activeGameMode();
-        if (manager && il2cpp::classIsOrDerivesFrom(il2cpp::classOf(manager), tagManagerClass))
-            return directTagPlayer(player);  // already infected / already It: nothing to send
+        if (activeTagManager()) return directTagPlayer(player);  // already infected / already It: nothing to send
     }
     if (!tagReportMethod) return false;
     void* args[]{player};
@@ -1069,12 +1085,12 @@ std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDi
 
 bool tagReady() {
     if (!has(Need::Tag)) return false;
-    if (tagDirectReady() && isMasterClient()) return true;  // host changes the game state directly
+    if (tagDirectActive()) return true;  // host changes the game state directly
     if (!tagLocalTaggedMethod) return true;  // no local check in this build: let the game/server decide
     return localTaggedState().value_or(false);  // a failed call must not turn the dot green or send RPCs
 }
 
-float tagRange() { return (tagDirectReady() && isMasterClient()) ? 24.0f : 6.0f; }
+float tagRange() { return tagDirectActive() ? 24.0f : 6.0f; }
 
 std::optional<Vec3> tagTarget(Vec3 from, Vec3 direction, float maxDistance) {
     auto target = findTagTarget(from, direction, maxDistance);
@@ -1105,14 +1121,14 @@ int reportTagsNear(Vec3 from, float maxDistance) {
 }
 
 std::string tagDiagnostics() {
-    std::string s = tagStatus;
-    if (has(Need::Tag)) {
-        s += " host=" + std::string(isMasterClient() ? "1" : "0");
-        auto it = localTaggedState();
-        s += " it=" + std::string(it ? (*it ? "1" : "0") : "?");
-    }
-    return s;
+    std::string s = "host=" + std::string(isMasterClient() ? "1" : "0");
+    s += " mgr=" + std::string(activeTagManager() ? "1" : "0");
+    auto it = localTaggedState();
+    s += " it=" + std::string(it ? (*it ? "1" : "0") : "?");
+    return s + "  " + tagStatus;
 }
+
+bool tagHost() { return isMasterClient(); }
 
 // ---- Player platforms (Steam / Meta) ----
 namespace {

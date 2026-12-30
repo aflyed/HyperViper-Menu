@@ -56,6 +56,7 @@ int restarts = 0;
 game::MicQuality mic{16000, 20000};
 bool rigFirst = true;  // whether the game poses your monkey before or after it moves you
 bool tagged = true;  // whether the game says you are It
+bool tagHost = false;  // whether the fake game says you are master client
 bool tagTargetNone = false;  // aiming at nothing for the Tag Gun visual test
 int tagReports = 0, jumps = 0;
 float wallAt = -1;  // something this close in every direction, facing wallNormal
@@ -103,6 +104,7 @@ std::optional<Vec3> raycast(Vec3 from, Vec3 d, float far, Vec3* normal) {
 }
 bool tagReady() { return sim::tagged; }
 float tagRange() { return 6.0f; }
+bool tagHost() { return sim::tagHost; }
 std::optional<Vec3> tagTarget(Vec3 from, Vec3 d, float far) {
     if (sim::tagTargetNone || far < 1.0f) return std::nullopt;
     return from + normalized(d) * std::min(far, 5.0f);
@@ -867,6 +869,38 @@ static void testTagGun() {
     sim::in.rightTrigger = 1;
     frames(1);
     CHECK(sim::tagReports == reports + 1);  // not It: no tag is reported
+
+    // Tag page footer: hint when not It, probe result as host, normal footer when tagging works
+    clean();
+    menuSettings.alphabetical = false;
+    sim::lobby = {true, true, "forest;DEFAULT;Infection;;"};
+    sim::in = {};
+    sim::tagged = false;
+    sim::tagHost = false;
+    frames(2);
+    sim::in.y = true; frames(16);
+    auto footer = [] {
+        Vec3 at = (sim::left * Pose{menu::kFooter.pos * menu::kScales[size_t(menuSettings.size)], {}}).pos;
+        for (auto* o : live) if (o->isText && o->visible && length(o->pose.pos - at) < 1e-4f) return o->text;
+        return std::string("?");
+    };
+    auto reopen = [] { sim::in = {}; frames(2); sim::in.y = true; frames(16); };
+    int tagRow = -1;
+    for (int guard = 0; guard < 20 && tagRow < 0; guard++) {
+        for (int i = 0; i < menu::kRows; i++) if (rowText(i) == "Tag") tagRow = i;
+        if (tagRow < 0) touch(menu::kNext);
+    }
+    CHECK(tagRow >= 0);
+    touch(tagRow);
+    CHECK(rowText(0) == "Tag Gun [RG + RT]" && footer() == "Tag: you must be It, or host (master client), to tag");
+    sim::tagHost = true; reopen();
+    CHECK(footer() == "Tag API: test");  // host without the direct path: show the probe result
+    sim::tagged = true; reopen();
+    CHECK(footer().rfind("Page 1 of ", 0) == 0);  // tagging works: normal footer
+    sim::tagHost = false; sim::tagged = false;
+    touch(menu::kBack);
+    CHECK(rowText(0).rfind("Enabled", 0) == 0);  // back on the main list
+    sim::in = {}; frames(2);
 
     // Tag Gun stays visible while aiming even when no target is found: a dot plus a dotted line.
     clean();

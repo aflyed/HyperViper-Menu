@@ -109,14 +109,16 @@ How the tag tools work in this build:
 Limits:
 
 - The tag API was not tested in a live Gorilla Tag build in this environment. If the Tag mods
-  show **Not in this version of the game**, the footer of the Tag page reads `Tag API: ...` with
-  what was found (`rig`, `cache`, `list`, `finder`, `creator`, `report`, `local`, `netplayer`,
-  `master`, `direct`), followed by `host=1/0` and `it=1/0` once the API is there. `report=0` means
+  show **Not in this version of the game**, the footer of the Tag page reads `Tag API: ...`. It
+  starts with `host=1/0` (you are master client), `mgr=1/0` (the active game mode is a
+  `GorillaTagManager`) and `it=1/0` (you are It), then what the probe found (`rig`, `cache`,
+  `list`, `finder`, `creator`, `report`, `local`, `netplayer`, `master`, `direct`). The footer
+  also shows this line as host whenever you cannot tag. `report=0` means
   `GameMode.ReportTag(NetPlayer)` was not found; `direct=0` means the host path
   (`GorillaTagManager`) was not found. The mods stay off instead of risking a crash.
 - **The host direct-tag path is new and untested in Gorilla Tag.** It compiles and passes the PC
-  tests, but no live game was available here. If tagging as host does nothing, try a private
-  lobby as host and check `direct=1 host=1` in the Tag page footer.
+  tests, but no live game was available here. If tagging as host does nothing, stay host in a
+  private lobby and check the Tag page footer: it should show `host=1 mgr=1 ... direct=1`.
 - A game update can still change how tagging works in a way the exact signature check cannot
   follow.
 - They are not instant-tag: they do not teleport your rig onto the target. Out-of-range targets do

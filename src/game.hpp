@@ -74,7 +74,9 @@ std::vector<PlayerLabel> playerPlatforms();
 struct PlayerBones { Vec3 root, head, left, right; std::string platform; };
 std::vector<PlayerBones> playerBones();
 // Short technical summary of what the Tag probes found, shown when a piece is missing.
+// Starts with host=, mgr= (active game mode is a GorillaTagManager) and it=.
 std::string tagDiagnostics();
+bool tagHost();  // the local player is master client (host)
 void vibrate(bool leftHand, float strength, float seconds);
 void leaveLobby();
 

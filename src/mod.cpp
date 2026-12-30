@@ -531,7 +531,7 @@ private:
             if (!main) foot += (foot.empty() ? "" : "   ") + tr("Hold %s and press a mod to read about it", {askButton()});
             // On the Tag page, show what the probe found (missing API, or why tagging is off).
             if (!main && !searching && openCategory().publicTag) {
-                if (!game::has(game::Need::Tag)) foot = "Tag API: " + game::tagDiagnostics();
+                if (!game::has(game::Need::Tag) || (game::tagHost() && !game::tagReady())) foot = "Tag API: " + game::tagDiagnostics();
                 else if (!game::tagReady()) foot = tr("Tag: you must be It, or host (master client), to tag");
             }
         }
