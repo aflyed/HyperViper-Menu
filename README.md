@@ -1,12 +1,17 @@
 # HyperViper Root Menu
 
 A Gorilla Tag mod menu and launcher for **rooted Meta Quest 2, 3 and 3S** headsets, based on
-HyperViper Menu and **ii's Stupid Menu**. It has 16 categories, **449 mods and settings**, saved
+HyperViper Menu and **ii's Stupid Menu**. It has 16 categories, **452 mods and settings**, saved
 settings, an on-screen list of enabled mods, 32 themes and 5 menu designs, a floating ImGui window, a
 search with a keyboard, and **three languages: English, Deutsch and Español**.
 
 This build adds:
 
+- **More saving**: **Save Spot 1 / 2 / 3** positions are written to the settings file and survive a
+  game restart. The **Soundboard Sound** picker remembers the selected sound by name, even when the
+  launcher list arrives after the menu loaded. Invalid saved choices no longer break saving.
+- **New mods**: **Ball Cannon [RG + RT]** and **Fireworks [RT]** shoot bouncy physics balls, and
+  **Companion Cube** floats beside you. All three are visual only: other players do not see them.
 - **Illegal Mode**, a button above **Disconnect** in the hand menu and in the ImGui top bar, with a
   ban warning that has to be confirmed first. See "Illegal Mode and the ban warning" below.
 - **3 languages**: **Menu Settings** > **Language** switches the whole menu, every mod name and
@@ -270,7 +275,7 @@ change in `src`, it compiles it. Launchers on the same Wi-Fi get that build stra
 - **Sound** plays the game's own sounds and 16 sounds made by the menu itself (Airhorn, Boom,
   Laser and more). It also has the **Soundboard** mods: import MP3 files in the launcher **Sounds**
 tab first, keep the launcher open, then pick a sound with **Soundboard Sound** and press
-**Play Selected Sound**. Only you hear it.
+**Play Selected Sound**. Only you hear it. The selected sound is saved by name.
 - **Microphone** stays muted when you want it to.
 - **Return** goes back to the categories. **Disconnect** leaves the lobby.
 - **Illegal Mode** sits above **Disconnect**. The first press opens the ban warning; press it again
@@ -282,9 +287,10 @@ tab first, keep the launcher open, then pick a sound with **Soundboard Sound** a
 - **Menu Settings** > **Language** switches between English, Deutsch and Español.
 - The button a mod uses is in its name: A, B, X, LT/RT (triggers), LG/RG (grips), LS/RS (sticks).
 
-What you switch on is saved in the game's own folder (`files/hyperviper-menu.txt`). **Illegal Mode
-is not saved.** If the game closes within 10 seconds of the mods coming on, they stay off next time
-in case one of them crashed it.
+What you switch on, every choice, the **Save Spot 1 / 2 / 3** positions and the selected
+**Soundboard Sound** are saved in the game's own folder (`files/hyperviper-menu.txt`). **Illegal
+Mode is not saved.** If the game closes within 10 seconds of the mods coming on, they stay off next
+time in case one of them crashed it. Menu Settings come back even after such a crash.
 
 Almost all mods change only your own player and what you see. **Tag Gun**, **Tag Blast** and **Auto
 Tag** are the exceptions: they ask the game to tag other players, under the conditions above.

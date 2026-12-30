@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <ctime>
 #include <deque>
@@ -690,6 +691,7 @@ Props<5> crown;
 Props<2> handCubes, lasers;
 Props<8> wings, fireflies;
 Props<6> tail;
+Props<1> companion;
 
 // ---- HUD ----
 Object hudText;
@@ -1325,6 +1327,15 @@ std::vector<Category> build() {
             o.setPose({*at, kNoTurn});
             drawing.add(std::move(o));
         }, dropGun<kDrawGun>),
+        toggle("Ball Cannon [RG + RT]", Need::Physics, [](Frame& f) {
+            static Every ready;
+            if (!(f.in.rightGrab && f.in.rightTrigger > 0.5f) || !ready(0.08)) return;
+            Vec3 dir = pointing(f.right);
+            auto o = ball(0.16f, kColors[buildColor], true);
+            o.setPose({f.right.pos + dir * 0.35f, kNoTurn});
+            o.addPhysics(dir * 24.0f + kUp * 1.5f);
+            leftovers.add(std::move(o));
+        }),
         choice("Build Color", &buildColor, colorNames()),
         choice("Brush Size", &drawSize, {"Thin", "Normal", "Thick"}),
         action("Undo Last Piece", Need::None, [](Frame&) { if (!builds.items.empty()) { builds.items.back().first.destroy(); builds.items.pop_back(); } }),
@@ -1409,6 +1420,22 @@ std::vector<Category> build() {
             o.setPose({{std::round(at.x * 2) / 2, at.y, std::round(at.z * 2) / 2}, kNoTurn});
             floors.add(std::move(o));
         }, [] { floors.clear(); }),
+        toggle("Companion Cube", Need::None, [](Frame& f) {
+            companion.ensure([](size_t) { return cube({0.18f, 0.18f, 0.18f}, {1, 1, 1}); });
+            Vec3 at = f.head.pos + right(f.head.rot) * 0.55f + forward(f.head.rot) * 0.95f - kUp * 0.25f +
+                      kUp * (std::sin(seconds() * 2) * 0.08f);
+            companion.items[0].setPose({at, yaw(seconds() * 2)});
+            companion.items[0].setColor(rainbow(seconds() * 0.3f));
+        }, [] { companion.clear(); }),
+        toggle("Fireworks [RT]", Need::Physics, [](Frame& f) {
+            static Every ready;
+            if (f.in.rightTrigger < 0.5f || !ready(0.12)) return;
+            float a = seconds() * 3.7f;
+            auto o = ball(0.07f, rainbow(a), true);
+            o.setPose({f.right.pos + pointing(f.right) * 0.25f, kNoTurn});
+            o.addPhysics(pointing(f.right) * (6.0f + std::sin(a) * 2.0f) + kUp * (9.0f + std::cos(a * 1.3f) * 2.0f));
+            leftovers.add(std::move(o));
+        }),
     }});
 
     {
@@ -1593,9 +1620,22 @@ void save() {
         std::ofstream out(temp, std::ios::binary);
         for (auto& c : categories())
             for (auto& m : c.mods) {
-                if (m.kind == Mod::Choice) out << m.name << '\t' << m.options[static_cast<size_t>(*m.value)] << '\n';
+                if (m.kind == Mod::Choice) {
+                    std::string value;
+                    if (m.choiceName) value = m.choiceName();
+                    else if (m.value && *m.value >= 0 && static_cast<size_t>(*m.value) < m.options.size())
+                        value = m.options[static_cast<size_t>(*m.value)];
+                    if (!value.empty()) out << m.name << '\t' << value << '\n';
+                }
                 if (m.kind == Mod::Toggle && m.enabled) out << m.name << "\ton\n";
             }
+        for (size_t i = 0; i < spots.size(); i++) {
+            if (!spots[i].set) continue;
+            char line[128];
+            std::snprintf(line, sizeof line, "@spot%zu\t%.9g %.9g %.9g\n", i + 1, static_cast<double>(spots[i].pos.x),
+                          static_cast<double>(spots[i].pos.y), static_cast<double>(spots[i].pos.z));
+            out << line;
+        }
         if (!out.flush()) { LOGE("couldn't save settings"); return; }
     }
     // Replaced in one step, so closing the game midway can't leave half a file.
@@ -1759,6 +1799,7 @@ void loadMods(std::string const& path, std::string const& oldPath) {
     // One of them may be crashing it, so keep the settings but leave the mods off.
     bool crashed = std::ifstream(guardPath).good();
     bool renamed = !std::ifstream(path).good();
+    for (auto& s : spots) { s.set = false; s.pos = {}; s.marker.destroy(); }
     std::ifstream in(renamed ? oldPath : path, std::ios::binary);
     int count = 0;
     for (std::string line; std::getline(in, line);) {
@@ -1766,12 +1807,24 @@ void loadMods(std::string const& path, std::string const& oldPath) {
         if (tab == line.npos) continue;
         std::string name = line.substr(0, tab), value = line.substr(tab + 1);
         if (renamed && name == "Theme") continue;  // start on the new main theme
+        if (name.size() == 6 && name.compare(0, 5, "@spot") == 0 && name[5] >= '1' && name[5] <= '3') {
+            float x = 0, y = 0, z = 0;
+            if (std::sscanf(value.c_str(), "%f %f %f", &x, &y, &z) == 3 && std::isfinite(x) && std::isfinite(y) && std::isfinite(z)) {
+                auto& s = spots[static_cast<size_t>(name[5] - '1')];
+                s.set = true;
+                s.pos = {x, y, z};
+            }
+            continue;
+        }
         for (auto& c : categories())
             for (auto& m : c.mods) {
                 if (m.name != name) continue;
-                if (m.kind == Mod::Choice)
+                if (m.kind == Mod::Choice) {
+                    bool found = false;
                     for (size_t i = 0; i < m.options.size(); i++)
-                        if (value == m.options[i]) *m.value = static_cast<int>(i);
+                        if (value == m.options[i]) { *m.value = static_cast<int>(i); found = true; break; }
+                    if (!found && m.restoreChoice) m.restoreChoice(value);
+                }
                 if (m.kind != Mod::Toggle || !game::has(m.need) || (crashed && !c.alwaysAllowed)) continue;
                 m.enabled = true;
                 count++;

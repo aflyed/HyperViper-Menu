@@ -507,6 +507,7 @@ NAME_OVERRIDES = {
     "Air Draw [RT]": ("Luft-Zeichnen [RT]", "Dibujar en el aire [RT]"),
     "Rainbow Draw [RT]": ("Regenbogen-Zeichnen [RT]", "Dibujo arcoíris [RT]"),
     "Draw Gun [RG + RT]": ("Zeichen-Pistole [RG + RT]", "Pistola de dibujo [RG + RT]"),
+    "Ball Cannon [RG + RT]": ("Kugel-Kanone [RG + RT]", "Cañón de bolas [RG + RT]"),
     "Undo Last Piece": ("Letztes Teil rückgängig", "Deshacer última pieza"),
     "Clear Builds": ("Bauten löschen", "Borrar construcciones"),
     "Clear Drawing": ("Zeichnung löschen", "Borrar dibujo"),
@@ -527,6 +528,8 @@ NAME_OVERRIDES = {
     "Laser Pointers": ("Laserpointer", "Punteros láser"),
     "Jump Trajectory": ("Sprungbahn", "Trayectoria de salto"),
     "Disco Floor": ("Disco-Boden", "Pista de discoteca"),
+    "Companion Cube": ("Begleiter-Würfel", "Cubo compañero"),
+    "Fireworks [RT]": ("Feuerwerk [RT]", "Fuegos artificiales [RT]"),
     # World
     "Morning": ("Morgen", "Mañana"),
     "Day": ("Tag", "Día"),

@@ -253,6 +253,7 @@ std::unordered_map<std::string_view, Text> const& texts() {
         {"Air Draw [RT]", {"Draws in the air with your right hand.", "Hold right trigger and move your hand. Brush Size and Build Color change the line."}},
         {"Rainbow Draw [RT]", {"Draws in the air in all colors.", "Hold right trigger and move your right hand. Brush Size changes the line."}},
         {"Draw Gun [RG + RT]", {"Draws on walls and floors from far away.", "Hold right grip to aim, then hold right trigger to draw."}},
+        {"Ball Cannon [RG + RT]", {"Shoots bouncy balls where your right hand points. They last 5 seconds.", "Hold right grip and right trigger. Build Color changes the color."}},
         {"Build Color", {"The color of what you build, throw and draw."}},
         {"Brush Size", {"How thick your drawing is."}},
         {"Undo Last Piece", {"Removes the last piece you built."}},
@@ -276,6 +277,8 @@ std::unordered_map<std::string_view, Text> const& texts() {
         {"Laser Pointers", {"A red laser from each hand, where it points. Only you see them."}},
         {"Jump Trajectory", {"Dots show where you will land.", "Switch it on and start moving. The dots end where you would land."}},
         {"Disco Floor", {"Colored tiles light up under you. Only you see them."}},
+        {"Companion Cube", {"A small rainbow cube floats beside you and follows you. Only you see it."}},
+        {"Fireworks [RT]", {"Shoots colorful balls from your right hand. They bounce and last 5 seconds.", "Hold right trigger. Only you see them."}},
 
         // ---- World ----
         {"Morning", {"Makes it morning, only for you."}},

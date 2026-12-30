@@ -6,6 +6,7 @@
 #include <fstream>
 #include <functional>
 #include <set>
+#include <sstream>
 
 #include "about.hpp"
 #include "game.hpp"
@@ -397,7 +398,7 @@ static void testEveryMod() {
     CHECK(dead == 0);
     CHECK(restored());
     std::printf("%zu categories, %zu mods and settings\n", all.size(), total);
-    CHECK(total == 449);  // README.md says how many
+    CHECK(total == 452);  // README.md says how many
 }
 
 static void enableAll(bool withPublicTag = false) {
@@ -711,6 +712,75 @@ static void testSaving() {
     turnAllOff();
     loadMods("");
     std::remove("save.txt"); std::remove("old.txt");
+}
+
+static void testSavedThings() {
+    clean();
+    menuSettings = {};
+    soundboard::resetForTest();
+    sim::lobby = {true, true, "x"};
+    std::remove("saved-things.txt");
+    std::remove("saved-things.txt.starting");
+    loadMods("saved-things.txt");
+    frames(2);
+    auto act = [](char const* name) {  // press an action and apply its new position, like a frame does
+        Frame f{sim::in, sim::in, sim::head, sim::left, sim::right, sim::vel, sim::pos, 0.014f, now};
+        press(named(name), f);
+        if (length(f.pos - sim::pos) > 0) game::setPosition(f.pos);
+    };
+    auto fileText = [](char const* path) {
+        std::ifstream in(path, std::ios::binary);
+        std::stringstream text;
+        text << in.rdbuf();
+        return text.str();
+    };
+
+    // Saved spots live in the settings file and come back after a restart.
+    sim::pos = {12.5f, -3.25f, 44.75f};
+    act("Save Spot 1");
+    CHECK(fileText("saved-things.txt").find("@spot1\t12.5 -3.25 44.75") != std::string::npos);
+    sim::pos = {0, 0, 0};
+    act("Go to Spot 1");
+    CHECK(length(sim::pos - Vec3{12.5f, -3.25f, 44.75f}) < 1e-3f);
+    loadMods("saved-things.txt");
+    sim::pos = {0, 0, 0};
+    act("Go to Spot 1");
+    CHECK(length(sim::pos - Vec3{12.5f, -3.25f, 44.75f}) < 1e-3f);
+
+    // The selected soundboard sound survives a restart, even if the launcher list loads later.
+    soundboard::setItemsForTest({{"a1", "Alpha", 44100}, {"b2", "Beta", 22050}});
+    frames(1);
+    CHECK(named("Soundboard Sound").label() == "Soundboard Sound: Alpha");
+    pressMod("Soundboard Sound");
+    CHECK(named("Soundboard Sound").label() == "Soundboard Sound: Beta");
+    soundboard::resetForTest();
+    frames(1);
+    loadMods("saved-things.txt");
+    CHECK(named("Soundboard Sound").label() == "Soundboard Sound: No sounds imported");
+    pressMod("Hide FPS");
+    pressMod("Hide FPS");  // an unrelated toggle forces a fresh save before the list arrives
+    CHECK(fileText("saved-things.txt").find("Soundboard Sound\tBeta") != std::string::npos);
+    soundboard::setItemsForTest({{"a1", "Alpha", 44100}, {"b2", "Beta", 22050}});
+    frames(1);
+    CHECK(named("Soundboard Sound").label() == "Soundboard Sound: Beta");
+
+    // Broken spot lines are ignored and leave that spot empty.
+    {
+        std::ofstream extra("saved-things.txt", std::ios::app);
+        extra << "@spot2\tnope\n@spot3\t1 2\n";
+    }
+    loadMods("saved-things.txt");
+    sim::pos = {7, 8, 9};
+    act("Go to Spot 2");
+    CHECK(length(sim::pos - Vec3{7, 8, 9}) < 1e-3f);
+    act("Go to Spot 1");
+    CHECK(length(sim::pos - Vec3{12.5f, -3.25f, 44.75f}) < 1e-3f);
+
+    soundboard::resetForTest();
+    loadMods("");
+    std::remove("saved-things.txt");
+    std::remove("saved-things.txt.starting");
+    frames(1);
 }
 
 // Pico hands: ahead of a swing, and gliding past the stop
@@ -2905,6 +2975,7 @@ int main() {
     testPredictions();
     testRate();
     testSaving();
+    testSavedThings();
     testPico();
     testSpeed();
     testNewMods();

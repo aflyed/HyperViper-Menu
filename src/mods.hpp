@@ -29,6 +29,10 @@ struct Mod {
     std::vector<char const*> options;
     bool enabled = false;             // you switched it on; remembered and saved
     bool running = false;             // it is on and active in the game
+    // A Choice whose list can arrive later (the soundboard). `choiceName` says what to save,
+    // and `restoreChoice` takes a saved value that is not in the list yet.
+    std::string (*choiceName)() = nullptr;
+    void (*restoreChoice)(std::string const&) = nullptr;
 
     std::string label() const;
 };

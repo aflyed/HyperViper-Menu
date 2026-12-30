@@ -32,6 +32,8 @@ constexpr int kVolumeDefault = 1;
 constexpr size_t kMaxPcmBytes = 6u * 1024u * 1024u;  // about 60 seconds at 44 kHz mono
 
 int selected = 0, volume = kVolumeDefault;
+// The sound picked before the last restart, kept until the launcher list arrives.
+std::string pendingName;
 // The picker is always in the Sound tab. Until the launcher sends sounds it shows two hints,
 // so pressing it still does something (moves to the second hint).
 std::vector<std::string> optionStore{"No sounds imported", "No sounds imported (keep launcher open)"};
@@ -60,6 +62,16 @@ void applyItemsLocked() {
         selected = 0;
     } else {
         for (auto& i : items) optionStore.push_back(i.name.empty() ? i.id : i.name);
+        if (!pendingName.empty()) {
+            for (size_t i = 0; i < items.size(); i++) {
+                std::string const& name = items[i].name.empty() ? items[i].id : items[i].name;
+                if (name == pendingName) {
+                    selected = static_cast<int>(i);
+                    pendingName.clear();
+                    break;
+                }
+            }
+        }
         selected = std::clamp(selected, 0, static_cast<int>(items.size()) - 1);
     }
     // Update the picker in place. It stays the same Mod object, so open about pages and
@@ -73,8 +85,23 @@ void applyItemsLocked() {
     listDirty = false;
 }
 
+std::string choiceName() {
+    std::lock_guard<std::mutex> lock(mutex);
+    if (!pendingName.empty()) return pendingName;
+    if (selected < 0 || selected >= static_cast<int>(optionStore.size())) return "";
+    return optionStore[static_cast<size_t>(selected)];
+}
+
+void restoreChoice(std::string const& name) {
+    if (name.empty()) return;
+    std::lock_guard<std::mutex> lock(mutex);
+    pendingName = name;
+    if (!items.empty()) applyItemsLocked();
+}
+
 void requestPlay(int index) {
     std::lock_guard<std::mutex> lock(mutex);
+    pendingName.clear();
     if (index < 0 || index >= static_cast<int>(items.size())) {
         requestedId.clear();
         return;
@@ -226,7 +253,7 @@ std::vector<float> decodePcm(std::string const& bytes) {
 
 Category soundboardCategory() {
     return {"Soundboard", {
-        {"Soundboard Sound", Mod::Choice, Need::Sounds, [](Frame&) { requestPlay(selected); }, nullptr, nullptr, 0, &selected, optionPointers(), false},
+        {"Soundboard Sound", Mod::Choice, Need::Sounds, [](Frame&) { requestPlay(selected); }, nullptr, nullptr, 0, &selected, optionPointers(), false, false, choiceName, restoreChoice},
         {"Play Selected Sound", Mod::Action, Need::Sounds, [](Frame&) { requestPlay(selected); }, nullptr, nullptr, 0, nullptr, {}, false},
         {"Soundboard Volume", Mod::Choice, Need::Sounds, nullptr, nullptr, nullptr, 0, &volume, {"Quiet", "Normal", "Loud"}, false},
         {"Stop All Sounds", Mod::Action, Need::Sounds, [](Frame&) {
@@ -287,6 +314,7 @@ void resetForTest() {
     listDirty = true;
     selected = 0;
     volume = kVolumeDefault;
+    pendingName.clear();
     applyItemsLocked();
 }
 
