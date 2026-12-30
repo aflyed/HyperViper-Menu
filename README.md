@@ -373,8 +373,8 @@ The source is published on GitHub in this repository (public, branch `main`).
 
 The built APK is attached to the [latest release](../../releases/latest):
 
-    HyperViper-Launcher.apk (36,975,661 bytes, build d6d92f3)
-    SHA-256 e3be31eda8ccaca84c809f21870d2d32ded6a74aef0879d81028975c387a4e8c
+    HyperViper-Launcher.apk (36,979,757 bytes, build 9a7ed80)
+    SHA-256 40eb24165c891d2473d1931eaadaeebd35d1f127e49b450cc31632bfca287ff0
 
 Release `v1.0.3` adds saved spots, the saved soundboard pick, Ball Cannon, Companion Cube and
 Fireworks, and keeps the Tag fixes from `v1.0.2`. It is signed with the build key saved in the
