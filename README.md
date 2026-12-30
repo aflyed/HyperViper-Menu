@@ -51,11 +51,12 @@ The **Tag** category holds three tools. All three only work while you are tagged
 three ask the game's own tag API to report a tag. Unlike the other mods, they are available in
 public lobbies too, without Illegal Mode.
 
-- **Tag Gun [RG + RT]**: hold **right grip** to aim at another monkey. A dot marks the target. Pull
-  **right trigger** to report the tag for the monkey nearest your aim, up to 6 m away. The dot is
-  **green** when you are It and the target is in range, **orange** otherwise. The **Gripless Guns**,
-  **Triggerless Guns**, **Swap Gun Hand** and **Smooth Gun Pointer** settings apply as for the other
-  guns.
+- **Tag Gun [RG + RT]**: hold **right grip** to aim at another monkey. A dot and a dotted line
+  always show your aim point while you hold right grip, even when no monkey is in front of you. If
+  the aim line is near another monkey, the dot moves to it. Pull **right trigger** to report the tag
+  for the monkey nearest your aim, up to 6 m away. The dot and line are **green** when you are It
+  and the target is in range, **orange** otherwise. The **Gripless Guns**, **Triggerless Guns**,
+  **Swap Gun Hand** and **Smooth Gun Pointer** settings apply as for the other guns.
 - **Tag Blast [RT]**: pull **right trigger** to report a tag for every other monkey within 6 m of
   you at once. You do not need to aim.
 - **Auto Tag [Near]**: tags every other monkey within 6 m automatically, once every 0.8 seconds.
@@ -63,28 +64,35 @@ public lobbies too, without Illegal Mode.
 
 How the tag tools work in this build:
 
-- At startup the menu walks every loaded `Assembly-CSharp` class once. It looks for the rig class
-  (`VRRig`), the rig cache, game mode classes, the rig owner (`NetPlayer` getter or field), the
-  game mode static instance fields/getters, and every method whose name matches `ReportTag`,
-  `TagPlayer`, `ReportPlayerTag` and similar names and takes a `NetPlayer` (one or up to three extra
-  arguments, which get safe default values). `LocalIsTagged`-style methods are found the same way.
-- The rig list comes from the rig cache (`GetAllRigs`-style methods or a rig list field). If the
-  cache is missing or renamed, the menu asks Unity for all live `VRRig` objects with
-  `FindObjectsOfType` / `FindObjectsByType` instead.
+- At startup the menu looks for the two real static methods of `GorillaGameModes.GameMode`:
+  `ReportTag(NetPlayer)` (returns void) and `LocalIsTagged(NetPlayer)` (returns bool). It checks
+  the class name, the parameter types, the return type and the static flag before it accepts a
+  method. If the class moved, it accepts the same exact static signature on another class. It
+  does not call other guessed methods and does not call instance methods on guessed game mode
+  objects: that could pass the wrong object and crash the game.
+- `ReportTag` sends the game's own `RPC_ReportTag` through `GameModeSerializer`. The master
+  client then runs the normal tag check (It state, 6 m range, cooldown). If the game rejects a
+  tag, nothing changes.
+- The rig list comes from the rig cache (`GetAllRigs`-style methods or a rig list field). Every
+  entry is checked to be a live `VRRig` before use. If the cache is missing or renamed, the menu
+  asks Unity for all live `VRRig` objects with `FindObjectsOfType` / `FindObjectsByType` instead.
+- The rig owner is read from `VRRig.Creator` (or the `creator` field) and must be a real
+  `NetPlayer`. The local player and players who are not in the room are skipped.
 - Tag Gun picks the non-local `VRRig` nearest the aim ray (chest height, with a small aim
-tolerance), up to 6 m. Tag Blast and Auto Tag call the found report method for every other rig
-  whose root is within 6 m of you, on every matching game mode object.
-- They report a tag only within 6 m and only when a found `LocalIsTagged`-style method says you are
-  It. If none is found, the mod still tries and the game/server decides.
-- The normal server validation still applies. If the game rejects a tag, nothing changes.
+  tolerance), up to 6 m. Tag Blast and Auto Tag call `ReportTag` for every other valid rig whose
+  root is within 6 m of you.
+- They report a tag only within 6 m and only when `LocalIsTagged` says you are It. If no
+  `LocalIsTagged` method exists, the mod still tries and the game/server decides.
 
 Limits:
 
-- This search was not tested in a live Gorilla Tag build in this environment. If the Tag mods
-  still show as not available, the footer of the Tag page reads `Tag API: ...` with the counts and
-  method signatures that were found (`rig`, `cache`, `list`, `finder`, `creator`, `report`, `local`,
-  `models`, `inst`). That text shows which piece is missing.
-- A game update can still change how tagging works in a way the search cannot guess.
+- The tag API was not tested in a live Gorilla Tag build in this environment. If the Tag mods
+  show **Not in this version of the game**, the footer of the Tag page reads `Tag API: ...` with
+  what was found (`rig`, `cache`, `list`, `finder`, `creator`, `report`, `local`, `netplayer`).
+  `report=0` means `GameMode.ReportTag(NetPlayer)` was not found; the mods stay off instead of
+  risking a crash.
+- A game update can still change how tagging works in a way the exact signature check cannot
+  follow.
 - They are not instant-tag: they do not teleport your rig onto the target. Out-of-range targets do
   not work.
 - They stay available in public lobbies without Illegal Mode. On the Tag page (and in the Enabled
@@ -302,6 +310,9 @@ Then:
 `launcher/build.py` compiles the arm64 menu with the NDK, signs a menu build, embeds it with
 `frida-inject`, compiles the Java launcher, and signs and verifies the APK. Build-tools 36.1.0 or
 newer is needed because the D8 in build-tools 34.0.0 crashes on Java classes compiled by JDK 21.
+
+The GitHub Actions workflow `.github/workflows/build-apk.yml` runs the PC tests, builds the APK
+with the saved signing key and can create or update a release (start it manually and give a tag).
 
 The PC menu tests live in `tests/tests.cpp`: they press every button in a simulated game. They check
 that every mod has a help page and that no toggle is a no-op. On a host with g++:

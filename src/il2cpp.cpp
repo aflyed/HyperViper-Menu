@@ -182,6 +182,15 @@ std::string className(Il2CppClass* c) {
     return n ? n : "";
 }
 
+bool classIsOrDerivesFrom(Il2CppClass* c, Il2CppClass* base) {
+    if (!c || !base) return false;
+    for (int i = 0; c && i < 64; i++) {
+        if (c == base) return true;
+        c = api.class_get_parent(c);
+    }
+    return false;
+}
+
 Il2CppClass* findClassQuiet(char const* image, char const* ns, char const* name) {
     if (!api.domain_get || !api.domain_get_assemblies || !api.class_from_name) return nullptr;
     size_t count = 0;

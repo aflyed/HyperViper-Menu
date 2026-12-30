@@ -55,6 +55,7 @@ int restarts = 0;
 game::MicQuality mic{16000, 20000};
 bool rigFirst = true;  // whether the game poses your monkey before or after it moves you
 bool tagged = true;  // whether the game says you are It
+bool tagTargetNone = false;  // aiming at nothing for the Tag Gun visual test
 int tagReports = 0, jumps = 0;
 float wallAt = -1;  // something this close in every direction, facing wallNormal
 Vec3 wallNormal{0, 1, 0};
@@ -101,7 +102,7 @@ std::optional<Vec3> raycast(Vec3 from, Vec3 d, float far, Vec3* normal) {
 }
 bool tagReady() { return sim::tagged; }
 std::optional<Vec3> tagTarget(Vec3 from, Vec3 d, float far) {
-    if (far < 1.0f) return std::nullopt;
+    if (sim::tagTargetNone || far < 1.0f) return std::nullopt;
     return from + normalized(d) * std::min(far, 5.0f);
 }
 bool reportTag(Vec3 from, Vec3 d, float far) {
@@ -768,6 +769,27 @@ static void testTagGun() {
     sim::in.rightTrigger = 1;
     frames(1);
     CHECK(sim::tagReports == reports + 1);  // not It: no tag is reported
+
+    // Tag Gun stays visible while aiming even when no target is found: a dot plus a dotted line.
+    clean();
+    sim::lobby = {true, true, "forest;DEFAULT;Infection;;"};
+    sim::tagged = true;
+    sim::tagTargetNone = true;
+    sim::in = {};
+    pressMod("Tag Gun [RG + RT]");
+    frames(2);
+    size_t before = live.size();
+    sim::in.rightGrab = true;
+    frames(2);
+    CHECK(live.size() >= before + 13);  // 1 aim dot + 12 beam dots
+    int beforeClick = sim::tagReports;
+    sim::in.rightTrigger = 1;
+    frames(1);
+    CHECK(sim::tagReports == beforeClick);  // no target: nothing is reported
+    sim::in = {};
+    frames(2);
+    CHECK(live.size() == before);  // releasing right grip removes the dot and line
+    sim::tagTargetNone = false;
     clean();
     sim::tagged = true;
     frames(1);

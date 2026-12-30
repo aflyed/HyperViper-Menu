@@ -36,6 +36,8 @@ MethodInfo const* findMethodQuiet(Il2CppClass* c, char const* name);  // no para
 FieldInfo* findFieldQuiet(Il2CppClass* c, char const* name);
 Il2CppClass* classOf(Il2CppObject* object);
 std::string className(Il2CppClass* c);
+// True when `c` is `base` or a class derived from it. Used before passing a game object to a method.
+bool classIsOrDerivesFrom(Il2CppClass* c, Il2CppClass* base);
 // Optional probes for game builds that rename classes or change method signatures.
 Il2CppClass* findClassQuiet(char const* image, char const* ns, char const* name);
 std::vector<MethodInfo const*> findMethodsQuiet(Il2CppClass* c, char const* name);

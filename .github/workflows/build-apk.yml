@@ -1,0 +1,130 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (empty = build only)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install build tools
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SDKMGR="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-34" "build-tools;36.1.0" >/dev/null
+          NDK="$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$NDK" ]; then
+            "$SDKMGR" "ndk;29.0.14206865" >/dev/null
+            NDK="$SDK/ndk/29.0.14206865"
+          fi
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "Using NDK $NDK"
+          if ! command -v cmake >/dev/null || ! command -v ninja >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y cmake ninja-build
+          fi
+          python3 -m pip install --upgrade cryptography
+
+      - name: Prepare Frida and keys
+        env:
+          HV_KEYSTORE_B64: ${{ secrets.HV_KEYSTORE_B64 }}
+          HV_KEYSTORE_PASS: ${{ secrets.HV_KEYSTORE_PASS }}
+          HV_UPDATE_KEY_B64: ${{ secrets.HV_UPDATE_KEY_B64 }}
+        run: |
+          set -e
+          mkdir -p extern/frida "$HOME/.hyperviper"
+          curl -fsSL -o /tmp/frida-inject.xz "https://github.com/frida/frida/releases/download/17.32.3/frida-inject-17.32.3-android-arm64.xz"
+          xz -d /tmp/frida-inject.xz
+          mv /tmp/frida-inject extern/frida/frida-inject
+          chmod +x extern/frida/frida-inject
+          curl -fsSL -o extern/frida/FRIDA-LICENSE.txt "https://raw.githubusercontent.com/frida/frida-core/main/COPYING"
+          if [ -n "$HV_KEYSTORE_B64" ]; then
+            printf '%s' "$HV_KEYSTORE_B64" | base64 -d > "$HOME/.hyperviper/launcher.keystore"
+            printf '%s' "$HV_KEYSTORE_PASS" > "$HOME/.hyperviper/launcher-password.txt"
+            echo "Using the saved launcher signing key"
+          fi
+          if [ -n "$HV_UPDATE_KEY_B64" ]; then
+            printf '%s' "$HV_UPDATE_KEY_B64" | base64 -d > "$HOME/.hyperviper/update-key.pem"
+          fi
+
+      - name: Run PC menu tests
+        run: |
+          set -e
+          printf 'extern "C" int __android_log_print(int, char const*, char const*, ...) { return 0; }\n' > logstub.cpp
+          g++ -std=c++20 -O1 -pthread -Itests/stubs -Isrc -Isrc/imgui \
+            tests/tests.cpp src/mod.cpp src/mods.cpp src/rig.cpp src/sound.cpp src/soundboard.cpp src/stream.cpp \
+            src/imgui_menu.cpp src/about.cpp src/lang.cpp src/imgui/imgui.cpp src/imgui/imgui_draw.cpp \
+            src/imgui/imgui_tables.cpp src/imgui/imgui_widgets.cpp logstub.cpp -o hv-tests
+          ./hv-tests
+          rm -f logstub.cpp hv-tests
+
+      - name: Build APK
+        run: |
+          set -e
+          mkdir -p dist
+          python3 launcher/build.py dist/HyperViper-Launcher.apk
+          sha256sum dist/HyperViper-Launcher.apk | tee dist/HyperViper-Launcher.apk.sha256
+          cat build/HyperViper-Menu.json
+
+      - name: Release APK
+        if: ${{ inputs.tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -e
+          HASH="$(sha256sum dist/HyperViper-Launcher.apk | cut -d' ' -f1)"
+          SIZE="$(stat -c %s dist/HyperViper-Launcher.apk)"
+          BUILD="$(python3 -c "import json; print(json.load(open('build/HyperViper-Menu.json'))['version'])")"
+          cat > /tmp/notes.md <<EOF
+          HyperViper Root Menu launcher for rooted Meta Quest 2, 3 and 3S (Gorilla Tag).
+
+          Menu build: \`$BUILD\`
+
+          Changes in this build:
+          - Tag Gun now always shows a dot and a dotted aim line while right grip is held, even when no monkey is under the aim.
+          - Tag Gun, Tag Blast and Auto Tag now call only the real static \`GorillaGameModes.GameMode.ReportTag(NetPlayer)\` and \`LocalIsTagged(NetPlayer)\` methods, after checking their exact signatures.
+          - Removed the guessed game-mode objects and guessed instance methods that could crash the game.
+          - Rig owners and rig lists are checked before use; local players and players not in the room are skipped.
+
+          APK:
+          - File: \`HyperViper-Launcher.apk\`
+          - Size: $SIZE bytes
+          - SHA-256: \`$HASH\`
+
+          Root is required. If Android says the app was not installed, uninstall the old HyperViper Root Menu first and install again (new signing key). These Tag changes are tested on the PC test game, not yet in a live Quest game.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/HyperViper-Launcher.apk --clobber
+          else
+            gh release create "$TAG" dist/HyperViper-Launcher.apk --target "$GITHUB_SHA" \
+              --title "HyperViper Root Menu $TAG (Build $BUILD)" --notes-file /tmp/notes.md
+          fi
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HyperViper-Launcher-apk
+          path: |
+            dist/HyperViper-Launcher.apk
+            dist/HyperViper-Launcher.apk.sha256
+          retention-days: 7

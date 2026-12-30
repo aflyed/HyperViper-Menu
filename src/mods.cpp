@@ -273,25 +273,45 @@ enum { kFlyGun, kTeleportGun, kStrikeGun, kPlatGun, kDrawGun, kPortalGun, kGuns 
 std::array<Gun, kGuns> guns;
 template <int I> void dropGun() { guns[I].dot.destroy(); }
 
-// Tag Gun. The dot is green when you are tagged (It) and the target is in tag range, orange otherwise.
+// Tag Gun. A dot and a dotted line always show where you aim while right grip is held, even when
+// no other monkey is under the crosshair. Green when you are It and the target is in range.
 constexpr float kTagRange = 6.0f;
+constexpr size_t kTagBeamDots = 12;
 struct TagGunState {
     Object dot;
+    std::array<Object, kTagBeamDots> beam;
     bool held = false, clicked = false;
     Pose hand;
     Vec3 shown;
+    void clear() {
+        dot.destroy();
+        for (auto& b : beam) b.destroy();
+    }
     std::optional<Vec3> aim(Frame& f) {
         auto now = gunHand(f);
         clicked = now.trigger && !held;
         held = now.trigger;
         hand = now.hand;
-        auto target = now.grip ? game::tagTarget(hand.pos, pointing(hand), 24.f) : std::nullopt;
-        if (!target) { dot.destroy(); return std::nullopt; }
-        shown = dotPlace(f, dot, shown, *target);
+        if (!now.grip) { clear(); return std::nullopt; }
+        Vec3 direction = pointing(hand);
+        auto target = game::tagTarget(hand.pos, direction, 24.f);
+        // Always show the aim point: the target, the wall in front of you, or 6 m ahead.
+        Vec3 to = hand.pos + direction * kTagRange;
+        if (target) to = *target;
+        else if (auto wall = game::raycast(hand.pos, direction, kTagRange)) to = *wall;
+        shown = dotPlace(f, dot, shown, to);
         if (!dot.alive()) { dot.destroy(); dot = ball(0.2f, kColors[3]); }
-        bool inRange = length(*target - f.pos) <= kTagRange && length(*target - hand.pos) <= kTagRange;
-        dot.setColor(game::tagReady() && inRange ? kColors[3] : kColors[0]);
+        bool inRange = length(to - f.pos) <= kTagRange && length(to - hand.pos) <= kTagRange;
+        Color color = target && inRange && game::tagReady() ? kColors[3] : kColors[0];
+        dot.setColor(color);
         dot.setPose({shown, kNoTurn});
+        Vec3 line = shown - hand.pos;
+        for (size_t i = 0; i < beam.size(); i++) {
+            float t = static_cast<float>(i + 1) / static_cast<float>(beam.size());
+            if (!beam[i].alive()) { beam[i].destroy(); beam[i] = ball(0.035f, color); }
+            beam[i].setColor(color);
+            beam[i].setPose({hand.pos + line * t, kNoTurn});
+        }
         return target;
     }
 } tagGunState;
@@ -1241,7 +1261,7 @@ std::vector<Category> build() {
             if (at && tagGunState.clicked && length(*at - f.pos) <= kTagRange &&
                 game::reportTag(tagGunState.hand.pos, pointing(tagGunState.hand), kTagRange))
                 game::vibrate(menuSettings.gunLeft, 1, 0.15f);
-        }, [] { tagGunState.dot.destroy(); tagGunState = {}; }),
+        }, [] { tagGunState.clear(); tagGunState = {}; }),
         toggle("Tag Blast [RT]", Need::Tag, [](Frame& f) {
             bool now = f.in.rightTrigger > 0.5f;
             if (now && !tagBlastState.was && game::reportTagsNear(f.pos, kTagRange) > 0) game::vibrate(false, 1, 0.15f);

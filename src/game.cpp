@@ -51,14 +51,13 @@ M rigPost;
 F localRig, rigTeleportField, mapTarget, mapTwist;
 std::array<F, 3> rigParts;  // head, left, right
 C rigClass, rigCacheClass;
-M rigCacheGet, rigCacheAll, netGetLocalPlayer;
-// Tag API probes: class and member names differ between Gorilla Tag builds, so several candidates are kept.
-struct TagMethod { M method = nullptr; bool isStatic = true, staticKnown = false; int extra = 0, priority = 0; };
+M rigCacheGet, rigCacheAll, netGetLocalPlayer, localRigGet, netActorGetter, netIsLocalGetter, netInRoomGetter;
+// Tag API: the real GorillaGameModes.GameMode static methods, verified by signature before use.
 F rigCacheInstanceField, offlineRigField;
-std::vector<F> rigCreatorFields, modeInstanceFields, rigListFields, netModeFields;
-std::vector<M> rigListMethods, rigCreatorGetters, modeInstanceGetters, netModeGetters;
-std::vector<TagMethod> reportTagMethods, localTaggedMethods;
-std::vector<C> modeClasses;
+std::vector<F> rigCreatorFields, rigListFields;
+std::vector<M> rigListMethods, rigCreatorGetters;
+M tagReportMethod = nullptr, tagLocalTaggedMethod = nullptr;
+C netPlayerClass = nullptr;
 bool tagProbed = false;
 std::string tagStatus = "not probed";
 void probeTagApi();
@@ -403,11 +402,11 @@ bool has(Need n) {
         case Need::Noclip: return has(Need::Move) && bodySetCollisions && layersField;
         case Need::Turn: return playerInstance && playerTurn;
         case Need::Raycast: return has(Need::Move) && physicsRaycast && layersField;
-        case Need::Tag: return has(Need::Players) && !reportTagMethods.empty();
+        case Need::Tag: return has(Need::Players) && tagReportMethod;
         case Need::Players: {
             bool finder = (findObjectsOfType || findObjectsByType) && rigClass;
             bool cache = rigCacheClass && (rigCacheGet || rigCacheInstanceField) && (!rigListMethods.empty() || !rigListFields.empty());
-            return tagProbed && rigClass && (finder || cache) && !(rigCreatorGetters.empty() && rigCreatorFields.empty());
+            return tagProbed && rigClass && netPlayerClass && (finder || cache) && !(rigCreatorGetters.empty() && rigCreatorFields.empty());
         }
         case Need::Graphics: return quality(Quality::Lod) && quality(Quality::TextureLimit) && quality(Quality::AntiAliasing) &&
                                      cameraMain && cameraGetFar && cameraSetFar;
@@ -555,15 +554,13 @@ std::optional<Vec3> raycast(Vec3 from, Vec3 direction, float distance, Vec3* nor
 }
 
 namespace {
-// ---- Tag API: candidates gathered by probeTagApi() ----
+// ---- Tag API: verified GameMode methods and rig lookup ----
 bool netPlayerType(std::string const& type) {
-    // Only NetPlayer (or a class derived from it). Passing our NetPlayer to a method that expects
-    // another player type could crash the game, so those overloads are skipped.
-    return type.find("NetPlayer") != std::string::npos;
-}
-
-void addModeClass(C c) {
-    if (c && std::find(modeClasses.begin(), modeClasses.end(), c) == modeClasses.end()) modeClasses.push_back(c);
+    // Exactly NetPlayer or a class derived from it. Arrays, lists and other types with "NetPlayer"
+    // in the name are rejected: passing one where the game expects a NetPlayer could crash it.
+    if (type.find('[') != std::string::npos || type.find("List") != std::string::npos) return false;
+    return type == "NetPlayer" || (type.size() > 9 && type.compare(type.size() - 9, 9, ".NetPlayer") == 0) ||
+           (type.size() > 10 && type.compare(type.size() - 10, 10, "+NetPlayer") == 0);
 }
 
 void probeTagApi() {
@@ -582,7 +579,6 @@ void probeTagApi() {
         for (auto& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
         return s;
     };
-    auto starts = [](std::string const& s, char const* p) { return s.rfind(p, 0) == 0; };
     auto contains = [](std::string const& s, char const* p) { return s.find(p) != std::string::npos; };
     auto classes = il2cpp::classesInImage(kGame);
     if (classes.empty()) LOGI("tag api: class list export missing, using fixed names only");
@@ -594,18 +590,28 @@ void probeTagApi() {
     if (!rigCacheClass)
         for (auto* c : classes)
             if (contains(il2cpp::className(c), "RigCache")) { rigCacheClass = c; break; }
-    auto isModeName = [&](std::string const& n) {
-        return contains(n, "GameMode") || contains(n, "GorillaTagManager") || contains(n, "GorillaGameManager") || contains(n, "TagManager");
-    };
-    for (auto* c : classes)
-        if (isModeName(il2cpp::className(c))) addModeClass(c);
+    if (!netPlayerClass) netPlayerClass = findClassQuiet(kGame, "", "NetPlayer");
+    if (!netPlayerClass)
+        for (auto* c : classes)
+            if (il2cpp::className(c) == "NetPlayer") { netPlayerClass = c; break; }
+    if (netPlayerClass) {
+        netIsLocalGetter = il2cpp::findMethodQuiet(netPlayerClass, "get_IsLocal");
+        netActorGetter = il2cpp::findMethodQuiet(netPlayerClass, "get_ActorNumber");
+        netInRoomGetter = il2cpp::findMethodQuiet(netPlayerClass, "get_InRoom");
+    }
     auto addUnique = [](auto& list, auto* value) {
         if (value && std::find(list.begin(), list.end(), value) == list.end()) list.push_back(value);
     };
 
     if (rigCacheClass) {
-        if (!rigCacheGet) rigCacheGet = il2cpp::findMethodQuiet(rigCacheClass, "get_Instance");
-        if (!rigCacheGet) rigCacheGet = il2cpp::findMethodQuiet(rigCacheClass, "get_instance");
+        // Only static getters are invoked with a null self. An unknown static flag is skipped.
+        for (auto* name : {"get_Instance", "get_instance"}) {
+            if (rigCacheGet) break;
+            for (auto* m : il2cpp::findMethodsQuiet(rigCacheClass, name)) {
+                bool known = false;
+                if (il2cpp::paramTypes(m).empty() && il2cpp::methodIsStatic(m, &known) && known) { rigCacheGet = m; break; }
+            }
+        }
         if (!rigCacheGet)
             for (auto* name : {"Instance", "instance", "_instance"})
                 if (auto* f = il2cpp::findFieldQuiet(rigCacheClass, name)) {
@@ -628,245 +634,164 @@ void probeTagApi() {
             std::string ft = il2cpp::fieldTypeName(f);
             if (contains(ft, "VRRig") && (contains(ft, "[]") || contains(ft, "List") || contains(ft, "HashSet"))) addUnique(rigListFields, f);
         }
+        for (auto* name : {"m_activeRigs", "m_allRigs", "activeRigs", "allRigs"})
+            if (auto* f = il2cpp::findFieldQuiet(rigCacheClass, name)) addUnique(rigListFields, f);
     }
     if (rigClass) {
         for (auto* name : {"get_Creator", "GetCreator", "get_creator", "get_OwningPlayer", "get_Owner"})
             for (auto* m : il2cpp::findMethodsQuiet(rigClass, name)) {
                 if (!il2cpp::paramTypes(m).empty()) continue;
+                std::string rt = il2cpp::returnType(m);
+                if (!rt.empty() && !netPlayerType(rt)) continue;
                 addUnique(rigCreatorGetters, m);
             }
-        // Any property returning NetPlayer is accepted as the rig owner.
+        // Other owner getters on the rig, but only ones that return a single NetPlayer.
         for (auto* m : il2cpp::allMethods(rigClass)) {
-            if (!il2cpp::paramTypes(m).empty() || !contains(il2cpp::returnType(m), "NetPlayer")) continue;
+            if (!il2cpp::paramTypes(m).empty()) continue;
+            std::string rt = il2cpp::returnType(m);
+            if (!rt.empty() && !netPlayerType(rt)) continue;
             std::string mn = lower(il2cpp::methodName(m));
-            if (contains(mn, "creator") || contains(mn, "owner") || contains(mn, "player") || starts(mn, "get_")) addUnique(rigCreatorGetters, m);
+            if (contains(mn, "creator") || contains(mn, "owner")) addUnique(rigCreatorGetters, m);
         }
-        for (auto* f : il2cpp::allFields(rigClass))
-            if (contains(il2cpp::fieldTypeName(f), "NetPlayer")) addUnique(rigCreatorFields, f);
-        // NetworkSystem often holds the current game mode as an instance field or property.
-        if (auto* netCls = findClassQuiet(kGame, "", "NetworkSystem")) {
-            for (auto* f : il2cpp::allFields(netCls)) {
-                std::string ft = il2cpp::fieldTypeName(f);
-                if (contains(ft, "GameMode") || contains(ft, "GorillaTagManager") || contains(ft, "GorillaGameManager")) addUnique(netModeFields, f);
-            }
-            for (auto* m : il2cpp::allMethods(netCls)) {
-                if (!il2cpp::paramTypes(m).empty()) continue;
-                std::string rt = il2cpp::returnType(m);
-                if (contains(rt, "GameMode") || contains(rt, "GorillaTagManager") || contains(rt, "GorillaGameManager")) addUnique(netModeGetters, m);
-            }
+        for (auto* f : il2cpp::allFields(rigClass)) {
+            std::string ft = il2cpp::fieldTypeName(f);
+            std::string fn = lower(il2cpp::fieldName(f));
+            if (!ft.empty() && !netPlayerType(ft)) continue;
+            if (fn == "creator" || fn == "owningnetplayer" || fn == "owningplayer" || fn == "owner") addUnique(rigCreatorFields, f);
         }
         if (!localRig) localRig = il2cpp::findFieldQuiet(rigClass, "gLocalRig");
+        if (!localRigGet) {
+            if (auto* m = il2cpp::findMethodQuiet(rigClass, "get_LocalRig")) {
+                bool known = false;
+                if (il2cpp::methodIsStatic(m, &known) && known) localRigGet = m;
+            }
+        }
         if (auto* taggerCls = findClassQuiet(kGame, "", "GorillaTagger")) offlineRigField = il2cpp::findFieldQuiet(taggerCls, "offlineVRRig");
     }
 
-    // Current builds use GorillaGameModes.GameMode; older ones keep the methods on GorillaGameManager / GorillaTagManager.
-    addModeClass(findClassQuiet(kGame, "GorillaGameModes", "GameMode"));
-    addModeClass(findClassQuiet(kGame, "GorillaGameModes", "GorillaTagManager"));
-    addModeClass(findClassQuiet(kGame, "GorillaGameModes", "GorillaGameManager"));
-    addModeClass(findClassQuiet(kGame, "GorillaGameModes", "GorillaGameMode"));
-    addModeClass(findClassQuiet(kGame, "", "GorillaGameManager"));
-    addModeClass(findClassQuiet(kGame, "", "GorillaTagManager"));
-    addModeClass(findClassQuiet(kGame, "", "GorillaGameMode"));
-    addModeClass(findClassQuiet(kGame, "", "GameMode"));
-    addModeClass(findClassQuiet(kGame, "GorillaTag", "GameMode"));
-    addModeClass(findClassQuiet(kGame, "GorillaTag", "GorillaGameManager"));
-    addModeClass(findClassQuiet(kGame, "GorillaTag", "GorillaTagManager"));
-
-    auto defaultable = [](std::string const& t) {
-        return t == "System.Boolean" || t == "System.Int32" || t == "System.Single" || t == "UnityEngine.Vector3" || t == "System.String";
-    };
-    // 3 = local tagged state, 1 = tag/report call, 2 = weaker report name, 0 = unrelated.
-    auto tagKind = [&](std::string const& l) {
-        for (auto* n : {"localistagged", "islocaltagged", "localplayertagged", "islocalplayertagged", "get_localistagged",
-                        "get_localtagged", "localtagged", "localplayeristagged", "get_localplayeristagged", "get_islocaltagged"})
-            if (l == n) return 3;
-        bool getter = starts(l, "get_") || starts(l, "set_") || starts(l, "is") || starts(l, "has") || starts(l, "can") ||
-                      starts(l, "should") || starts(l, "was") || starts(l, "on") || starts(l, "un");
-        for (auto* n : {"reporttag", "reportplayertag", "reporttagplayer", "tagplayer", "tagplayerrpc",
-                        "reporttagrpc", "reporttagged", "tag", "sendtag", "trytag", "dotag", "tagplayerlocal",
-                        "reporttaggedplayer", "tagplayerclient", "tagplayerlocalrpc"})
-            if (l == n) return 1;
-        if (!getter && starts(l, "report") && contains(l, "tag")) return 1;
-        if (!getter && starts(l, "tag") && contains(l, "player")) return 1;
-        if (!getter && starts(l, "report") && contains(l, "player")) return 2;
-        return 0;
-    };
-    auto addCall = [&](std::vector<TagMethod>& list, M m, int priority, int extra) {
-        bool known = false;
-        bool stat = il2cpp::methodIsStatic(m, &known);
-        if (std::none_of(list.begin(), list.end(), [m](TagMethod const& t) { return t.method == m; }))
-            list.push_back({m, stat, known, extra, priority});
-    };
-    for (auto* c : modeClasses) {
-        for (auto* name : {"ReportTag", "reportTag", "ReportPlayerTag", "TagPlayer", "ReportTagPlayer", "TagPlayerRPC", "ReportTagRPC"})
-            for (auto* m : il2cpp::findMethodsQuiet(c, name)) {
-                auto p = il2cpp::paramTypes(m);
-                if (p.empty() || p.size() > 4 || !netPlayerType(p[0])) continue;
-                bool ok = true;
-                for (size_t i = 1; i < p.size(); i++) if (!defaultable(p[i])) { ok = false; break; }
-                if (ok) addCall(reportTagMethods, m, 0, static_cast<int>(p.size()) - 1);
-            }
-        for (auto* name : {"LocalIsTagged", "IsLocalTagged", "LocalPlayerIsTagged", "IsLocalPlayerTagged", "get_LocalIsTagged", "get_LocalTagged"})
-            for (auto* m : il2cpp::findMethodsQuiet(c, name)) {
-                auto p = il2cpp::paramTypes(m);
-                if (p.empty() || (p.size() == 1 && netPlayerType(p[0]))) addCall(localTaggedMethods, m, 0, 0);
-            }
-        for (auto* name : {"instance", "Instance", "_instance", "m_Instance"})
-            if (auto* f = il2cpp::findFieldQuiet(c, name)) {
-                bool known = false;
-                if (il2cpp::fieldIsStatic(f, &known) && known) addUnique(modeInstanceFields, f);
-            }
-        for (auto* name : {"get_Instance", "get_instance", "GetInstance", "GetGameMode", "get_GameMode", "get_CurrentGameMode"})
-            for (auto* m : il2cpp::findMethodsQuiet(c, name)) {
-                if (!il2cpp::paramTypes(m).empty()) continue;
-                bool known = false;
-                if (il2cpp::methodIsStatic(m, &known) && known) addUnique(modeInstanceGetters, m);
-            }
-    }
-    // Search every loaded class for report/local-tag methods and static game mode holders.
-    for (auto* c : classes) {
-        for (auto* m : il2cpp::declaredMethods(c)) {
-            std::string mn = il2cpp::methodName(m);
-            std::string l = lower(mn);
-            int kind = tagKind(l);
-            if (kind == 1 || kind == 2) {
-                auto p = il2cpp::paramTypes(m);
-                if (p.empty() || p.size() > 4 || !netPlayerType(p[0])) continue;
-                bool ok = true;
-                for (size_t i = 1; i < p.size(); i++) if (!defaultable(p[i])) { ok = false; break; }
-                if (!ok) continue;
-                // Broad names like ReportPlayer are only trusted on a game-mode/manager class.
-                if (kind == 2 && !isModeName(il2cpp::className(c))) continue;
-                int extra = static_cast<int>(p.size()) - 1;
-                addCall(reportTagMethods, m, (kind == 1 ? 0 : 2) + (extra ? 1 : 0), extra);
-                if (kind == 1 && c) addModeClass(c);
-            } else if (kind == 3) {
-                auto p = il2cpp::paramTypes(m);
-                if (p.empty() || (p.size() == 1 && netPlayerType(p[0]))) {
-                    addCall(localTaggedMethods, m, 0, 0);
-                    if (c) addModeClass(c);
-                }
-            }
-        }
-        for (auto* f : il2cpp::allFields(c)) {
-            bool known = false;
-            if (!il2cpp::fieldIsStatic(f, &known) || !known) continue;
-            std::string ft = il2cpp::fieldTypeName(f);
-            if (!contains(ft, "GameMode") && !contains(ft, "GorillaTagManager") && !contains(ft, "GorillaGameManager")) continue;
-            // Only holders that look like a live singleton/current mode, not prefabs or lists.
-            std::string fn = lower(il2cpp::fieldName(f));
-            if (!contains(fn, "instance") && !contains(fn, "current") && !contains(fn, "active") && !contains(fn, "mode") && !contains(fn, "game")) continue;
-            if (contains(ft, "[]") || contains(ft, "List")) continue;
-            addUnique(modeInstanceFields, f);
-        }
-        for (auto* m : il2cpp::declaredMethods(c)) {
-            if (!il2cpp::paramTypes(m).empty()) continue;
+    // Real Gorilla Tag API, checked against decompiled GorillaGameModes.GameMode:
+    //   public static void ReportTag(NetPlayer player)
+    //   public static bool LocalIsTagged(NetPlayer player)
+    // Only these exact static methods are called. Guessing other methods or game mode objects
+    // crashed the game (wrong object as self, wrong argument types).
+    auto acceptTagMethod = [&](C c, char const* name, bool report) -> M {
+        for (auto* m : il2cpp::findMethodsQuiet(c, name)) {
+            auto p = il2cpp::paramTypes(m);
+            if (p.size() != 1 || !netPlayerType(p[0])) continue;
             bool known = false;
             if (!il2cpp::methodIsStatic(m, &known) || !known) continue;
             std::string rt = il2cpp::returnType(m);
-            if (!contains(rt, "GameMode") && !contains(rt, "GorillaTagManager") && !contains(rt, "GorillaGameManager")) continue;
-            std::string l = lower(il2cpp::methodName(m));
-            if (!contains(l, "instance") && !contains(l, "current") && !contains(l, "gamemode") && !starts(l, "get") && !contains(l, "game_")) continue;
-            addUnique(modeInstanceGetters, m);
+            if (!rt.empty() && rt != (report ? "System.Void" : "System.Boolean")) continue;
+            return m;
+        }
+        return nullptr;
+    };
+    std::vector<C> modeCandidates;
+    auto addMode = [&](C c) {
+        if (c && std::find(modeCandidates.begin(), modeCandidates.end(), c) == modeCandidates.end()) modeCandidates.push_back(c);
+    };
+    addMode(findClassQuiet(kGame, "GorillaGameModes", "GameMode"));
+    addMode(findClassQuiet(kGame, "GorillaTag", "GameMode"));
+    addMode(findClassQuiet(kGame, "", "GameMode"));
+    for (auto* c : classes) if (il2cpp::className(c) == "GameMode") addMode(c);
+    for (auto* c : modeCandidates) {
+        if (!tagReportMethod) tagReportMethod = acceptTagMethod(c, "ReportTag", true);
+        if (!tagLocalTaggedMethod) tagLocalTaggedMethod = acceptTagMethod(c, "LocalIsTagged", false);
+    }
+    if (!tagReportMethod) {
+        // Renamed namespace: accept any class with the same exact static method signature.
+        for (auto* c : classes) {
+            if (c == rigClass || c == rigCacheClass) continue;
+            tagReportMethod = acceptTagMethod(c, "ReportTag", true);
+            if (tagReportMethod) break;
         }
     }
-    std::stable_sort(reportTagMethods.begin(), reportTagMethods.end(), [](TagMethod const& a, TagMethod const& b) {
-        return a.priority != b.priority ? a.priority < b.priority : a.extra < b.extra;
-    });
-    std::stable_sort(localTaggedMethods.begin(), localTaggedMethods.end(), [](TagMethod const& a, TagMethod const& b) { return a.priority < b.priority; });
+    if (!tagLocalTaggedMethod) {
+        for (auto* c : classes) {
+            if (c == rigClass || c == rigCacheClass) continue;
+            tagLocalTaggedMethod = acceptTagMethod(c, "LocalIsTagged", false);
+            if (tagLocalTaggedMethod) break;
+        }
+    }
 
     if (!rigListMethods.empty()) rigCacheAll = rigListMethods[0];
-    tagStatus = "rig=" + std::string(rigClass ? "1" : "0") + " cache=" + (rigCacheGet || rigCacheInstanceField ? "1" : "0") +
+    tagStatus = "rig=" + std::string(rigClass ? "1" : "0") + " cache=" + ((rigCacheGet || rigCacheInstanceField) ? "1" : "0") +
                 " list=" + std::to_string(rigListMethods.size()) + "f" + std::to_string(rigListFields.size()) +
                 " finder=" + std::string((findObjectsOfType || findObjectsByType) ? "1" : "0") +
                 " creator=" + std::to_string(rigCreatorGetters.size() + rigCreatorFields.size()) +
-                " report=" + std::to_string(reportTagMethods.size()) + " local=" + std::to_string(localTaggedMethods.size()) +
-                " models=" + std::to_string(modeClasses.size()) +
-                " inst=" + std::to_string(modeInstanceFields.size()) + "+" + std::to_string(modeInstanceGetters.size());
-    // Signatures of the tag methods that were found, so a missing piece can be reported.
-    std::string sigs;
-    size_t sigCount = 0;
-    auto addSig = [&](M m) {
-        if (sigCount >= 5 || !m) return;
-        auto p = il2cpp::paramTypes(m);
-        std::string sig = il2cpp::methodName(m) + "(";
-        for (size_t i = 0; i < p.size(); i++) {
-            std::string leaf = p[i];
-            size_t dot = leaf.rfind('.');
-            if (dot != std::string::npos) leaf = leaf.substr(dot + 1);
-            sig += (i ? "," : "") + leaf;
-        }
-        sig += ")";
-        if (sigs.find(sig) != std::string::npos || sigs.size() + sig.size() > 170) return;
-        sigs += (sigs.empty() ? "" : " ") + sig;
-        sigCount++;
-    };
-    for (auto const& tm : reportTagMethods) addSig(tm.method);
-    for (auto const& tm : localTaggedMethods) addSig(tm.method);
-    if (!sigs.empty()) tagStatus += " [" + sigs + "]";
+                " report=" + (tagReportMethod ? "1" : "0") + " local=" + (tagLocalTaggedMethod ? "1" : "0") +
+                " netplayer=" + (netPlayerClass ? "1" : "0");
+    if (tagReportMethod) tagStatus += " [GameMode.ReportTag(NetPlayer)]";
+    if (tagLocalTaggedMethod) tagStatus += " [LocalIsTagged(NetPlayer)]";
     LOGI("tag api: %s", tagStatus.c_str());
 }
 
-std::vector<Il2CppObject*> currentModeInstances() {
-    std::vector<Il2CppObject*> out;
-    auto accept = [&](Il2CppObject* o) {
-        if (!o || o == reinterpret_cast<Il2CppObject*>(1)) return;
-        auto* cls = il2cpp::classOf(o);
-        std::string cn = il2cpp::className(cls);
-        bool mode = cn.find("GameMode") != std::string::npos || cn.find("GameManager") != std::string::npos || cn.find("TagManager") != std::string::npos;
-        if (!mode) mode = std::find(modeClasses.begin(), modeClasses.end(), cls) != modeClasses.end();
-        if (mode && std::find(out.begin(), out.end(), o) == out.end()) out.push_back(o);
-    };
-    for (auto* f : modeInstanceFields) accept(il2cpp::readStaticObject(f));
-    for (auto* m : modeInstanceGetters) {
-        auto r = il2cpp::invoke(m, nullptr);
-        if (r.ok) accept(r.value);
-    }
-    // Instance accessors on the live NetworkSystem (for example NetworkSystem.Instance.gameMode).
-    if (auto* net = singleton(netInstance)) {
-        for (auto* f : netModeFields) accept(field<Il2CppObject*>(net, f));
-        for (auto* m : netModeGetters) {
-            auto r = il2cpp::invoke(m, net);
-            if (r.ok) accept(r.value);
-        }
-    }
-    return out;
+bool isNetPlayerObject(Il2CppObject* o) {
+    if (!o || o == reinterpret_cast<Il2CppObject*>(1) || !netPlayerClass) return false;
+    return il2cpp::classIsOrDerivesFrom(il2cpp::classOf(o), netPlayerClass);
+}
+
+bool isRigObject(Il2CppObject* o) {
+    if (!o || o == reinterpret_cast<Il2CppObject*>(1) || !rigClass) return false;
+    return il2cpp::classIsOrDerivesFrom(il2cpp::classOf(o), rigClass) && isAlive(o);
+}
+
+bool netBool(Il2CppObject* player, M getter) {
+    if (!player || !getter) return false;
+    auto r = il2cpp::invoke(getter, player, nullptr, true);
+    return il2cpp::unbox<bool>(r).value_or(false);
+}
+
+int netActor(Il2CppObject* player) {
+    if (!player || !netActorGetter) return 0;
+    auto r = il2cpp::invoke(netActorGetter, player, nullptr, true);
+    return il2cpp::unbox<int>(r).value_or(0);
 }
 
 Il2CppObject* tagCache() {
     if (rigCacheGet) {
         auto r = il2cpp::invoke(rigCacheGet, nullptr);
-        if (r.ok && r.value) return r.value;
+        if (r.ok && isAlive(r.value) && (!rigCacheClass || il2cpp::classIsOrDerivesFrom(il2cpp::classOf(r.value), rigCacheClass)))
+            return r.value;
     }
     if (rigCacheInstanceField) {
         auto* o = il2cpp::readStaticObject(rigCacheInstanceField);
-        if (o && o != reinterpret_cast<Il2CppObject*>(1)) return o;
+        if (isAlive(o) && (!rigCacheClass || il2cpp::classIsOrDerivesFrom(il2cpp::classOf(o), rigCacheClass))) return o;
     }
     return nullptr;
 }
 
 std::vector<Il2CppObject*> tagRigs() {
     std::vector<Il2CppObject*> out;
+    auto add = [&](Il2CppObject* o) {
+        if (isRigObject(o) && std::find(out.begin(), out.end(), o) == out.end()) out.push_back(o);
+    };
     auto collect = [&](Il2CppObject* obj) {
-        if (!obj) return;
+        if (!obj || obj == reinterpret_cast<Il2CppObject*>(1)) return;
         auto* cls = il2cpp::classOf(obj);
-        if (il2cpp::className(cls).find("[]") != std::string::npos) {  // C# array
+        std::string cn = il2cpp::className(cls);
+        if (cn.find("[]") != std::string::npos) {  // C# array
             auto** items = static_cast<Il2CppObject**>(il2cpp::arrayData(obj));
-            size_t n = il2cpp::arrayLength(obj);
-            for (size_t i = 0; i < n; i++) if (items[i] && isAlive(items[i])) out.push_back(items[i]);
+            size_t n = std::min<size_t>(il2cpp::arrayLength(obj), 256);
+            for (size_t i = 0; i < n; i++) add(items[i]);
             return;
         }
-        // List<VRRig> or another indexable collection
+        if (il2cpp::classIsOrDerivesFrom(cls, rigClass)) { add(obj); return; }  // a single rig
+        // List<VRRig>, IReadOnlyList<VRRig> or another indexable collection
         auto* getCount = il2cpp::findMethodQuiet(cls, "get_Count");
         auto items = il2cpp::findMethodsQuiet(cls, "get_Item");
-        if (getCount && !items.empty() && il2cpp::paramTypes(items[0]).size() == 1) {
-            auto cr = il2cpp::invoke(getCount, obj);
-            int n = il2cpp::unbox<int>(cr).value_or(0);
-            for (int i = 0; i < std::min(n, 256); i++) {
-                void* args[]{&i};
-                auto ir = il2cpp::invoke(items[0], obj, args);
-                if (ir.ok && ir.value && isAlive(ir.value)) out.push_back(ir.value);
-            }
+        M getItem = nullptr;
+        for (auto* m : items) {
+            auto p = il2cpp::paramTypes(m);
+            if (p.size() == 1 && p[0] == "System.Int32") { getItem = m; break; }
+        }
+        if (!getCount || !getItem) return;
+        auto cr = il2cpp::invoke(getCount, obj);
+        int n = il2cpp::unbox<int>(cr).value_or(0);
+        for (int i = 0; i < std::min(n, 256); i++) {
+            void* args[]{&i};
+            auto ir = il2cpp::invoke(getItem, obj, args);
+            if (ir.ok && ir.value) add(ir.value);
         }
     };
     if (auto* cache = tagCache()) {
@@ -874,14 +799,17 @@ std::vector<Il2CppObject*> tagRigs() {
         if (rigCacheAll && std::find(methods.begin(), methods.end(), rigCacheAll) == methods.end()) methods.push_back(rigCacheAll);
         for (auto* m : methods) {
             if (!m) continue;
-            auto r = il2cpp::invoke(m, cache);
+            bool known = false;
+            bool stat = il2cpp::methodIsStatic(m, &known);
+            auto r = il2cpp::invoke(m, stat && known ? nullptr : cache);
             if (r.ok && r.value) collect(r.value);
             if (!out.empty()) break;
         }
         if (out.empty())
             for (auto* f : rigListFields) {
                 bool known = false;
-                auto* obj = il2cpp::fieldIsStatic(f, &known) && known ? il2cpp::readStaticObject(f) : field<Il2CppObject*>(cache, f);
+                bool stat = il2cpp::fieldIsStatic(f, &known) && known;
+                auto* obj = stat ? il2cpp::readStaticObject(f) : field<Il2CppObject*>(cache, f);
                 collect(obj);
                 if (!out.empty()) break;
             }
@@ -902,11 +830,15 @@ std::vector<Il2CppObject*> tagRigs() {
 }
 
 Il2CppObject* localRigObject() {
-    if (auto* r = singleton(localRig)) return r;
+    if (auto* r = singleton(localRig); isRigObject(r)) return r;
+    if (localRigGet) {
+        auto lr = il2cpp::invoke(localRigGet, nullptr);
+        if (lr.ok && isRigObject(lr.value)) return lr.value;
+    }
     if (offlineRigField) {
         auto* tagger = singleton(taggerInstance);
         auto* off = field<Il2CppObject*>(tagger, offlineRigField);
-        if (isAlive(off)) return off;
+        if (isRigObject(off)) return off;
     }
     return nullptr;
 }
@@ -914,11 +846,11 @@ Il2CppObject* localRigObject() {
 Il2CppObject* rigCreator(Il2CppObject* rig) {
     for (auto* m : rigCreatorGetters) {
         auto r = il2cpp::invoke(m, rig);
-        if (r.ok && r.value) return r.value;
+        if (r.ok && isNetPlayerObject(r.value)) return r.value;
     }
     for (auto* f : rigCreatorFields) {
         auto* o = field<Il2CppObject*>(rig, f);
-        if (o) return o;
+        if (o && o != reinterpret_cast<Il2CppObject*>(1) && isNetPlayerObject(o)) return o;
     }
     return nullptr;
 }
@@ -928,85 +860,34 @@ Il2CppObject* localNetPlayer() {
         auto* net = singleton(netInstance);
         if (net) {
             auto r = il2cpp::invoke(netGetLocalPlayer, net);
-            if (r.ok && r.value) return r.value;
+            if (r.ok && isNetPlayerObject(r.value)) return r.value;
         }
     }
     if (auto* mine = localRigObject()) return rigCreator(mine);
     return nullptr;
 }
 
-template <class Handle>
-bool invokeTag(TagMethod const& tm, Il2CppObject* player, Handle&& handle) {
-    auto params = il2cpp::paramTypes(tm.method);
-    bool needsArg = !params.empty();
-    if (needsArg && !player) return false;
-    // Extra arguments that newer builds may add get harmless default values (true for flags, 0, zero vector, null).
-    bool extraBool = true;
-    int extraInt = 0;
-    float extraFloat = 0;
-    Vec3 extraVec{};
-    Il2CppObject* extraNull = nullptr;
-    void* args[5]{};
-    size_t count = std::min<size_t>(params.size(), 5);
-    if (count > 0) args[0] = player;
-    for (size_t i = 1; i < count; i++) {
-        auto const& t = params[i];
-        if (t == "System.Boolean") args[i] = &extraBool;
-        else if (t == "System.Int32") args[i] = &extraInt;
-        else if (t == "System.Single") args[i] = &extraFloat;
-        else if (t == "UnityEngine.Vector3") args[i] = &extraVec;
-        else if (t == "System.String") args[i] = extraNull;
-        else return false;
-    }
-    std::vector<Il2CppObject*> selfs;
-    if (tm.staticKnown) {
-        if (tm.isStatic) selfs.push_back(nullptr);
-        else selfs = currentModeInstances();
-    } else {
-        // Flags export missing: only call on a known instance. Calling an unknown method with a null
-        // self could crash the game when it is an instance method. A static method ignores the self.
-        selfs = currentModeInstances();
-    }
-    for (auto* self : selfs) {
-        auto r = il2cpp::invoke(tm.method, self, needsArg ? args : nullptr);
-        if (!r.ok) continue;
-        if (handle(r)) return true;
-        if (tm.staticKnown && tm.isStatic) break;
-    }
-    return false;
-}
-
+// Calls GameMode.ReportTag(NetPlayer). The method itself checks that you are in a room and
+// sends RPC_ReportTag through the active GameModeSerializer; the master then validates the tag.
 bool reportTagPlayer(Il2CppObject* player) {
-    for (auto const& tm : reportTagMethods) {
-        bool ok = invokeTag(tm, player, [](il2cpp::Result const& r) {
-            if (!r.value) return true;  // void
-            if (il2cpp::className(il2cpp::classOf(r.value)) == "System.Boolean") return il2cpp::unbox<bool>(r).value_or(true);
-            return true;
-        });
-        if (ok) return true;
-    }
-    return false;
+    if (!tagReportMethod || !isNetPlayerObject(player) || netBool(player, netIsLocalGetter)) return false;
+    if (netActorGetter && netActor(player) <= 0) return false;
+    if (netInRoomGetter && !netBool(player, netInRoomGetter)) return false;
+    void* args[]{player};
+    auto r = il2cpp::invoke(tagReportMethod, nullptr, args);
+    return r.ok;
 }
 
+// Calls GameMode.LocalIsTagged(NetPlayer). GameMode itself returns false when no game mode is active.
 std::optional<bool> localTaggedState() {
-    if (localTaggedMethods.empty()) return std::nullopt;
+    if (!tagLocalTaggedMethod) return std::nullopt;
     auto* local = localNetPlayer();
-    bool anyOk = false, anyTrue = false;
-    for (auto const& tm : localTaggedMethods) {
-        if (!il2cpp::paramTypes(tm.method).empty() && !local) continue;
-        invokeTag(tm, local, [&](il2cpp::Result const& r) {
-            if (!r.value) return false;
-            if (il2cpp::className(il2cpp::classOf(r.value)) == "System.Boolean") {
-                anyOk = true;
-                if (il2cpp::unbox<bool>(r).value_or(false)) anyTrue = true;
-                return anyTrue;
-            }
-            return false;
-        });
-        if (anyTrue) return true;
-    }
-    if (!anyOk) return std::nullopt;
-    return false;
+    if (!local || !isNetPlayerObject(local)) return std::nullopt;
+    void* args[]{local};
+    auto r = il2cpp::invoke(tagLocalTaggedMethod, nullptr, args);
+    if (!r.ok || !r.value) return std::nullopt;
+    if (il2cpp::className(il2cpp::classOf(r.value)) != "System.Boolean") return std::nullopt;
+    return il2cpp::unbox<bool>(r);
 }
 
 struct TagCandidate { Il2CppObject* player; Vec3 at; };
@@ -1029,7 +910,7 @@ std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDi
     for (auto* rig : rigs) {
         if (!rig || rig == mine || !isAlive(rig)) continue;
         auto* creator = rigCreator(rig);
-        if (!creator || creator == localPlayer) continue;
+        if (!creator || creator == localPlayer || netBool(creator, netIsLocalGetter)) continue;
         auto bodyPose = poseOf(call(componentGetTransform, rig));
         if (!bodyPose) continue;
         Vec3 at = bodyPose->pos;
@@ -1083,7 +964,7 @@ int reportTagsNear(Vec3 from, float maxDistance) {
     for (auto* rig : rigs) {
         if (!rig || rig == mine || !isAlive(rig)) continue;
         auto* creator = rigCreator(rig);
-        if (!creator || creator == localPlayer) continue;
+        if (!creator || creator == localPlayer || netBool(creator, netIsLocalGetter)) continue;
         auto bodyPose = poseOf(call(componentGetTransform, rig));
         if (!bodyPose || length(bodyPose->pos - from) > maxDistance) continue;
         // The game's own server check compares rig roots, so the same distance is used here.
@@ -1155,7 +1036,7 @@ std::vector<PlayerLabel> playerPlatforms() {
         if (out.size() >= 24) break;
         if (!rig || rig == mine || !isAlive(rig)) continue;
         auto* creator = rigCreator(rig);
-        if (!creator || creator == localPlayer) continue;
+        if (!creator || creator == localPlayer || netBool(creator, netIsLocalGetter)) continue;
         auto bodyPose = poseOf(call(componentGetTransform, rig));
         if (!bodyPose) continue;
         Vec3 at = bodyPose->pos + Vec3{0, 1.15f, 0};
@@ -1185,7 +1066,7 @@ std::vector<PlayerBones> playerBones() {
         if (out.size() >= 24) break;
         if (!rig || rig == mine || !isAlive(rig)) continue;
         auto* creator = rigCreator(rig);
-        if (!creator || creator == localPlayer) continue;
+        if (!creator || creator == localPlayer || netBool(creator, netIsLocalGetter)) continue;
         auto bodyPose = poseOf(call(componentGetTransform, rig));
         if (!bodyPose) continue;
         PlayerBones b;
