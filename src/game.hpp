@@ -27,7 +27,8 @@ MethodInfo const* updateMethod();  // GTPlayer.LateUpdate, called once per frame
 // only the mods that need it are unavailable.
 enum class Need {
     None, Move, Noclip, Turn, Raycast, Tag, Players, Graphics, Touch, Jump, Slide, Freeze, Arms, Hands, TimeScale, Sky, Weather, Fog,
-    Light, View, Lod, Textures, Smoothing, Volume, Physics, Leave, Rig, Sounds, Mic, Panel
+    Light, View, Lod, Textures, Smoothing, Volume, Physics, Leave, Rig, Sounds, Mic, Panel,
+    InfoEsp  // Players + Panel
 };
 bool has(Need n);
 

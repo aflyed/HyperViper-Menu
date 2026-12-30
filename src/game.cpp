@@ -438,6 +438,7 @@ bool has(Need n) {
         case Need::Leave: return netLeave;
         case Need::Sounds: return localRig && handSound;
         case Need::Panel: return panelReady;
+        case Need::InfoEsp: return has(Need::Players) && has(Need::Panel);
         case Need::Mic: return netRecorder && micGetOn && micSetOn && micRestart && micSetEcho && micGetRate && micSetRate && micGetBits && micSetBits;
         case Need::Rig: return rigHook != kFailed && rigPost && localRig && rigParts[0] && rigParts[1] && rigParts[2] && mapTarget && mapTwist;
     }
@@ -1198,9 +1199,14 @@ bool readNumber(Il2CppObject* obj, FieldInfo* f, std::string const& type, int& o
 // RigContainer.PlayerStats (PlayerStatsReadonly.FPS, a short). Older rigs also keep VRRig.fps (an
 // int). Anything else stays unknown (-1): the label shows ?, never a made-up number.
 struct FpsProbe {
-    bool probed = false;
+    bool probed = false, reported = false;
     FieldInfo* containerField = nullptr;  // VRRig.rigContainer
     FieldInfo* rigFpsField = nullptr;     // VRRig.fps
+    C statsClass = nullptr;               // class of rigContainer, e.g. RigContainer
+    M statsGet = nullptr;                 // get_PlayerStats, returns a boxed PlayerStatsReadonly
+    C readonlyClass = nullptr;
+    FieldInfo* readonlyFps = nullptr;     // PlayerStatsReadonly.FPS
+    std::string readonlyType;
 
     int read(Il2CppObject* rig) {
         if (!probed) {
@@ -1210,17 +1216,11 @@ struct FpsProbe {
                 if (auto* f = il2cpp::findFieldQuiet(rc, name)) { containerField = f; break; }
             for (auto* name : {"fps", "FPS"})
                 if (auto* f = il2cpp::findFieldQuiet(rc, name)) { rigFpsField = f; break; }
-            LOGI("player fps probes: container=%d rigfps=%d", containerField ? 1 : 0, rigFpsField ? 1 : 0);
         }
         int fps = -1;
         if (containerField) {
             auto* container = field<Il2CppObject*>(rig, containerField);
             if (isAlive(container)) {
-                static C statsClass = nullptr;
-                static M statsGet = nullptr;
-                static C readonlyClass = nullptr;
-                static FieldInfo* readonlyFps = nullptr;
-                static std::string readonlyType;
                 auto* cc = il2cpp::classOf(container);
                 if (cc != statsClass) {
                     statsClass = cc;
@@ -1229,7 +1229,7 @@ struct FpsProbe {
                         if (il2cpp::paramTypes(m).empty()) { statsGet = m; break; }
                 }
                 if (statsGet) {
-                    auto r = il2cpp::invoke(statsGet, container);  // returns a boxed PlayerStatsReadonly
+                    auto r = il2cpp::invoke(statsGet, container);
                     if (r.ok && r.value) {
                         auto* sc = il2cpp::classOf(r.value);
                         if (sc != readonlyClass) {
@@ -1246,6 +1246,12 @@ struct FpsProbe {
         if (fps <= 0 && rigFpsField) {
             int v = -1;
             if (readNumber(rig, rigFpsField, il2cpp::fieldTypeName(rigFpsField), v) && v > 0) fps = v;
+        }
+        if (!reported) {  // once, on the first other player: what the headset log should show
+            reported = true;
+            LOGI("player fps: container=%d stats=%d fpsField=%d%s%s rigfps=%d -> %d", containerField ? 1 : 0, statsGet ? 1 : 0,
+                 readonlyFps ? 1 : 0, readonlyType.empty() ? "" : " ", readonlyType.c_str(), rigFpsField ? 1 : 0,
+                 fps > 0 ? std::min(fps, 360) : -1);
         }
         return fps > 0 ? std::min(fps, 360) : -1;
     }
@@ -1652,8 +1658,12 @@ void Object::addPhysics(Vec3 velocity) {
 
 bool Panel::create(unsigned char const* pixels, int width, int height, bool overWalls) {
     // UI/Default has ZTest [unity_GUIZTestMode]; set it to Always below to draw over walls.
-    auto* shader = overWalls ? findShader({"UI/Default", "Sprites/Default"}) : findShader({"Sprites/Default", "UI/Default"});
+    auto* ui = overWalls ? call(shaderFind, nullptr, il2cpp::newString("UI/Default")) : nullptr;
+    bool uiShader = isAlive(ui);
+    auto* shader = uiShader ? ui : findShader({"Sprites/Default", "UI/Default"});
     if (!shader) { LOGE("no shader to draw the menu with"); return false; }
+    bool throughWalls = overWalls && uiShader && materialSetInt;
+    if (overWalls) LOGI("world labels: shader=%s SetInt=%d -> over walls=%d", uiShader ? "UI/Default" : "fallback", materialSetInt ? 1 : 0, throughWalls ? 1 : 0);
     auto count = static_cast<size_t>(width) * static_cast<size_t>(height);
     il2cpp::Ref texture(il2cpp::newObject(textureClass));
     if (constexpr int kRgba32 = 4; true) call(textureCtor, texture.get(), width, height, kRgba32, false);
@@ -1679,7 +1689,7 @@ bool Panel::create(unsigned char const* pixels, int width, int height, bool over
     call(materialQueue, material.get(), 4000);  // after everything else
     // CompareFunction.Always: no depth test, so the triangles show through walls. Does nothing for
     // shaders without that property (then the labels are only hidden by walls, not broken).
-    if (overWalls && materialSetInt) call(materialSetInt, material.get(), il2cpp::newString("unity_GUIZTestMode"), 8);
+    if (throughWalls) call(materialSetInt, material.get(), il2cpp::newString("unity_GUIZTestMode"), 8);
     mesh_ = il2cpp::Ref(il2cpp::newObject(meshClass));
     call(meshCtor, mesh_.get());
     call(meshDynamic, mesh_.get());

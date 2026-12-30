@@ -151,7 +151,9 @@ color shows the platform: light blue for **Steam**, blue for **Meta**, grey for 
 - Like the other ESP mods it needs **Players** and the game's UI panel, and it is locked in public
   lobbies unless **Illegal Mode** is on. Only you see the labels.
 - **Not run in Gorilla Tag.** The PC tests check the labels (text, glyphs, positions) and draw
-  them; the real shader and the synced FPS values were not checked in a live game.
+  them; the real shader and the synced FPS values were not checked in a live game. The headset
+  log shows what it found: `world labels: shader=UI/Default SetInt=1 -> over walls=1` and
+  `player fps: container=1 stats=1 fpsField=1 System.Int16 rigfps=1 -> 72`.
 
 ## New speed mods
 

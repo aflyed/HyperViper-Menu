@@ -73,7 +73,7 @@ struct { bool made = false, visible = false, works = true; Pose pose; float scal
 }  // namespace sim
 
 namespace game {
-bool has(Need n) { return !sim::missing.contains(n); }
+bool has(Need n) { return n == Need::InfoEsp ? has(Need::Players) && has(Need::Panel) : !sim::missing.contains(n); }
 LobbyInfo lobbyInfo() { return sim::lobby; }
 std::optional<Input> input() { return sim::loaded ? std::optional(sim::in) : std::nullopt; }
 std::optional<Pose> hand(bool l) { return l ? sim::left : sim::right; }
@@ -225,7 +225,6 @@ bool Panel::create(unsigned char const* pixels, int w, int h, bool overWalls) {
     if (!st.works) return false;
     std::ofstream("letters.raw", std::ios::binary).write(reinterpret_cast<char const*>(pixels), w * h * 4);
     std::ofstream("letters.txt") << w << ' ' << h;
-    if (overWalls) sim::changes++;  // the labels exist now
     return st.made = true;
 }
 bool Panel::alive() const {
@@ -235,7 +234,9 @@ bool Panel::alive() const {
 }
 void Panel::setMesh(PanelMesh const& m) {
     bool walls = false;
-    if (panelState(this, walls)) (walls ? sim::infoPanel : sim::panel).mesh = m;
+    if (!panelState(this, walls)) return;
+    (walls ? sim::infoPanel : sim::panel).mesh = m;
+    if (walls && !m.at.empty()) sim::changes++;  // Info ESP drew labels: counts as an effect
 }
 void Panel::setPose(Pose p, float scale) {
     bool walls = false;
@@ -2707,8 +2708,17 @@ static void testInfoEsp() {
     menuSettings = {};
     sim::in = {};
     sim::infos.clear();
+    sim::infoPanel = {};
     sim::head = {{0, 2, 0}, {}};
     sim::lobby = {true, true, "forest;DEFAULT;Infection;;"};
+    frames(2);
+    // Without the game's UI panel the mod can't work, so it can't be switched on either
+    sim::missing = {game::Need::Panel};
+    frames(2);
+    pressMod("Info ESP");
+    frames(2);
+    CHECK(!game::has(game::Need::InfoEsp) && !named("Info ESP").running && !sim::infoPanel.made);
+    sim::missing.clear();
     frames(2);
     pressMod("Info ESP");
     frames(2);

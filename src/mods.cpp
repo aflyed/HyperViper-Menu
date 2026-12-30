@@ -1506,7 +1506,7 @@ std::vector<Category> build() {
         v.push_back(toggle("Bone ESP", Need::Players, boneEsp, [] { boneLines.clear(); }));
         v.push_back(toggle("Player Tracers", Need::Players, tracerEsp, [] { tracerLines.clear(); }));
         v.push_back(toggle("Player Box ESP", Need::Players, boxEsp, [] { boxLines.clear(); }));
-        v.push_back(toggle("Info ESP", Need::Players, infoEsp, clearInfoEsp));
+        v.push_back(toggle("Info ESP", Need::InfoEsp, infoEsp, clearInfoEsp));
         v.push_back(flag<&rainbowBones>("Rainbow ESP"));
         v.push_back(choice("ESP Color", &espColorSel, espColorNames()));
         v.push_back(choice("ESP Thickness", &espThickness, {"Thin", "Normal", "Thick"}));
