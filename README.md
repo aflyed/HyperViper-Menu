@@ -418,15 +418,17 @@ The source is published on GitHub in this repository (public, branch `main`).
 
 The built APK is attached to the [latest release](../../releases/latest):
 
-    HyperViper-Launcher.apk (36,983,853 bytes, build 9f01caf)
-    SHA-256 d64e5397812a4b2ea5161703bd4f37806ed785432620c7ffdf6b28693f85b68f
+    HyperViper-Launcher.apk (36,996,141 bytes, build 51209ef)
+    SHA-256 f2c66ff20ef4eae1bc1ca44e0f8021966f6edd5cda91d0357b126038847a36bc
 
-Release `v1.0.4` adds host (master client) direct tagging with `GorillaTagManager` up to 24 m,
-the Tag page footer diagnostics (`host=`, `mgr=`, `it=`) and the new default menu theme. Release
-`v1.0.3` added saved spots, the saved soundboard pick, Ball Cannon, Companion Cube and Fireworks,
-and kept the Tag fixes from `v1.0.2`. Releases from `v1.0.3` on are signed with the build key
-saved in the GitHub Actions secrets; the older `v1.0.0` APK used a different key, so uninstall it
-before installing `v1.0.4`.
+Release `v1.0.5` adds **Info ESP** (platform and FPS labels above every other player, also
+through walls) and the headset-log lines for the label shader and the FPS probes. Release `v1.0.4`
+added host (master client) direct tagging with `GorillaTagManager` up to 24 m, the Tag page
+footer diagnostics (`host=`, `mgr=`, `it=`) and the new default menu theme. Release `v1.0.3`
+added saved spots, the saved soundboard pick, Ball Cannon, Companion Cube and Fireworks, and kept
+the Tag fixes from `v1.0.2`. Releases from `v1.0.3` on are signed with the build key saved in the
+GitHub Actions secrets; the older `v1.0.0` APK used a different key, so uninstall it before
+installing `v1.0.5`.
 
 To push later changes, save a GitHub token with `repo` scope as `GITHUB_TOKEN` (in Freebuff under
 Settings -> Project settings -> Secrets, or in your shell) and run from `quest-mod`:
