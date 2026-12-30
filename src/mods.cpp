@@ -280,7 +280,7 @@ constexpr size_t kTagBeamDots = 12;
 struct TagGunState {
     Object dot;
     std::array<Object, kTagBeamDots> beam;
-    bool held = false, clicked = false, shown = false;
+    bool held = false, clicked = false, visible = false;
     Pose hand;
     Vec3 shown;
     void clear() {
@@ -293,10 +293,10 @@ struct TagGunState {
         held = now.trigger;
         hand = now.hand;
         if (!now.grip) {
-            if (shown) { clear(); shown = false; }
+            if (visible) { clear(); visible = false; }
             return std::nullopt;
         }
-        shown = true;
+        visible = true;
         Vec3 direction = pointing(hand);
         auto target = game::tagTarget(hand.pos, direction, 24.f);
         // Always show the aim point: the target, the wall in front of you, or 6 m ahead.
