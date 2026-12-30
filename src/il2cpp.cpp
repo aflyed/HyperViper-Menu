@@ -1,0 +1,442 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "il2cpp.hpp"
+
+#include <algorithm>
+#include <cstdio>
+#include <fstream>
+
+
+#include <vector>
+
+#include "log.hpp"
+#include "vtable.hpp"
+
+struct Il2CppDomain;
+struct Il2CppAssembly;
+struct Il2CppImage;
+struct Il2CppType;
+
+// name, return type, parameters
+#define IL2CPP_API(X)                                                                          \
+    X(domain_get, Il2CppDomain*, ())                                                           \
+    X(domain_get_assemblies, Il2CppAssembly const**, (Il2CppDomain const*, size_t*))           \
+    X(assembly_get_image, Il2CppImage const*, (Il2CppAssembly const*))                         \
+    X(image_get_name, char const*, (Il2CppImage const*))                                       \
+    X(class_from_name, Il2CppClass*, (Il2CppImage const*, char const*, char const*))           \
+    X(class_get_methods, MethodInfo const*, (Il2CppClass*, void**))                            \
+    X(class_get_parent, Il2CppClass*, (Il2CppClass*))                                          \
+    X(class_get_name, char const*, (Il2CppClass*))                                             \
+    X(class_get_field_from_name, FieldInfo*, (Il2CppClass*, char const*))                      \
+    X(class_get_type, Il2CppType const*, (Il2CppClass*))                                       \
+    X(type_get_object, Il2CppObject*, (Il2CppType const*))                                     \
+    X(type_get_name, char*, (Il2CppType const*))                                               \
+    X(method_get_name, char const*, (MethodInfo const*))                                       \
+    X(method_get_param_count, uint32_t, (MethodInfo const*))                                   \
+    X(method_get_param, Il2CppType const*, (MethodInfo const*, uint32_t))                      \
+    X(method_is_generic, bool, (MethodInfo const*))                                            \
+    X(object_get_virtual_method, MethodInfo const*, (Il2CppObject*, MethodInfo const*))        \
+    X(object_get_class, Il2CppClass*, (Il2CppObject*))                                         \
+    X(object_new, Il2CppObject*, (Il2CppClass const*))                                         \
+    X(object_unbox, void*, (Il2CppObject*))                                                    \
+    X(runtime_invoke, Il2CppObject*, (MethodInfo const*, void*, void**, Il2CppObject**))       \
+    X(runtime_class_init, void, (Il2CppClass*))                                                \
+    X(field_get_value, void, (Il2CppObject*, FieldInfo*, void*))                               \
+    X(field_set_value, void, (Il2CppObject*, FieldInfo*, void*))                               \
+    X(array_new, Il2CppObject*, (Il2CppClass*, uintptr_t))                                     \
+    X(array_length, uint32_t, (Il2CppObject*))                                                 \
+    X(array_object_header_size, uint32_t, ())                                                  \
+    X(field_static_get_value, void, (FieldInfo*, void*))                                       \
+    X(string_new_len, Il2CppObject*, (char const*, uint32_t))                                  \
+    X(string_length, int32_t, (Il2CppObject*))                                                 \
+    X(string_chars, char16_t*, (Il2CppObject*))                                                \
+    X(gchandle_new, uintptr_t, (Il2CppObject*, bool))                                          \
+    X(gchandle_get_target, Il2CppObject*, (uintptr_t))                                         \
+    X(gchandle_free, void, (uintptr_t))                                                        \
+    X(get_corlib, Il2CppImage const*, ())                                                      \
+    X(thread_attach, void*, (Il2CppDomain*))                                                   \
+    X(thread_detach, void, (void*))                                                            \
+    X(free, void, (void*))
+
+namespace {
+struct Api {
+#define X(name, ret, args) ret(*name) args = nullptr;
+    IL2CPP_API(X)
+#undef X
+} api;
+}  // namespace
+
+namespace il2cpp {
+
+namespace {
+// Optional export, so a build without it still loads.
+using MethodFlagsFn = uint32_t (*)(MethodInfo const*, uint32_t*);
+MethodFlagsFn methodGetFlags = nullptr;
+using FieldFlagsFn = uint32_t (*)(FieldInfo const*);
+using FieldTypeFn = Il2CppType const* (*)(FieldInfo const*);
+FieldFlagsFn fieldGetFlags = nullptr;
+FieldTypeFn fieldGetType = nullptr;
+using ImageClassCountFn = size_t (*)(Il2CppImage const*);
+using ImageGetClassFn = Il2CppClass* (*)(Il2CppImage const*, size_t);
+using ClassGetFieldsFn = FieldInfo const* (*)(Il2CppClass*, void**);
+using MethodReturnTypeFn = Il2CppType const* (*)(MethodInfo const*);
+using FieldNameFn = char const* (*)(FieldInfo const*);
+FieldNameFn fieldGetName = nullptr;
+ImageClassCountFn imageClassCount = nullptr;
+ImageGetClassFn imageGetClass = nullptr;
+ClassGetFieldsFn classGetFields = nullptr;
+MethodReturnTypeFn methodGetReturnType = nullptr;
+}  // namespace
+
+bool init(Lookup lookup) {
+    bool ok = true;
+#define X(name, ret, args)                                               \
+    api.name = reinterpret_cast<ret(*) args>(lookup("il2cpp_" #name)); \
+    if (!api.name) { LOGE("missing export il2cpp_" #name); ok = false; }
+    IL2CPP_API(X)
+#undef X
+    methodGetFlags = reinterpret_cast<MethodFlagsFn>(lookup("il2cpp_method_get_flags"));
+    fieldGetFlags = reinterpret_cast<FieldFlagsFn>(lookup("il2cpp_field_get_flags"));
+    fieldGetType = reinterpret_cast<FieldTypeFn>(lookup("il2cpp_field_get_type"));
+    // Optional: used to search all loaded game classes when class names change between builds.
+    imageClassCount = reinterpret_cast<ImageClassCountFn>(lookup("il2cpp_image_get_class_count"));
+    imageGetClass = reinterpret_cast<ImageGetClassFn>(lookup("il2cpp_image_get_class"));
+    classGetFields = reinterpret_cast<ClassGetFieldsFn>(lookup("il2cpp_class_get_fields"));
+    methodGetReturnType = reinterpret_cast<MethodReturnTypeFn>(lookup("il2cpp_method_get_return_type"));
+    fieldGetName = reinterpret_cast<FieldNameFn>(lookup("il2cpp_field_get_name"));
+    return ok;
+}
+
+bool runtimeReady() { return api.get_corlib() != nullptr; }
+void* attachThread() { return api.thread_attach(api.domain_get()); }
+void detachThread(void* thread) { api.thread_detach(thread); }
+
+Il2CppClass* findClass(char const* image, char const* ns, char const* name) {
+    size_t count = 0;
+    auto** assemblies = api.domain_get_assemblies(api.domain_get(), &count);
+    std::string dll = std::string(image) + ".dll";
+    for (size_t i = 0; i < count; i++) {
+        auto* img = api.assembly_get_image(assemblies[i]);
+        std::string_view found = api.image_get_name(img);
+        if (found != dll && found != image) continue;
+        if (auto* c = api.class_from_name(img, ns, name)) {
+            api.runtime_class_init(c);
+            return c;
+        }
+    }
+    LOGE("class not found: %s.%s in %s", ns, name, image);
+    return nullptr;
+}
+
+MethodInfo const* findMethod(Il2CppClass* c, char const* name,
+                             std::initializer_list<std::string_view> params) {
+    if (!c) return nullptr;
+    for (auto* k = c; k; k = api.class_get_parent(k)) {
+        void* iter = nullptr;
+        while (auto* m = api.class_get_methods(k, &iter)) {
+            if (std::string_view(api.method_get_name(m)) != name) continue;
+            if (api.method_get_param_count(m) != params.size() || api.method_is_generic(m)) continue;
+            bool same = true;
+            uint32_t i = 0;
+            for (auto want : params) {
+                char* got = api.type_get_name(api.method_get_param(m, i++));
+                // Nested types are written A+B or A.B depending on the Unity version.
+                for (char* p = got; p && *p; p++) if (*p == '+') *p = '.';
+                same = same && got && want == got;
+                if (got) api.free(got);
+            }
+            if (same) return m;
+        }
+    }
+    LOGE("method not found: %s.%s (%zu params)", api.class_get_name(c), name, params.size());
+    return nullptr;
+}
+
+FieldInfo* findField(Il2CppClass* c, char const* name) {
+    if (!c) return nullptr;
+    auto* f = api.class_get_field_from_name(c, name);
+    if (!f) LOGE("field not found: %s.%s", api.class_get_name(c), name);
+    return f;
+}
+
+MethodInfo const* findMethodQuiet(Il2CppClass* c, char const* name) {
+    if (!c) return nullptr;
+    for (auto* k = c; k; k = api.class_get_parent(k)) {
+        void* iter = nullptr;
+        while (auto* m = api.class_get_methods(k, &iter))
+            if (api.method_get_param_count(m) == 0 && !api.method_is_generic(m) && std::string_view(api.method_get_name(m)) == name)
+                return m;
+    }
+    return nullptr;
+}
+
+FieldInfo* findFieldQuiet(Il2CppClass* c, char const* name) {
+    for (auto* k = c; k; k = api.class_get_parent(k))
+        if (auto* f = api.class_get_field_from_name(k, name)) return f;
+    return nullptr;
+}
+
+Il2CppClass* classOf(Il2CppObject* object) { return object ? api.object_get_class(object) : nullptr; }
+
+std::string className(Il2CppClass* c) {
+    auto const* n = c ? api.class_get_name(c) : nullptr;
+    return n ? n : "";
+}
+
+Il2CppClass* findClassQuiet(char const* image, char const* ns, char const* name) {
+    if (!api.domain_get || !api.domain_get_assemblies || !api.class_from_name) return nullptr;
+    size_t count = 0;
+    auto** assemblies = api.domain_get_assemblies(api.domain_get(), &count);
+    std::string dll = std::string(image) + ".dll";
+    for (size_t i = 0; i < count; i++) {
+        auto* img = api.assembly_get_image(assemblies[i]);
+        std::string_view found = api.image_get_name(img);
+        if (found != dll && found != image) continue;
+        if (auto* c = api.class_from_name(img, ns, name)) {
+            api.runtime_class_init(c);
+            return c;
+        }
+    }
+    return nullptr;
+}
+
+std::vector<MethodInfo const*> findMethodsQuiet(Il2CppClass* c, char const* name) {
+    std::vector<MethodInfo const*> out;
+    if (!c || !name) return out;
+    for (auto* k = c; k; k = api.class_get_parent(k)) {
+        void* iter = nullptr;
+        while (auto* m = api.class_get_methods(k, &iter)) {
+            if (api.method_is_generic(m)) continue;
+            auto const* got = api.method_get_name(m);
+            if (got && std::string_view(got) == name) out.push_back(m);
+        }
+    }
+    return out;
+}
+
+std::vector<MethodInfo const*> allMethods(Il2CppClass* c) {
+    std::vector<MethodInfo const*> out;
+    if (!c) return out;
+    for (auto* k = c; k; k = api.class_get_parent(k)) {
+        void* iter = nullptr;
+        while (auto* m = api.class_get_methods(k, &iter)) {
+            if (api.method_is_generic(m)) continue;
+            out.push_back(m);
+        }
+    }
+    return out;
+}
+
+std::vector<MethodInfo const*> declaredMethods(Il2CppClass* c) {
+    std::vector<MethodInfo const*> out;
+    if (!c) return out;
+    void* iter = nullptr;
+    while (auto* m = api.class_get_methods(c, &iter)) {
+        if (api.method_is_generic(m)) continue;
+        out.push_back(m);
+    }
+    return out;
+}
+
+std::vector<FieldInfo*> allFields(Il2CppClass* c) {
+    std::vector<FieldInfo*> out;
+    if (!c || !classGetFields) return out;
+    for (auto* k = c; k; k = api.class_get_parent(k)) {
+        void* iter = nullptr;
+        while (auto const* f = classGetFields(k, &iter)) out.push_back(const_cast<FieldInfo*>(f));
+    }
+    return out;
+}
+
+std::vector<Il2CppClass*> classesInImage(char const* image) {
+    std::vector<Il2CppClass*> out;
+    if (!image || !imageClassCount || !imageGetClass || !api.domain_get || !api.domain_get_assemblies) return out;
+    size_t count = 0;
+    auto** assemblies = api.domain_get_assemblies(api.domain_get(), &count);
+    std::string dll = std::string(image) + ".dll";
+    for (size_t i = 0; i < count; i++) {
+        auto* img = api.assembly_get_image(assemblies[i]);
+        std::string_view found = api.image_get_name(img);
+        if (found != dll && found != image) continue;
+        size_t classes = imageClassCount(img);
+        for (size_t j = 0; j < classes; j++)
+            if (auto* c = imageGetClass(img, j)) out.push_back(c);
+    }
+    return out;
+}
+
+std::string methodName(MethodInfo const* m) {
+    auto const* got = m ? api.method_get_name(m) : nullptr;
+    return got ? got : "";
+}
+
+std::string fieldName(FieldInfo* f) {
+    auto const* got = f && fieldGetName ? fieldGetName(f) : nullptr;
+    return got ? got : "";
+}
+
+std::string returnType(MethodInfo const* m) {
+    if (!m || !methodGetReturnType || !api.type_get_name) return "";
+    char* got = api.type_get_name(methodGetReturnType(m));
+    std::string s = got ? got : "";
+    for (auto& ch : s) if (ch == '+') ch = '.';
+    if (got) api.free(got);
+    return s;
+}
+
+std::vector<std::string> paramTypes(MethodInfo const* m) {
+    std::vector<std::string> out;
+    if (!m) return out;
+    uint32_t n = api.method_get_param_count(m);
+    for (uint32_t i = 0; i < n; i++) {
+        char* got = api.type_get_name(api.method_get_param(m, i));
+        std::string s = got ? got : "";
+        for (auto& ch : s) if (ch == '+') ch = '.';  // nested types differ between Unity versions
+        if (got) api.free(got);
+        out.push_back(std::move(s));
+    }
+    return out;
+}
+
+bool methodIsStatic(MethodInfo const* m, bool* known) {
+    if (known) *known = false;
+    if (!m || !methodGetFlags) return false;
+    uint32_t iflags = 0;
+    uint32_t flags = methodGetFlags(m, &iflags);
+    if (known) *known = true;
+    return (flags & 0x0010u) != 0;  // METHOD_ATTRIBUTE_STATIC
+}
+
+bool fieldIsStatic(FieldInfo* f, bool* known) {
+    if (known) *known = false;
+    if (!f || !fieldGetFlags) return false;
+    uint32_t flags = fieldGetFlags(f);
+    if (known) *known = true;
+    return (flags & 0x0010u) != 0;  // FIELD_ATTRIBUTE_STATIC
+}
+
+std::string fieldTypeName(FieldInfo* f) {
+    if (!f || !fieldGetType || !api.type_get_name) return "";
+    char* got = api.type_get_name(fieldGetType(f));
+    std::string s = got ? got : "";
+    for (auto& ch : s) if (ch == '+') ch = '.';
+    if (got) api.free(got);
+    return s;
+}
+
+Result invoke(MethodInfo const* m, Il2CppObject* self, void** args, bool virt) {
+    if (virt && m && self) m = api.object_get_virtual_method(self, m);
+    if (!m) return {false, nullptr};
+    Il2CppObject* exception = nullptr;
+    auto* value = api.runtime_invoke(m, self, args, &exception);
+    if (!exception) return {true, value};
+    static int logged = 0;  // a failure can repeat every frame, so don't flood the log
+    if (logged++ < 20)
+        LOGE("%s threw %s", api.method_get_name(m),
+             api.class_get_name(api.object_get_class(exception)));
+    return {false, nullptr};
+}
+
+Il2CppObject* newFloatArray(int16_t const* samples, size_t count) {
+    static Il2CppClass* single = findClass("mscorlib", "System", "Single");
+    if (!single) return nullptr;
+    auto* array = api.array_new(single, count);
+    if (!array) return nullptr;
+    auto* data = reinterpret_cast<float*>(reinterpret_cast<char*>(array) + api.array_object_header_size());
+    for (size_t i = 0; i < count; i++) data[i] = static_cast<float>(samples[i]) / 32768.0f;
+    return array;
+}
+
+Il2CppObject* newFloatSamples(float const* samples, size_t count) {
+    static Il2CppClass* single = findClass("mscorlib", "System", "Single");
+    if (!single) return nullptr;
+    auto* array = api.array_new(single, count);
+    if (!array) return nullptr;
+    auto* data = reinterpret_cast<float*>(reinterpret_cast<char*>(array) + api.array_object_header_size());
+    for (size_t i = 0; i < count; i++) data[i] = samples[i];
+    return array;
+}
+
+Il2CppObject* newArray(Il2CppClass* element, size_t count) { return element ? api.array_new(element, count) : nullptr; }
+void* arrayData(Il2CppObject* array) { return reinterpret_cast<char*>(array) + api.array_object_header_size(); }
+size_t arrayLength(Il2CppObject* array) { return array ? api.array_length(array) : 0; }
+
+std::vector<float> readFloatArray(Il2CppObject* array) {
+    if (!array) return {};
+    auto* data = reinterpret_cast<float*>(reinterpret_cast<char*>(array) + api.array_object_header_size());
+    return {data, data + api.array_length(array)};
+}
+
+void writeField(Il2CppObject* obj, FieldInfo* f, void* value) { api.field_set_value(obj, f, value); }
+void readField(Il2CppObject* obj, FieldInfo* f, void* out) { api.field_get_value(obj, f, out); }
+
+Il2CppObject* readStaticObject(FieldInfo* f) {
+    Il2CppObject* out = nullptr;
+    if (f) api.field_static_get_value(f, &out);
+    return out;
+}
+
+void* replaceVirtual(Il2CppClass* c, MethodInfo const* m, void* hook) {
+    if (!c || !m || !m->methodPointer) return nullptr;
+    // The table is at the end of the class. Where exactly depends on the Unity version, so look for the
+    // method itself, without leaving the memory the class is in.
+    constexpr uintptr_t kMost = 0x140 + 16 * 600;
+    auto begin = reinterpret_cast<uintptr_t>(c), end = begin;
+    std::ifstream maps("/proc/self/maps");
+    for (std::string line; std::getline(maps, line);) {
+        unsigned long long from = 0, to = 0;
+        char access[5] = "";
+        if (std::sscanf(line.c_str(), "%llx-%llx %4s", &from, &to, access) != 3) continue;
+        if (begin < from || begin >= to) continue;
+        if (access[0] == 'r' && access[1] == 'w') end = std::min<uintptr_t>(begin + kMost, to);
+        break;
+    }
+    return replaceTableEntries(reinterpret_cast<uintptr_t*>(begin), reinterpret_cast<uintptr_t*>(end), m, m->methodPointer, hook);
+}
+
+// Unity calls these through the address stored in the MethodInfo, so replacing that address is enough. It is one
+// aligned write, so it's safe while the game is running. Newer Unity versions keep a second copy right after it;
+// replace that too if it matches.
+void replaceMessage(MethodInfo const* m, void* hook, void** original) {
+    auto* slots = reinterpret_cast<void**>(const_cast<MethodInfo*>(m));
+    void* old = *original = slots[0];
+    bool second = slots[1] == old;
+    __atomic_store_n(&slots[0], hook, __ATOMIC_RELEASE);
+    if (second) __atomic_store_n(&slots[1], hook, __ATOMIC_RELEASE);
+}
+
+void* unboxRaw(Il2CppObject* boxed) { return api.object_unbox(boxed); }
+Il2CppObject* newObject(Il2CppClass* c) { return api.object_new(c); }
+Il2CppObject* newString(std::string const& s) {
+    return api.string_new_len(s.data(), static_cast<uint32_t>(s.size()));
+}
+
+std::string toString(Il2CppObject* str) {
+    if (!str) return {};
+    std::string out;
+    int32_t n = api.string_length(str);
+    char16_t const* chars = api.string_chars(str);
+    // Only used to look for ASCII markers, so other characters become '?'.
+    for (int32_t i = 0; i < n; i++) out += chars[i] < 128 ? static_cast<char>(chars[i]) : '?';
+    return out;
+}
+
+Il2CppObject* typeObject(Il2CppClass* c) {
+    return c ? api.type_get_object(api.class_get_type(c)) : nullptr;
+}
+
+Ref::Ref(Il2CppObject* o) : handle_(o ? api.gchandle_new(o, false) : 0) {}
+Ref& Ref::operator=(Ref&& o) noexcept {
+    if (this != &o) {
+        reset();
+        handle_ = o.handle_;
+        o.handle_ = 0;
+    }
+    return *this;
+}
+void Ref::reset() {
+    if (handle_) api.gchandle_free(handle_);
+    handle_ = 0;
+}
+Il2CppObject* Ref::get() const { return handle_ ? api.gchandle_get_target(handle_) : nullptr; }
+
+}  // namespace il2cpp

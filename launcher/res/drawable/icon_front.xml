@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A viper's head: a V with two eyes and a forked tongue -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F3EAFF" android:pathData="M30,34 L45,31 L54,55 L63,31 L78,34 L60,74 L48,74 Z" />
+    <path android:fillColor="#5B12A8" android:pathData="M37,38 L44,40 L43,45 Z M71,38 L64,40 L65,45 Z" />
+    <path android:strokeColor="#FF3B6B" android:strokeWidth="2.4" android:strokeLineCap="round"
+        android:pathData="M54,74 L54,81 M54,81 L50,85 M54,81 L58,85" />
+</vector>

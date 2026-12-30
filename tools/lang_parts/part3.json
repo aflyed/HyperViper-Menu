@@ -1,0 +1,398 @@
+{
+  "Your hands lead a swing and glide past where you stop, like on a Pico 4.": {
+    "de": "Deine Hände führen einen Schwung an und gleiten über den Punkt hinaus, an dem du stoppst, wie bei einer Pico 4.",
+    "es": "Tus manos van por delante en el balanceo y se deslizan más allá de donde te detienes, como en una Pico 4."
+  },
+  "Switch it on and move normally. It replaces Predictions.": {
+    "de": "Schalte es ein und bewege dich normal. Es ersetzt die Vorhersage.",
+    "es": "Actívalo y muévete con normalidad. Sustituye a Predicción."
+  },
+  "Moves your hands a little ahead of your real ones, so pushes are stronger.": {
+    "de": "Schiebt deine Hände etwas vor deine echten Hände, damit du stärker abstoßen kannst.",
+    "es": "Adelanta un poco tus manos respecto a las reales, así que los impulsos son más fuertes."
+  },
+  "Switch it on and move normally. Prediction Amount sets how far.": {
+    "de": "Schalte es ein und bewege dich normal. Die Vorhersagemenge bestimmt, wie weit.",
+    "es": "Actívalo y muévete con normalidad. La cantidad de predicción decide cuánto."
+  },
+  "How far ahead Predictions moves your hands.": {
+    "de": "Wie weit die Vorhersage deine Hände nach vorne schiebt.",
+    "es": "Cuánto adelanta Predicción tus manos."
+  },
+  "Press it for the next one: Low, Normal, High, Extreme.": {
+    "de": "Drücke sie für die nächste Stufe: Niedrig, Normal, Hoch, Extrem.",
+    "es": "Púlsalo para la siguiente: Bajo, Normal, Alto, Extremo."
+  },
+  "Turns you smoothly instead of in steps.": {
+    "de": "Dreht dich fließend, statt in Stufen.",
+    "es": "Te gira de forma fluida en vez de a saltos."
+  },
+  "Push right stick to the left or right. Turn Speed sets how fast.": {
+    "de": "Drücke den rechten Stick nach links oder rechts. Das Drehtempo bestimmt, wie schnell.",
+    "es": "Empuja la palanca derecha a la izquierda o a la derecha. La velocidad de giro decide cómo de rápido."
+  },
+  "How fast Smooth Turn turns you.": {
+    "de": "Wie schnell dich Sanftes Drehen dreht.",
+    "es": "Cómo de rápido te gira Giro suave."
+  },
+  "Press it for the next one: Slow, Normal, Fast.": {
+    "de": "Drücke sie für die nächste Stufe: Langsam, Normal, Schnell.",
+    "es": "Púlsalo para la siguiente: Lento, Normal, Rápido."
+  },
+  "Turns you right round in an instant.": {
+    "de": "Dreht dich sofort um 180 Grad.",
+    "es": "Te da la vuelta entera al instante."
+  },
+  "Pull right stick down.": {
+    "de": "Ziehe den rechten Stick nach unten.",
+    "es": "Tira de la palanca derecha hacia abajo."
+  },
+  "Turns you round and round. This can make you dizzy.": {
+    "de": "Dreht dich immer im Kreis. Davon kann dir schwindelig werden.",
+    "es": "Te hace girar y girar. Esto puede marearte."
+  },
+  "Makes your arms longer, so you reach further.": {
+    "de": "Macht deine Arme länger, damit du weiter reichst.",
+    "es": "Alarga tus brazos para que llegues más lejos."
+  },
+  "Switch it on. Arm Length sets how long.": {
+    "de": "Schalte es ein. Die Armlänge bestimmt, wie lang.",
+    "es": "Actívalo. La longitud de brazos decide cuánto."
+  },
+  "How long every long arms mod makes your arms.": {
+    "de": "Wie lang jeder Langarm-Mod deine Arme macht.",
+    "es": "Cuánto alarga los brazos cada mod de brazos largos."
+  },
+  "Press it for the next one: Slightly Long, Long, Very Long, Huge.": {
+    "de": "Drücke sie für die nächste Stufe: Etwas länger, Lang, Sehr lang, Riesig.",
+    "es": "Púlsalo para la siguiente: Un poco largo, Largo, Muy largo, Enorme."
+  },
+  "Your arms grow longer by themselves and you pull them back in.": {
+    "de": "Deine Arme werden von allein länger und du ziehst sie wieder ein.",
+    "es": "Tus brazos se alargan solos y tú los vuelves a encoger."
+  },
+  "Hold right trigger to shorten them. Let go and they grow to Arm Length.": {
+    "de": "Halte den rechten Trigger, um sie zu verkürzen. Lass los und sie wachsen bis zur Armlänge.",
+    "es": "Mantén el gatillo derecho para acortarlos. Suelta y crecen hasta la longitud de brazos."
+  },
+  "Pushes your hands further out, as if you were holding sticks.": {
+    "de": "Schiebt deine Hände weiter nach außen, als würdest du Stöcke halten.",
+    "es": "Empuja tus manos más lejos, como si sostuvieras palos."
+  },
+  "Switch it on. Arm Length sets how far.": {
+    "de": "Schalte es ein. Die Armlänge bestimmt, wie weit.",
+    "es": "Actívalo. La longitud de brazos decide hasta dónde."
+  },
+  "The further you reach, the longer your arms get.": {
+    "de": "Je weiter du reichst, desto länger werden deine Arme.",
+    "es": "Cuanto más lejos llegas, más se alargan tus brazos."
+  },
+  "Switch it on and stretch your arms. Arm Length sets how much.": {
+    "de": "Schalte es ein und strecke deine Arme. Die Armlänge bestimmt, wie sehr.",
+    "es": "Actívalo y estira los brazos. La longitud de brazos decide cuánto."
+  },
+  "Longer arms only when you reach up or down.": {
+    "de": "Längere Arme nur, wenn du nach oben oder unten reichst.",
+    "es": "Brazos más largos solo cuando alcanzas hacia arriba o hacia abajo."
+  },
+  "Switch it on. Arm Length sets how much.": {
+    "de": "Schalte es ein. Die Armlänge bestimmt, wie sehr.",
+    "es": "Actívalo. La longitud de brazos decide cuánto."
+  },
+  "Longer arms only when you reach forward or sideways.": {
+    "de": "Längere Arme nur, wenn du nach vorne oder zur Seite reichst.",
+    "es": "Brazos más largos solo cuando alcanzas hacia adelante o hacia los lados."
+  },
+  "Lets you steer while you slide on ice.": {
+    "de": "Lässt dich beim Rutschen auf Eis lenken.",
+    "es": "Te permite girar mientras te deslizas sobre hielo."
+  },
+  "Everything is as slippery as ice.": {
+    "de": "Alles ist so rutschig wie Eis.",
+    "es": "Todo es tan resbaladizo como el hielo."
+  },
+  "Nothing is slippery, not even ice.": {
+    "de": "Nichts ist rutschig, nicht einmal Eis.",
+    "es": "Nada es resbaladizo, ni siquiera el hielo."
+  },
+  "You go through walls and floors.": {
+    "de": "Du gehst durch Wände und Böden.",
+    "es": "Atraviesas paredes y suelos."
+  },
+  "Hold right trigger. You fall through the floor too, so use it with a fly mod.": {
+    "de": "Halte den rechten Trigger. Du fällst auch durch den Boden, also nutze es mit einem Flug-Mod.",
+    "es": "Mantén el gatillo derecho. También atraviesas el suelo al caer, así que úsalo con un mod de vuelo."
+  },
+  "Walls become your floor, so you can walk on them.": {
+    "de": "Wände werden zu deinem Boden, sodass du auf ihnen laufen kannst.",
+    "es": "Las paredes se convierten en tu suelo, así que puedes caminar por ellas."
+  },
+  "Put a hand on a wall and hold left grip or right grip.": {
+    "de": "Lege eine Hand an eine Wand und halte den linken oder rechten Griff.",
+    "es": "Pon una mano en una pared y mantén el agarre izquierdo o el derecho."
+  },
+  "Pulls you gently to the wall, weaker than Wall Walk, so it feels more like normal climbing.": {
+    "de": "Zieht dich sanft zur Wand, schwächer als Wandlauf, sodass es sich mehr wie normales Klettern anfühlt.",
+    "es": "Te atrae suavemente hacia la pared, más débil que Caminar por paredes, así que se siente más como escalar normal."
+  },
+  "Hold left grip or right grip with that hand near a wall.": {
+    "de": "Halte den linken oder rechten Griff mit dieser Hand nahe an einer Wand.",
+    "es": "Mantén el agarre izquierdo o el derecho con esa mano cerca de una pared."
+  },
+  "Keeps you close to a wall when you push off it.": {
+    "de": "Hält dich nah an einer Wand, wenn du dich von ihr abstößt.",
+    "es": "Te mantiene cerca de una pared cuando te impulsas desde ella."
+  },
+  "Hold right grip while you climb. Pull a trigger as you push off to go higher.": {
+    "de": "Halte den rechten Griff, während du kletterst. Drücke einen Trigger, während du dich abstößt, um höher zu kommen.",
+    "es": "Mantén el agarre derecho mientras escalas. Pulsa un gatillo al impulsarte para subir más alto."
+  },
+  "Grab the air and pull yourself along.": {
+    "de": "Greif in die Luft und zieh dich daran voran.",
+    "es": "Agarra el aire y tira de ti hacia adelante."
+  },
+  "Hold left grip or right grip and pull your hand towards you.": {
+    "de": "Halte den linken oder rechten Griff und zieh deine Hand zu dir.",
+    "es": "Mantén el agarre izquierdo o el derecho y tira de tu mano hacia ti."
+  },
+  "Your hands walk by themselves.": {
+    "de": "Deine Hände laufen von allein.",
+    "es": "Tus manos caminan solas."
+  },
+  "Stand on the ground and push left stick where you want to go.": {
+    "de": "Steh auf dem Boden und drücke den linken Stick in die Richtung, in die du willst.",
+    "es": "Ponte en el suelo y empuja la palanca izquierda hacia donde quieras ir."
+  },
+  "Your hands run very fast by themselves.": {
+    "de": "Deine Hände rennen von allein sehr schnell.",
+    "es": "Tus manos corren solas muy rápido."
+  },
+  "Stand on the ground and hold right grip.": {
+    "de": "Steh auf dem Boden und halte den rechten Griff.",
+    "es": "Ponte en el suelo y mantén el agarre derecho."
+  },
+  "Both hands climb by themselves, as if you pinched a wall.": {
+    "de": "Beide Hände klettern von allein, als würdest du eine Wand einklemmen.",
+    "es": "Ambas manos escalan solas, como si pellizcaras una pared."
+  },
+  "Face a pole or narrow wall and hold right grip.": {
+    "de": "Schau eine Stange oder eine schmale Wand an und halte den rechten Griff.",
+    "es": "Mira hacia un poste o una pared estrecha y mantén el agarre derecho."
+  },
+  "Your right hand climbs by itself.": {
+    "de": "Deine rechte Hand klettert von allein.",
+    "es": "Tu mano derecha escala sola."
+  },
+  "Face a wall and hold right grip.": {
+    "de": "Schau eine Wand an und halte den rechten Griff.",
+    "es": "Mira hacia una pared y mantén el agarre derecho."
+  },
+  "Your right hand shoots down to push you up.": {
+    "de": "Deine rechte Hand schießt nach unten, um dich nach oben zu drücken.",
+    "es": "Tu mano derecha baja de golpe para impulsarte hacia arriba."
+  },
+  "Stand near the ground and press A.": {
+    "de": "Steh nahe am Boden und drücke A.",
+    "es": "Ponte cerca del suelo y pulsa A."
+  },
+  "Your hand flies off and falls, as if you threw the controller.": {
+    "de": "Deine Hand fliegt weg und fällt, als hättest du den Controller geworfen.",
+    "es": "Tu mano sale volando y cae, como si hubieras lanzado el controlador."
+  },
+  "Swing your hand and hold X for the left one or A for the right one.": {
+    "de": "Schwinge deine Hand und halte X für die linke oder A für die rechte.",
+    "es": "Balancea la mano y mantén X para la izquierda o A para la derecha."
+  },
+  "Your hand keeps flying the way it was going, as if tracking was lost.": {
+    "de": "Deine Hand fliegt weiter in die Richtung, in die sie unterwegs war, als wäre das Tracking verloren.",
+    "es": "Tu mano sigue volando hacia donde iba, como si se hubiera perdido el seguimiento."
+  },
+  "Your left and right hand swap places.": {
+    "de": "Deine linke und deine rechte Hand tauschen die Plätze.",
+    "es": "Tus manos izquierda y derecha intercambian posiciones."
+  },
+  "Your left hand stays still compared to your head.": {
+    "de": "Deine linke Hand bleibt im Verhältnis zu deinem Kopf still.",
+    "es": "Tu mano izquierda se queda quieta respecto a tu cabeza."
+  },
+  "Your right hand stays still compared to your head.": {
+    "de": "Deine rechte Hand bleibt im Verhältnis zu deinem Kopf still.",
+    "es": "Tu mano derecha se queda quieta respecto a tu cabeza."
+  },
+  "You stay at the same height and only move sideways.": {
+    "de": "Du bleibst auf derselben Höhe und bewegst dich nur seitwärts.",
+    "es": "Te quedas a la misma altura y solo te mueves de lado."
+  },
+  "Jump to the height you want and switch it on.": {
+    "de": "Spring auf die Höhe, die du willst, und schalte es ein.",
+    "es": "Salta a la altura que quieras y actívalo."
+  },
+  "Slowly turns you to the right all the time.": {
+    "de": "Dreht dich die ganze Zeit langsam nach rechts.",
+    "es": "Te gira lentamente hacia la derecha todo el tiempo."
+  },
+  "Slowly turns you to the left all the time.": {
+    "de": "Dreht dich die ganze Zeit langsam nach links.",
+    "es": "Te gira lentamente hacia la izquierda todo el tiempo."
+  },
+  "You don't fall while the menu is open.": {
+    "de": "Du fällst nicht, solange das Menü offen ist.",
+    "es": "No te caes mientras el menú está abierto."
+  },
+  "You stay still while the menu is open, also in mid air.": {
+    "de": "Du bleibst still, solange das Menü offen ist, auch in der Luft.",
+    "es": "Te quedas quieto mientras el menú está abierto, también en el aire."
+  },
+  "Both controllers keep vibrating.": {
+    "de": "Beide Controller vibrieren dauerhaft.",
+    "es": "Ambos controladores vibran todo el tiempo."
+  },
+  "Takes you to the spot you aim at.": {
+    "de": "Bringt dich zu dem Punkt, auf den du zielst.",
+    "es": "Te lleva al punto al que apuntas."
+  },
+  "Hold right grip to aim, then pull right trigger.": {
+    "de": "Halte den rechten Griff zum Zielen, dann drücke den rechten Trigger.",
+    "es": "Mantén el agarre derecho para apuntar y luego pulsa el gatillo derecho."
+  },
+  "Takes you high above the spot you aim at and drops you on it.": {
+    "de": "Bringt dich hoch über den Punkt, auf den du zielst, und lässt dich auf ihn fallen.",
+    "es": "Te lleva muy por encima del punto al que apuntas y te deja caer sobre él."
+  },
+  "A pearl that takes you to where it lands.": {
+    "de": "Eine Perle, die dich dorthin bringt, wo sie landet.",
+    "es": "Una perla que te lleva a donde cae."
+  },
+  "Hold left grip to hold the pearl, swing your left hand and let go to throw it.": {
+    "de": "Halte den linken Griff, um die Perle zu halten, schwinge deine linke Hand und lass los, um sie zu werfen.",
+    "es": "Mantén el agarre izquierdo para sostener la perla, balancea la mano izquierda y suelta para lanzarla."
+  },
+  "Makes two portals. Walk into one to come out of the other.": {
+    "de": "Erzeugt zwei Portale. Geh in das eine, um aus dem anderen herauszukommen.",
+    "es": "Crea dos portales. Entra en uno para salir por el otro."
+  },
+  "Hold right grip to aim. Pull right trigger for the blue one and left trigger for the orange one.": {
+    "de": "Halte den rechten Griff zum Zielen. Drücke den rechten Trigger für das blaue und den linken Trigger für das orange Portal.",
+    "es": "Mantén el agarre derecho para apuntar. Pulsa el gatillo derecho para el portal azul y el gatillo izquierdo para el naranja."
+  },
+  "Leaves a checkpoint you can go back to at any time.": {
+    "de": "Hinterlässt einen Checkpoint, zu dem du jederzeit zurückkehren kannst.",
+    "es": "Deja un punto de control al que puedes volver en cualquier momento."
+  },
+  "Hold right grip to place it at your hand. Press A to go back to it.": {
+    "de": "Halte den rechten Griff, um ihn an deiner Hand zu platzieren. Drücke A, um dorthin zurückzukehren.",
+    "es": "Mantén el agarre derecho para colocarlo en tu mano. Pulsa A para volver a él."
+  },
+  "Up to 12 checkpoints at the same time.": {
+    "de": "Bis zu 12 Checkpoints gleichzeitig.",
+    "es": "Hasta 12 puntos de control a la vez."
+  },
+  "Press right grip to place one. Push left stick sideways to pick one (it turns orange), then press A to go there.": {
+    "de": "Drücke den rechten Griff, um einen zu setzen. Drücke den linken Stick seitwärts, um einen auszuwählen (er wird orange), und drücke dann A, um dorthin zu gehen.",
+    "es": "Pulsa el agarre derecho para colocar uno. Empuja la palanca izquierda hacia los lados para elegir uno (se vuelve naranja) y luego pulsa A para ir allí."
+  },
+  "A bomb that blasts you away.": {
+    "de": "Eine Bombe, die dich wegschleudert.",
+    "es": "Una bomba que te lanza por los aires."
+  },
+  "Hold right grip to place it at your hand. Stand next to it and press A.": {
+    "de": "Halte den rechten Griff, um sie an deiner Hand zu platzieren. Stell dich daneben und drücke A.",
+    "es": "Mantén el agarre derecho para colocarla en tu mano. Ponte al lado y pulsa A."
+  },
+  "Takes you 10 metres up.": {
+    "de": "Bringt dich 10 Meter nach oben.",
+    "es": "Te lleva 10 metros hacia arriba."
+  },
+  "Takes you 10 metres down, also through the floor. Undo Last Teleport brings you back.": {
+    "de": "Bringt dich 10 Meter nach unten, auch durch den Boden. Mit Letzten Teleport rückgängig kommst du zurück.",
+    "es": "Te lleva 10 metros hacia abajo, también a través del suelo. Deshacer último teletransporte te devuelve."
+  },
+  "A grappling hook on your right hand.": {
+    "de": "Ein Greifhaken an deiner rechten Hand.",
+    "es": "Un garfio en tu mano derecha."
+  },
+  "Point your right hand at something and hold right trigger to be pulled there.": {
+    "de": "Richte deine rechte Hand auf etwas und halte den rechten Trigger, um dorthin gezogen zu werden.",
+    "es": "Apunta con tu mano derecha a algo y mantén el gatillo derecho para que te atraiga."
+  },
+  "A grappling hook on your left hand.": {
+    "de": "Ein Greifhaken an deiner linken Hand.",
+    "es": "Un garfio en tu mano izquierda."
+  },
+  "Point your left hand at something and hold left trigger to be pulled there.": {
+    "de": "Richte deine linke Hand auf etwas und halte den linken Trigger, um dorthin gezogen zu werden.",
+    "es": "Apunta con tu mano izquierda a algo y mantén el gatillo izquierdo para que te atraiga."
+  },
+  "Jumps 5 metres ahead in an instant, also through walls.": {
+    "de": "Springt sofort 5 Meter nach vorne, auch durch Wände.",
+    "es": "Salta 5 metros hacia adelante al instante, también a través de paredes."
+  },
+  "Look where you want to go and press B.": {
+    "de": "Schau dorthin, wo du hinwillst, und drücke B.",
+    "es": "Mira hacia donde quieras ir y pulsa B."
+  },
+  "Jumps 5 metres up in an instant.": {
+    "de": "Springt sofort 5 Meter nach oben.",
+    "es": "Salta 5 metros hacia arriba al instante."
+  },
+  "Press X.": {
+    "de": "Drücke X.",
+    "es": "Pulsa X."
+  },
+  "Takes you back the way you came, up to 15 seconds.": {
+    "de": "Bringt dich den Weg zurück, den du gekommen bist, bis zu 15 Sekunden.",
+    "es": "Te devuelve por donde viniste, hasta 15 segundos atrás."
+  },
+  "Hold left grip. Let go where you want to stop.": {
+    "de": "Halte den linken Griff. Lass dort los, wo du stoppen willst.",
+    "es": "Mantén el agarre izquierdo. Suelta donde quieras detenerte."
+  },
+  "Remembers where you are as spot 1.": {
+    "de": "Merkt sich, wo du bist, als Spot 1.",
+    "es": "Recuerda dónde estás como punto 1."
+  },
+  "Stand where you want to come back to and press it.": {
+    "de": "Stell dich dorthin, wo du zurückwillst, und drücke es.",
+    "es": "Ponte donde quieras volver y púlsalo."
+  },
+  "Takes you to spot 1.": {
+    "de": "Bringt dich zu Spot 1.",
+    "es": "Te lleva al punto 1."
+  },
+  "Use Save Spot 1 first, then press this.": {
+    "de": "Drücke zuerst Spot 1 speichern und dann diesen hier.",
+    "es": "Pulsa primero Guardar punto 1 y luego este."
+  },
+  "Remembers where you are as spot 2.": {
+    "de": "Merkt sich, wo du bist, als Spot 2.",
+    "es": "Recuerda dónde estás como punto 2."
+  },
+  "Takes you to spot 2.": {
+    "de": "Bringt dich zu Spot 2.",
+    "es": "Te lleva al punto 2."
+  },
+  "Use Save Spot 2 first, then press this.": {
+    "de": "Drücke zuerst Spot 2 speichern und dann diesen hier.",
+    "es": "Pulsa primero Guardar punto 2 y luego este."
+  },
+  "Remembers where you are as spot 3.": {
+    "de": "Merkt sich, wo du bist, als Spot 3.",
+    "es": "Recuerda dónde estás como punto 3."
+  },
+  "Takes you to spot 3.": {
+    "de": "Bringt dich zu Spot 3.",
+    "es": "Te lleva al punto 3."
+  },
+  "Use Save Spot 3 first, then press this.": {
+    "de": "Drücke zuerst Spot 3 speichern und dann diesen hier.",
+    "es": "Pulsa primero Guardar punto 3 y luego este."
+  },
+  "Takes you back to where you were before your last teleport.": {
+    "de": "Bringt dich dorthin zurück, wo du vor deinem letzten Teleport warst.",
+    "es": "Te devuelve a donde estabas antes de tu último teletransporte."
+  },
+  "Shows a colored column at every spot you saved.": {
+    "de": "Zeigt an jedem gespeicherten Spot eine farbige Säule.",
+    "es": "Muestra una columna de color en cada punto que guardaste."
+  }
+}

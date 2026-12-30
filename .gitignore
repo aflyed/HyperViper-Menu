@@ -1,0 +1,8 @@
+/build/
+/build-tests/
+/extern/
+/hyperviper-menu-scotland2.zip
+/HyperViper-Menu-full.zip
+HyperViper-Menu.zip
+*.apk
+__pycache__/

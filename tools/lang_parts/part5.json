@@ -1,0 +1,414 @@
+{
+ "Flies the way you look.": {
+  "de": "Fliegt in die Richtung, in die du schaust.",
+  "es": "Vuela hacia donde miras."
+ },
+ "Hold A to fly and let go to stop. Fly Speed sets how fast.": {
+  "de": "Halte A zum Fliegen und lass los, um anzuhalten. Das Flugtempo bestimmt, wie schnell.",
+  "es": "Mantén A para volar y suelta para parar. La velocidad de vuelo decide cuán rápido vas."
+ },
+ "Hold right trigger to fly. Fly Speed sets how fast.": {
+  "de": "Halte den rechten Trigger, um zu fliegen. Das Flugtempo bestimmt, wie schnell.",
+  "es": "Mantén el gatillo derecho para volar. La velocidad de vuelo decide cuán rápido vas."
+ },
+ "Flies with the stick, in the direction you look.": {
+  "de": "Fliegt mit dem Stick in die Richtung, in die du schaust.",
+  "es": "Vuela con la palanca hacia donde miras."
+ },
+ "Push left stick forward, back or to a side. Look up or down to climb or dive.": {
+  "de": "Schieb den linken Stick nach vorne, hinten oder zur Seite. Schau nach oben oder unten, um zu steigen oder zu sinken.",
+  "es": "Mueve la palanca izquierda hacia delante, atrás o a un lado. Mira arriba o abajo para subir o bajar en picado."
+ },
+ "Flies where your right hand points.": {
+  "de": "Fliegt dorthin, wo deine rechte Hand hinzeigt.",
+  "es": "Vuela hacia donde apunta tu mano derecha."
+ },
+ "Point your right hand and hold right grip.": {
+  "de": "Zeig mit der rechten Hand und halte den rechten Griff.",
+  "es": "Apunta con la mano derecha y mantén el agarre derecho."
+ },
+ "Flies towards your outstretched hands, faster than normal fly.": {
+  "de": "Fliegt auf deine ausgestreckten Hände zu, schneller als das normale Fliegen.",
+  "es": "Vuela hacia tus manos extendidas, más rápido que el vuelo normal."
+ },
+ "Reach both hands where you want to go and hold both grips.": {
+  "de": "Streck beide Hände dorthin, wo du hinwillst, und halte beide Griffe.",
+  "es": "Estira ambas manos hacia donde quieras ir y mantén ambos agarres."
+ },
+ "Speeds up the way you look, and you keep that speed when you let go.": {
+  "de": "Beschleunigt in Blickrichtung, und du behältst das Tempo, wenn du loslässt.",
+  "es": "Te acelera hacia donde miras y mantienes la velocidad al soltar."
+ },
+ "Hold A to speed up. Let go to glide on.": {
+  "de": "Halte A, um zu beschleunigen. Lass los, um weiterzugleiten.",
+  "es": "Mantén A para acelerar. Suelta para seguir planeando."
+ },
+ "Each hand is a thruster that pushes you away from its palm.": {
+  "de": "Jede Hand ist ein Antrieb, der dich von ihrer Handfläche wegdrückt.",
+  "es": "Cada mano es un propulsor que te empuja lejos de su palma."
+ },
+ "Hold X for the left hand and A for the right. Turn your palms down to go up.": {
+  "de": "Halte X für die linke Hand und A für die rechte. Dreh die Handflächen nach unten, um zu steigen.",
+  "es": "Mantén X para la mano izquierda y A para la derecha. Gira las palmas hacia abajo para subir."
+ },
+ "Pushes you upwards like a jetpack.": {
+  "de": "Drückt dich wie ein Jetpack nach oben.",
+  "es": "Te empuja hacia arriba como un jetpack."
+ },
+ "Squeeze left trigger. The harder you squeeze, the stronger it is.": {
+  "de": "Drück den linken Trigger. Je fester du drückst, desto stärker ist der Schub.",
+  "es": "Aprieta el gatillo izquierdo. Cuanto más lo aprietes, más fuerte será."
+ },
+ "Flap your arms to fly.": {
+  "de": "Schwing deine Arme, um zu fliegen.",
+  "es": "Agita los brazos para volar."
+ },
+ "Swing both arms down fast. Every flap lifts you and moves you forward.": {
+  "de": "Schwing beide Arme schnell nach unten. Jeder Flügelschlag hebt dich und bringt dich vorwärts.",
+  "es": "Baja ambos brazos con fuerza. Cada aleteo te eleva y te hace avanzar."
+ },
+ "Moves you straight up or down.": {
+  "de": "Bewegt dich gerade nach oben oder unten.",
+  "es": "Te mueve en vertical hacia arriba o hacia abajo."
+ },
+ "Hold right trigger to go up and left trigger to go down.": {
+  "de": "Halte den rechten Trigger, um nach oben zu gehen, und den linken, um nach unten zu gehen.",
+  "es": "Mantén el gatillo derecho para subir y el izquierdo para bajar."
+ },
+ "Stops you in mid air.": {
+  "de": "Stoppt dich in der Luft.",
+  "es": "Te detiene en el aire."
+ },
+ "Hold B to stay where you are. Let go to fall.": {
+  "de": "Halte B, um an Ort und Stelle zu bleiben. Lass los, um zu fallen.",
+  "es": "Mantén B para quedarte donde estás. Suelta para caer."
+ },
+ "Speeds up very quickly the way you look.": {
+  "de": "Beschleunigt sehr schnell in Blickrichtung.",
+  "es": "Te acelera muy rápido hacia donde miras."
+ },
+ "Hold A. Tap it for short bursts, because you keep the speed.": {
+  "de": "Halte A gedrückt. Antippen reicht für kurze Schübe, denn du behältst das Tempo.",
+  "es": "Mantén A. Púlsalo en toques cortos, porque mantienes la velocidad."
+ },
+ "Moves you sideways.": {
+  "de": "Bewegt dich seitwärts.",
+  "es": "Te mueve de lado."
+ },
+ "Hold right trigger to go right and left trigger to go left.": {
+  "de": "Halte den rechten Trigger, um nach rechts zu gehen, und den linken, um nach links zu gehen.",
+  "es": "Mantén el gatillo derecho para ir a la derecha y el izquierdo para ir a la izquierda."
+ },
+ "Moves you forward or back along where you look.": {
+  "de": "Bewegt dich vorwärts oder rückwärts entlang deiner Blickrichtung.",
+  "es": "Te mueve hacia delante o hacia atrás siguiendo tu mirada."
+ },
+ "Hold right trigger to go forward and left trigger to go back.": {
+  "de": "Halte den rechten Trigger, um vorwärts zu gehen, und den linken, um rückwärts zu gehen.",
+  "es": "Mantén el gatillo derecho para avanzar y el izquierdo para retroceder."
+ },
+ "Flies to the spot you aim at.": {
+  "de": "Fliegt zu der Stelle, auf die du zielst.",
+  "es": "Vuela hasta el punto al que apuntas."
+ },
+ "Hold right grip to aim, then hold right trigger to fly there.": {
+  "de": "Halte den rechten Griff zum Zielen, dann halte den rechten Trigger, um dorthin zu fliegen.",
+  "es": "Mantén el agarre derecho para apuntar y luego el gatillo derecho para volar hasta allí."
+ },
+ "Flies the way you look, through walls and floors.": {
+  "de": "Fliegt in Blickrichtung, durch Wände und Böden hindurch.",
+  "es": "Vuela hacia donde miras, atravesando paredes y suelos."
+ },
+ "Hold A. Don't let go inside a wall.": {
+  "de": "Halte A. Lass nicht innerhalb einer Wand los.",
+  "es": "Mantén A. No lo sueltes dentro de una pared."
+ },
+ "Moves you the way you look at one steady speed, and you keep it when you let go.": {
+  "de": "Bewegt dich mit gleichbleibendem Tempo in Blickrichtung, und du behältst es, wenn du loslässt.",
+  "es": "Te mueve hacia donde miras a una velocidad constante y la mantienes al soltar."
+ },
+ "Hold A to move.": {
+  "de": "Halte A, um dich zu bewegen.",
+  "es": "Mantén A para moverte."
+ },
+ "Flies with both sticks and floats when you let go.": {
+  "de": "Fliegt mit beiden Sticks und schwebt, wenn du loslässt.",
+  "es": "Vuela con ambas palancas y flotas al soltar."
+ },
+ "Left stick moves you around. Right stick takes you up and down.": {
+  "de": "Mit dem linken Stick bewegst du dich fort. Mit dem rechten Stick geht es hoch und runter.",
+  "es": "La palanca izquierda te mueve. La derecha te sube y te baja."
+ },
+ "Like Bark Fly, but you fall when you let go of the sticks.": {
+  "de": "Wie Bark-Fliegen, aber du fällst, wenn du die Sticks loslässt.",
+  "es": "Como Vuelo Bark, pero caes cuando sueltas las palancas."
+ },
+ "Speeds up the way you look, without gravity pulling you down.": {
+  "de": "Beschleunigt in Blickrichtung, ohne dass dich die Schwerkraft nach unten zieht.",
+  "es": "Te acelera hacia donde miras, sin que la gravedad te tire hacia abajo."
+ },
+ "Hold A to speed up. Gravity is back when you let go.": {
+  "de": "Halte A, um zu beschleunigen. Beim Loslassen ist die Schwerkraft wieder da.",
+  "es": "Mantén A para acelerar. Al soltar, la gravedad vuelve."
+ },
+ "How fast the fly mods, dashes and drive mods move you.": {
+  "de": "Wie schnell dich die Flug-, Dash- und Fahr-Mods bewegen.",
+  "es": "Cómo de rápido te mueven los mods de vuelo, los dash y los mods de conducción."
+ },
+ "Press it for the next one: Slow, Normal, Fast, Insane.": {
+  "de": "Drücke es für die nächste Stufe: Langsam, Normal, Schnell, Wahnsinnig.",
+  "es": "Púlsalo para la siguiente: Lento, Normal, Rápido, Demencial."
+ },
+ "Makes a platform under your hand that you can climb on. Only you see it.": {
+  "de": "Erzeugt eine Plattform unter deiner Hand, auf die du klettern kannst. Nur du siehst sie.",
+  "es": "Crea una plataforma bajo tu mano sobre la que puedes trepar. Solo tú la ves."
+ },
+ "Hold left grip or right grip to make one. Let go and it disappears.": {
+  "de": "Halte den linken oder rechten Griff, um eine zu erzeugen. Lass los und sie verschwindet.",
+  "es": "Mantén el agarre izquierdo o el derecho para crear una. Suelta y desaparece."
+ },
+ "Platforms use the triggers instead of the grips.": {
+  "de": "Plattformen nutzen die Trigger statt der Griffe.",
+  "es": "Las plataformas usan los gatillos en lugar de los agarres."
+ },
+ "Switch this on together with Platforms.": {
+  "de": "Schalte das zusammen mit Plattformen ein.",
+  "es": "Actívalo junto con Plataformas."
+ },
+ "Platforms stay for 5 seconds after you let go.": {
+  "de": "Plattformen bleiben 5 Sekunden, nachdem du losgelassen hast.",
+  "es": "Las plataformas duran 5 segundos después de que sueltes."
+ },
+ "Platforms change through all the colors.": {
+  "de": "Plattformen wechseln durch alle Farben.",
+  "es": "Las plataformas cambian por todos los colores."
+ },
+ "Gives cube platforms a black edge.": {
+  "de": "Gibt würfelförmigen Plattformen einen schwarzen Rand.",
+  "es": "Da a las plataformas cúbicas un borde negro."
+ },
+ "Switch this on together with Platforms, with Platform Shape on Cube.": {
+  "de": "Schalte das zusammen mit Plattformen ein und stelle die Plattformform auf Würfel.",
+  "es": "Actívalo junto con Plataformas y pon la Forma de plataforma en Cubo."
+ },
+ "Platforms lie flat under your hand, so you stand on them instead of holding on.": {
+  "de": "Plattformen liegen flach unter deiner Hand, sodass du auf ihnen stehst statt dich festzuhalten.",
+  "es": "Las plataformas quedan planas bajo tu mano, así que te pones de pie sobre ellas en vez de agarrarte."
+ },
+ "Platforms drop to the ground when you let go.": {
+  "de": "Plattformen fallen zu Boden, wenn du loslässt.",
+  "es": "Las plataformas caen al suelo cuando sueltas."
+ },
+ "Shoots platforms to where you aim. They last 5 seconds.": {
+  "de": "Schießt Plattformen dorthin, wohin du zielst. Sie halten 5 Sekunden.",
+  "es": "Dispara plataformas hacia donde apuntas. Duran 5 segundos."
+ },
+ "Hold right grip to aim, then hold right trigger.": {
+  "de": "Halte den rechten Griff zum Zielen, dann halte den rechten Trigger.",
+  "es": "Mantén el agarre derecho para apuntar y luego el gatillo derecho."
+ },
+ "How big platforms are.": {
+  "de": "Wie groß Plattformen sind.",
+  "es": "Cómo de grandes son las plataformas."
+ },
+ "Press it for the next one: Small, Normal, Long, Huge.": {
+  "de": "Drücke es für die nächste Größe: Klein, Normal, Lang, Riesig.",
+  "es": "Púlsalo para el siguiente: Pequeño, Normal, Largo, Enorme."
+ },
+ "The shape of your platforms.": {
+  "de": "Die Form deiner Plattformen.",
+  "es": "La forma de tus plataformas."
+ },
+ "Press it for the next one: Cube, Ball, Column.": {
+  "de": "Drücke es für die nächste Form: Würfel, Kugel, Säule.",
+  "es": "Púlsalo para la siguiente: Cubo, Bola, Columna."
+ },
+ "The color of platforms, Air Walk, Drop Platform and Big Floor.": {
+  "de": "Die Farbe von Plattformen, Luft-Laufen, Plattform fallen lassen und Großem Boden.",
+  "es": "El color de las plataformas, Caminar en el aire, Soltar plataforma y Suelo grande."
+ },
+ "Press it for the next one: Orange, Blue, Red, Green, Purple, Pink, White, Black.": {
+  "de": "Drücke es für die nächste Farbe: Orange, Blau, Rot, Grün, Lila, Rosa, Weiß, Schwarz.",
+  "es": "Púlsalo para el siguiente: Naranja, Azul, Rojo, Verde, Morado, Rosa, Blanco, Negro."
+ },
+ "Puts a floor under you that comes along, so you can walk on air.": {
+  "de": "Legt einen Boden unter dich, der mitkommt, sodass du auf Luft laufen kannst.",
+  "es": "Pone un suelo bajo ti que te acompaña, para que puedas caminar sobre el aire."
+ },
+ "Hold X. Let go and the floor is gone.": {
+  "de": "Halte X. Beim Loslassen ist der Boden weg.",
+  "es": "Mantén X. Al soltar, el suelo desaparece."
+ },
+ "Drops a big platform under you that stays there.": {
+  "de": "Lässt eine große Plattform unter dir fallen, die dort bleibt.",
+  "es": "Deja caer una plataforma grande bajo ti que se queda allí."
+ },
+ "Press A in the air. The newest 12 stay.": {
+  "de": "Drücke A in der Luft. Die neuesten 12 bleiben.",
+  "es": "Pulsa A en el aire. Las 12 más recientes se quedan."
+ },
+ "Leaves a trail of ice behind your hand that you can climb. It lasts 3 seconds.": {
+  "de": "Hinterlässt eine Eisspur hinter deiner Hand, auf der du klettern kannst. Sie hält 3 Sekunden.",
+  "es": "Deja una estela de hielo detrás de tu mano por la que puedes trepar. Dura 3 segundos."
+ },
+ "Hold left grip or right grip and move that hand.": {
+  "de": "Halte den linken oder rechten Griff und bewege diese Hand.",
+  "es": "Mantén el agarre izquierdo o el derecho y mueve esa mano."
+ },
+ "A huge floor under you that stays in one place.": {
+  "de": "Ein riesiger Boden unter dir, der an einem Ort bleibt.",
+  "es": "Un suelo enorme bajo ti que se queda en un sitio."
+ },
+ "Switch it on where you want it. Switch it off to remove it.": {
+  "de": "Schalte es ein, wo du es willst. Schalte es aus, um es zu entfernen.",
+  "es": "Actívalo donde lo quieras. Desactívalo para quitarlo."
+ },
+ "Your left hand leaves a trail of dots. Only you see it.": {
+  "de": "Deine linke Hand hinterlässt eine Spur aus Punkten. Nur du siehst sie.",
+  "es": "Tu mano izquierda deja una estela de puntos. Solo tú la ves."
+ },
+ "Your right hand leaves a trail of dots. Only you see it.": {
+  "de": "Deine rechte Hand hinterlässt eine Spur aus Punkten. Nur du siehst sie.",
+  "es": "Tu mano derecha deja una estela de puntos. Solo tú la ves."
+ },
+ "Hand trails change through all the colors.": {
+  "de": "Handspuren wechseln durch alle Farben.",
+  "es": "Las estelas de las manos cambian por todos los colores."
+ },
+ "Switch this on together with a hand trail.": {
+  "de": "Schalte das zusammen mit einer Handspur ein.",
+  "es": "Actívalo junto con una estela de mano."
+ },
+ "Leaves dots behind you for 30 seconds, so you can find your way back.": {
+  "de": "Hinterlässt 30 Sekunden lang Punkte hinter dir, damit du zurückfindest.",
+  "es": "Deja puntos detrás de ti durante 30 segundos para que puedas volver sobre tus pasos."
+ },
+ "A golden ring turns above your head. Only you see it.": {
+  "de": "Ein goldener Ring dreht sich über deinem Kopf. Nur du siehst ihn.",
+  "es": "Un anillo dorado gira sobre tu cabeza. Solo tú lo ves."
+ },
+ "A golden crown on your head. Only you see it.": {
+  "de": "Eine goldene Krone auf deinem Kopf. Nur du siehst sie.",
+  "es": "Una corona dorada en tu cabeza. Solo tú la ves."
+ },
+ "Four balls circle around you. Only you see them.": {
+  "de": "Vier Bälle kreisen um dich. Nur du siehst sie.",
+  "es": "Cuatro bolas giran a tu alrededor. Solo tú las ves."
+ },
+ "A rainbow ring moves up and down around you. Only you see it.": {
+  "de": "Ein Regenbogenring bewegt sich um dich auf und ab. Nur du siehst ihn.",
+  "es": "Un anillo arcoíris sube y baja a tu alrededor. Solo tú lo ves."
+ },
+ "A small cube turns above each hand. Only you see them.": {
+  "de": "Ein kleiner Würfel dreht sich über jeder Hand. Nur du siehst sie.",
+  "es": "Un cubo pequeño gira sobre cada mano. Solo tú los ves."
+ },
+ "Flapping wings on your back. Only you see them.": {
+  "de": "Schlagende Flügel auf deinem Rücken. Nur du siehst sie.",
+  "es": "Unas alas que aletean en tu espalda. Solo tú las ves."
+ },
+ "Switch it on and look behind you. They don't make you fly.": {
+  "de": "Schalte es ein und schau hinter dich. Sie lassen dich nicht fliegen.",
+  "es": "Actívalo y mira hacia atrás. No te hacen volar."
+ },
+ "A tail that swings behind you. Only you see it.": {
+  "de": "Ein Schwanz, der hinter dir schwingt. Nur du siehst ihn.",
+  "es": "Una cola que se balancea detrás de ti. Solo tú la ves."
+ },
+ "Little lights fly around you. Only you see them.": {
+  "de": "Kleine Lichter fliegen um dich herum. Nur du siehst sie.",
+  "es": "Unas luces pequeñas vuelan a tu alrededor. Solo tú las ves."
+ },
+ "Colored sparkles around your hands. Only you see them.": {
+  "de": "Farbige Funken um deine Hände. Nur du siehst sie.",
+  "es": "Destellos de colores alrededor de tus manos. Solo tú los ves."
+ },
+ "A red laser from each hand, where it points. Only you see them.": {
+  "de": "Ein roter Laser aus jeder Hand, dorthin gerichtet, wo sie zeigt. Nur du siehst sie.",
+  "es": "Un láser rojo desde cada mano, hacia donde apunta. Solo tú los ves."
+ },
+ "Dots show where you will land.": {
+  "de": "Punkte zeigen, wo du landen wirst.",
+  "es": "Unos puntos muestran dónde vas a caer."
+ },
+ "Switch it on and start moving. The dots end where you would land.": {
+  "de": "Schalte es ein und fang an, dich zu bewegen. Die Punkte enden, wo du landen würdest.",
+  "es": "Actívalo y empieza a moverte. Los puntos terminan donde caerías."
+ },
+ "Colored tiles light up under you. Only you see them.": {
+  "de": "Farbige Felder leuchten unter dir auf. Nur du siehst sie.",
+  "es": "Las baldosas de colores se iluminan bajo ti. Solo tú las ves."
+ },
+ "Shows how fast you are moving.": {
+  "de": "Zeigt, wie schnell du dich bewegst.",
+  "es": "Muestra cómo de rápido te mueves."
+ },
+ "Switch it on, then look just above your right wrist.": {
+  "de": "Schalte es ein und schau dann direkt über dein rechtes Handgelenk.",
+  "es": "Actívalo y luego mira justo encima de tu muñeca derecha."
+ },
+ "Shows how high up you are.": {
+  "de": "Zeigt, wie hoch du bist.",
+  "es": "Muestra a qué altura estás."
+ },
+ "Shows how many frames per second you get.": {
+  "de": "Zeigt, wie viele Bilder pro Sekunde du bekommst.",
+  "es": "Muestra cuántos fotogramas por segundo tienes."
+ },
+ "Shows the time.": {
+  "de": "Zeigt die Uhrzeit.",
+  "es": "Muestra la hora."
+ },
+ "Shows whether the lobby is public, private or modded.": {
+  "de": "Zeigt, ob die Lobby öffentlich, privat oder modded ist.",
+  "es": "Muestra si la sala es pública, privada o con mods."
+ },
+ "Shows how far you have moved. Reset Distance starts it again.": {
+  "de": "Zeigt, wie weit du dich bewegt hast. Mit Distanz zurücksetzen fängst du neu an.",
+  "es": "Muestra cuánto te has movido. Restablecer distancia vuelve a empezar."
+ },
+ "Shows which way you are facing.": {
+  "de": "Zeigt, wohin du schaust.",
+  "es": "Muestra hacia dónde miras."
+ },
+ "Counts the time since you switched it on.": {
+  "de": "Zählt die Zeit, seit du es eingeschaltet hast.",
+  "es": "Cuenta el tiempo desde que lo activaste."
+ },
+ "Look just above your right wrist. Switch it off and on to start again.": {
+  "de": "Schau direkt über dein rechtes Handgelenk. Schalte es aus und wieder ein, um neu zu starten.",
+  "es": "Mira justo encima de tu muñeca derecha. Desactívalo y actívalo para volver a empezar."
+ },
+ "Shows your exact place on the map.": {
+  "de": "Zeigt deine genaue Position auf der Karte.",
+  "es": "Muestra tu posición exacta en el mapa."
+ },
+ "Shows how long you have been playing.": {
+  "de": "Zeigt, wie lange du schon spielst.",
+  "es": "Muestra cuánto tiempo llevas jugando."
+ },
+ "Counts every frame since the game started.": {
+  "de": "Zählt jedes Bild, seit das Spiel gestartet ist.",
+  "es": "Cuenta cada fotograma desde que empezó el juego."
+ },
+ "Shows how long each frame takes. Lower is smoother.": {
+  "de": "Zeigt, wie lange jedes Bild dauert. Weniger ist flüssiger.",
+  "es": "Muestra cuánto tarda cada fotograma. Menos es más fluido."
+ },
+ "Shows your average frames per second since you started.": {
+  "de": "Zeigt deine durchschnittlichen Bilder pro Sekunde seit dem Start.",
+  "es": "Muestra tus fotogramas por segundo promedio desde que empezaste."
+ },
+ "Shows how much memory the game uses.": {
+  "de": "Zeigt, wie viel Speicher das Spiel nutzt.",
+  "es": "Muestra cuánta memoria usa el juego."
+ },
+ "Shows which way your head is turned and tilted, in degrees.": {
+  "de": "Zeigt in Grad, wie dein Kopf gedreht und geneigt ist.",
+  "es": "Muestra en grados hacia dónde gira e inclina tu cabeza."
+ },
+ "Sets Distance Travelled back to zero.": {
+  "de": "Setzt die zurückgelegte Strecke auf null zurück.",
+  "es": "Vuelve a poner Distancia recorrida en cero."
+ }
+}

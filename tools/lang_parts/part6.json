@@ -1,0 +1,178 @@
+{
+  "Puts a solid cube in front of you. Only you see what you build.": {
+    "de": "Setzt einen festen Würfel vor dich. Nur du siehst, was du baust.",
+    "es": "Pone un cubo sólido delante de ti. Solo tú ves lo que construyes."
+  },
+  "Look where you want it and press this. Build Color changes the color.": {
+    "de": "Schau dorthin, wo er sein soll, und drücke das. Baufarbe ändert die Farbe.",
+    "es": "Mira hacia donde lo quieres y pulsa esto. Color de construcción cambia el color."
+  },
+  "Puts a solid ball in front of you.": {
+    "de": "Setzt eine feste Kugel vor dich.",
+    "es": "Pone una bola sólida delante de ti."
+  },
+  "Puts a tall column in front of you.": {
+    "de": "Setzt eine hohe Säule vor dich.",
+    "es": "Pone una columna alta delante de ti."
+  },
+  "Puts a wall in front of you.": {
+    "de": "Setzt eine Wand vor dich.",
+    "es": "Pone un muro delante de ti."
+  },
+  "Puts a ramp in front of you.": {
+    "de": "Setzt eine Rampe vor dich.",
+    "es": "Pone una rampa delante de ti."
+  },
+  "Puts stairs in front of you that go up.": {
+    "de": "Setzt eine Treppe vor dich, die nach oben führt.",
+    "es": "Pone unas escaleras delante de ti que suben."
+  },
+  "Puts a twisted tower in front of you.": {
+    "de": "Setzt einen verdrehten Turm vor dich.",
+    "es": "Pone una torre retorcida delante de ti."
+  },
+  "Puts a long bridge in front of you.": {
+    "de": "Setzt eine lange Brücke vor dich.",
+    "es": "Pone un puente largo delante de ti."
+  },
+  "Puts an arch in front of you.": {
+    "de": "Setzt einen Bogen vor dich.",
+    "es": "Pone un arco delante de ti."
+  },
+  "Puts a closed room around you.": {
+    "de": "Setzt einen geschlossenen Raum um dich herum.",
+    "es": "Pone una sala cerrada a tu alrededor."
+  },
+  "Press it. Undo Last Piece takes the walls away one by one.": {
+    "de": "Drücke es. Letztes Teil rückgängig nimmt die Wände eine nach der anderen weg.",
+    "es": "Púlsalo. Deshacer última pieza quita las paredes una por una."
+  },
+  "Puts a row of blocks in front of you to jump along.": {
+    "de": "Setzt eine Reihe Blöcke vor dich, auf denen du entlangspringen kannst.",
+    "es": "Pone una fila de bloques delante de ti para ir saltando."
+  },
+  "Throws balls that roll and bounce. They last 5 seconds.": {
+    "de": "Wirft Bälle, die rollen und abprallen. Nach 5 Sekunden verschwinden sie.",
+    "es": "Lanza bolas que ruedan y rebotan. Duran 5 segundos."
+  },
+  "Point your right hand and press A.": {
+    "de": "Ziel mit der rechten Hand und drücke A.",
+    "es": "Apunta con la mano derecha y pulsa A."
+  },
+  "Draws in the air with your right hand.": {
+    "de": "Zeichnet mit deiner rechten Hand in die Luft.",
+    "es": "Dibuja en el aire con tu mano derecha."
+  },
+  "Hold right trigger and move your hand. Brush Size and Build Color change the line.": {
+    "de": "Halte den rechten Trigger und bewege deine Hand. Pinselgröße und Baufarbe ändern die Linie.",
+    "es": "Mantén el gatillo derecho y mueve la mano. Tamaño de pincel y Color de construcción cambian la línea."
+  },
+  "Draws in the air in all colors.": {
+    "de": "Zeichnet in allen Farben in die Luft.",
+    "es": "Dibuja en el aire en todos los colores."
+  },
+  "Hold right trigger and move your right hand. Brush Size changes the line.": {
+    "de": "Halte den rechten Trigger und bewege deine rechte Hand. Pinselgröße ändert die Linie.",
+    "es": "Mantén el gatillo derecho y mueve la mano derecha. Tamaño de pincel cambia la línea."
+  },
+  "Draws on walls and floors from far away.": {
+    "de": "Zeichnet aus der Ferne an Wände und Böden.",
+    "es": "Dibuja en paredes y suelos desde lejos."
+  },
+  "Hold right grip to aim, then hold right trigger to draw.": {
+    "de": "Halte den rechten Griff zum Zielen, dann halte den rechten Trigger zum Zeichnen.",
+    "es": "Mantén el agarre derecho para apuntar y luego el gatillo derecho para dibujar."
+  },
+  "The color of what you build, throw and draw.": {
+    "de": "Die Farbe von allem, was du baust, wirfst und zeichnest.",
+    "es": "El color de lo que construyes, lanzas y dibujas."
+  },
+  "How thick your drawing is.": {
+    "de": "Wie dick deine Zeichnung ist.",
+    "es": "El grosor de tu dibujo."
+  },
+  "Press it for the next one: Thin, Normal, Thick.": {
+    "de": "Drücke sie für die nächste Stufe: Dünn, Normal, Dick.",
+    "es": "Púlsalo para la siguiente: Fino, Normal, Grueso."
+  },
+  "Removes the last piece you built.": {
+    "de": "Entfernt das letzte Teil, das du gebaut hast.",
+    "es": "Elimina la última pieza que construiste."
+  },
+  "Removes everything you built.": {
+    "de": "Entfernt alles, was du gebaut hast.",
+    "es": "Elimina todo lo que construiste."
+  },
+  "Removes everything you drew.": {
+    "de": "Entfernt alles, was du gezeichnet hast.",
+    "es": "Elimina todo lo que dibujaste."
+  },
+  "Makes it morning, only for you.": {
+    "de": "Lässt es Morgen werden, nur für dich.",
+    "es": "Hace que sea de mañana, solo para ti."
+  },
+  "Makes it day, only for you.": {
+    "de": "Lässt es Tag werden, nur für dich.",
+    "es": "Hace que sea de día, solo para ti."
+  },
+  "Makes it evening, only for you.": {
+    "de": "Lässt es Abend werden, nur für dich.",
+    "es": "Hace que sea de tarde, solo para ti."
+  },
+  "Makes it night, only for you.": {
+    "de": "Lässt es Nacht werden, nur für dich.",
+    "es": "Hace que sea de noche, solo para ti."
+  },
+  "Moves the sky on to the next time of day.": {
+    "de": "Schaltet den Himmel zur nächsten Tageszeit weiter.",
+    "es": "Pasa el cielo a la siguiente hora del día."
+  },
+  "Moves the sky back to the time of day before.": {
+    "de": "Stellt den Himmel auf die vorherige Tageszeit zurück.",
+    "es": "Retrasa el cielo a la hora del día anterior."
+  },
+  "The time of day changes every 4 seconds, only for you.": {
+    "de": "Die Tageszeit wechselt alle 4 Sekunden, nur für dich.",
+    "es": "La hora del día cambia cada 4 segundos, solo para ti."
+  },
+  "Gives you the game's own time of day again.": {
+    "de": "Stellt die Tageszeit des Spiels wieder her.",
+    "es": "Te devuelve la hora del día del propio juego."
+  },
+  "Makes it rain, only for you.": {
+    "de": "Lässt es regnen, nur für dich.",
+    "es": "Hace que llueva, solo para ti."
+  },
+  "Stops the rain, only for you.": {
+    "de": "Stoppt den Regen, nur für dich.",
+    "es": "Para la lluvia, solo para ti."
+  },
+  "Removes the fog, so you can see further.": {
+    "de": "Entfernt den Nebel, damit du weiter sehen kannst.",
+    "es": "Quita la niebla para que puedas ver más lejos."
+  },
+  "Fills the map with white fog, only for you.": {
+    "de": "Füllt die Karte mit weißem Nebel, nur für dich.",
+    "es": "Llena el mapa de niebla blanca, solo para ti."
+  },
+  "Fills the map with pink fog, only for you.": {
+    "de": "Füllt die Karte mit rosa Nebel, nur für dich.",
+    "es": "Llena el mapa de niebla rosa, solo para ti."
+  },
+  "Fills the map with blue fog, only for you.": {
+    "de": "Füllt die Karte mit blauem Nebel, nur für dich.",
+    "es": "Llena el mapa de niebla azul, solo para ti."
+  },
+  "Fills the map with green fog, only for you.": {
+    "de": "Füllt die Karte mit grünem Nebel, nur für dich.",
+    "es": "Llena el mapa de niebla verde, solo para ti."
+  },
+  "Fills the map with fog that changes color, only for you.": {
+    "de": "Füllt die Karte mit Nebel, der die Farbe wechselt, nur für dich.",
+    "es": "Llena el mapa de niebla que cambia de color, solo para ti."
+  },
+  "Lights everything up, so dark places are easy to see.": {
+    "de": "Beleuchtet alles, damit du auch dunkle Orte gut siehst.",
+    "es": "Ilumina todo para que las zonas oscuras se vean bien."
+  }
+}

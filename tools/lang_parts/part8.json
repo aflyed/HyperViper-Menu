@@ -1,0 +1,266 @@
+{
+  "Crimson": {
+    "de": "Karmesin",
+    "es": "Carmesí"
+  },
+  "Volcano": {
+    "de": "Vulkan",
+    "es": "Volcán"
+  },
+  "Emerald": {
+    "de": "Smaragd",
+    "es": "Esmeralda"
+  },
+  "Aqua": {
+    "de": "Aqua",
+    "es": "Aqua"
+  },
+  "Sky": {
+    "de": "Himmel",
+    "es": "Cielo"
+  },
+  "Candy": {
+    "de": "Bonbon",
+    "es": "Dulce"
+  },
+  "Rose Gold": {
+    "de": "Roségold",
+    "es": "Oro rosa"
+  },
+  "Peach": {
+    "de": "Pfirsich",
+    "es": "Melocotón"
+  },
+  "Amethyst": {
+    "de": "Amethyst",
+    "es": "Amatista"
+  },
+  "Galaxy": {
+    "de": "Galaxie",
+    "es": "Galaxia"
+  },
+  "Matrix": {
+    "de": "Matrix",
+    "es": "Matrix"
+  },
+  "Vaporwave": {
+    "de": "Vaporwave",
+    "es": "Vaporwave"
+  },
+  "Coffee": {
+    "de": "Kaffee",
+    "es": "Café"
+  },
+  "Steel": {
+    "de": "Stahl",
+    "es": "Acero"
+  },
+  "Snow": {
+    "de": "Schnee",
+    "es": "Nieve"
+  },
+  "Noir": {
+    "de": "Noir",
+    "es": "Noir"
+  },
+  "Airhorn": {
+    "de": "Airhorn",
+    "es": "Bocina"
+  },
+  "Boom": {
+    "de": "Bumm",
+    "es": "Boom"
+  },
+  "Laser": {
+    "de": "Laser",
+    "es": "Láser"
+  },
+  "Ding": {
+    "de": "Ding",
+    "es": "Din"
+  },
+  "Siren": {
+    "de": "Sirene",
+    "es": "Sirena"
+  },
+  "Sad Trombone": {
+    "de": "Traurige Posaune",
+    "es": "Trombón triste"
+  },
+  "Victory": {
+    "de": "Sieg",
+    "es": "Victoria"
+  },
+  "Coin": {
+    "de": "Münze",
+    "es": "Moneda"
+  },
+  "Level Up": {
+    "de": "Level Up",
+    "es": "Subir de nivel"
+  },
+  "Error": {
+    "de": "Fehler",
+    "es": "Error"
+  },
+  "Robot": {
+    "de": "Roboter",
+    "es": "Robot"
+  },
+  "Bass Drop": {
+    "de": "Bass Drop",
+    "es": "Caída de graves"
+  },
+  "Boing": {
+    "de": "Boing",
+    "es": "Boing"
+  },
+  "Clap": {
+    "de": "Klatschen",
+    "es": "Aplauso"
+  },
+  "Chime": {
+    "de": "Glockenspiel",
+    "es": "Campanilla"
+  },
+  "Alarm": {
+    "de": "Alarm",
+    "es": "Alarma"
+  },
+  "Piano Low Spam [RG]": {
+    "de": "Piano-Tief-Spam [RG]",
+    "es": "Spam de piano grave [RG]"
+  },
+  "Piano High Spam [RG]": {
+    "de": "Piano-Hoch-Spam [RG]",
+    "es": "Spam de piano agudo [RG]"
+  },
+  "Crystal Melody Spam [RG]": {
+    "de": "Kristallmelodie-Spam [RG]",
+    "es": "Spam de melodía de cristal [RG]"
+  },
+  "High Crystal Spam [RG]": {
+    "de": "Hochkristall-Spam [RG]",
+    "es": "Spam de cristal agudo [RG]"
+  },
+  "Animal Sound Spam [RG]": {
+    "de": "Tier-Sound-Spam [RG]",
+    "es": "Spam de sonidos de animales [RG]"
+  },
+  "Percussion Sound Spam [RG]": {
+    "de": "Perkussion-Sound-Spam [RG]",
+    "es": "Spam de percusión [RG]"
+  },
+  "Tone Sound Spam [RG]": {
+    "de": "Ton-Sound-Spam [RG]",
+    "es": "Spam de tonos [RG]"
+  },
+  "Play Random Sound": {
+    "de": "Zufälligen Sound abspielen",
+    "es": "Reproducir sonido aleatorio"
+  },
+  "Plays a menu-made airhorn sound.": {
+    "de": "Spielt einen im Menü erzeugten Airhorn-Sound.",
+    "es": "Reproduce un sonido de bocina hecho por el menú."
+  },
+  "Plays a menu-made boom sound.": {
+    "de": "Spielt einen im Menü erzeugten Bumm-Sound.",
+    "es": "Reproduce un sonido de explosión hecho por el menú."
+  },
+  "Plays a menu-made laser sound.": {
+    "de": "Spielt einen im Menü erzeugten Laser-Sound.",
+    "es": "Reproduce un sonido de láser hecho por el menú."
+  },
+  "Plays a menu-made ding sound.": {
+    "de": "Spielt einen im Menü erzeugten Ding-Sound.",
+    "es": "Reproduce un sonido de din hecho por el menú."
+  },
+  "Plays a menu-made siren sound.": {
+    "de": "Spielt einen im Menü erzeugten Sirenen-Sound.",
+    "es": "Reproduce un sonido de sirena hecho por el menú."
+  },
+  "Plays a menu-made sad trombone.": {
+    "de": "Spielt eine im Menü erzeugte traurige Posaune.",
+    "es": "Reproduce un trombón triste hecho por el menú."
+  },
+  "Plays a menu-made victory jingle.": {
+    "de": "Spielt eine im Menü erzeugte Siegmelodie.",
+    "es": "Reproduce una melodía de victoria hecha por el menú."
+  },
+  "Plays a menu-made coin sound.": {
+    "de": "Spielt einen im Menü erzeugten Münz-Sound.",
+    "es": "Reproduce un sonido de moneda hecho por el menú."
+  },
+  "Plays a menu-made level up jingle.": {
+    "de": "Spielt eine im Menü erzeugte Level-up-Melodie.",
+    "es": "Reproduce una melodía de subir de nivel hecha por el menú."
+  },
+  "Plays a menu-made error sound.": {
+    "de": "Spielt einen im Menü erzeugten Fehler-Sound.",
+    "es": "Reproduce un sonido de error hecho por el menú."
+  },
+  "Plays a menu-made robot sound.": {
+    "de": "Spielt einen im Menü erzeugten Roboter-Sound.",
+    "es": "Reproduce un sonido de robot hecho por el menú."
+  },
+  "Plays a menu-made bass drop.": {
+    "de": "Spielt einen im Menü erzeugten Bass Drop.",
+    "es": "Reproduce una caída de graves hecha por el menú."
+  },
+  "Plays a menu-made boing sound.": {
+    "de": "Spielt einen im Menü erzeugten Boing-Sound.",
+    "es": "Reproduce un sonido de boing hecho por el menú."
+  },
+  "Plays a menu-made clap sound.": {
+    "de": "Spielt einen im Menü erzeugten Klatsch-Sound.",
+    "es": "Reproduce un sonido de aplauso hecho por el menú."
+  },
+  "Plays a menu-made chime sound.": {
+    "de": "Spielt einen im Menü erzeugten Glocken-Sound.",
+    "es": "Reproduce un sonido de campanilla hecho por el menú."
+  },
+  "Plays a menu-made alarm sound.": {
+    "de": "Spielt einen im Menü erzeugten Alarm-Sound.",
+    "es": "Reproduce un sonido de alarma hecho por el menú."
+  },
+  "Plays low piano notes over and over.": {
+    "de": "Spielt immer wieder tiefe Klaviertöne.",
+    "es": "Reproduce notas bajas de piano una y otra vez."
+  },
+  "Plays high piano notes over and over.": {
+    "de": "Spielt immer wieder hohe Klaviertöne.",
+    "es": "Reproduce notas altas de piano una y otra vez."
+  },
+  "Plays random crystal notes over and over.": {
+    "de": "Spielt immer wieder zufällige Kristalltöne.",
+    "es": "Reproduce notas de cristal aleatorias una y otra vez."
+  },
+  "Plays high crystal sounds over and over.": {
+    "de": "Spielt immer wieder hohe Kristallsounds.",
+    "es": "Reproduce sonidos de cristal agudos una y otra vez."
+  },
+  "Plays animal sounds one after another.": {
+    "de": "Spielt nacheinander Tiersounds ab.",
+    "es": "Reproduce sonidos de animales uno tras otro."
+  },
+  "Plays tick, ding, slap and scream sounds in turn.": {
+    "de": "Spielt Tick-, Ding-, Klatsch- und Schrei-Sounds abwechselnd.",
+    "es": "Reproduce sonidos de tic, din, palmada y grito por turnos."
+  },
+  "Plays siren, high pitch and ding tones in turn.": {
+    "de": "Spielt Sirenen-, Hochton- und Ding-Töne abwechselnd.",
+    "es": "Reproduce tonos de sirena, agudo y din por turnos."
+  },
+  "Plays one random game sound.": {
+    "de": "Spielt einen zufälligen Spielsound ab.",
+    "es": "Reproduce un sonido aleatorio del juego."
+  },
+  "Press it once. Only you hear it.": {
+    "de": "Drücke es einmal. Nur du hörst es.",
+    "es": "Púlsalo una vez. Solo tú lo oyes."
+  },
+  "Press it to move to the next theme. There are 32 themes.": {
+    "de": "Drücke es, um zum nächsten Theme zu wechseln. Es gibt 32 Themes.",
+    "es": "Púlsalo para pasar al siguiente tema. Hay 32 temas."
+  }
+}

@@ -1,0 +1,382 @@
+{
+ "You keep getting faster while you move.": {
+  "de": "Du wirst immer schneller, während du dich bewegst.",
+  "es": "Te vas haciendo más rápido mientras te mueves."
+ },
+ "Switch it on and start moving. Brake or a wall stops you.": {
+  "de": "Schalte es ein und beweg dich. Bremsen oder eine Wand hält dich auf.",
+  "es": "Actívalo y empieza a moverte. Frenar o una pared te detiene."
+ },
+ "Slowly turns your jump towards where you look.": {
+  "de": "Lenkt deinen Sprung langsam in Blickrichtung.",
+  "es": "Gira poco a poco tu salto hacia donde miras."
+ },
+ "Jump, then look where you want to go.": {
+  "de": "Spring und schau dorthin, wo du hinwillst.",
+  "es": "Salta y mira hacia donde quieres ir."
+ },
+ "A quick burst forward.": {
+  "de": "Ein schneller Schub nach vorne.",
+  "es": "Un impulso rápido hacia adelante."
+ },
+ "Press A. You go the way you look, at Fly Speed.": {
+  "de": "Drücke A. Du fliegst in Blickrichtung mit dem Flugtempo.",
+  "es": "Pulsa A. Vas hacia donde miras, a la Velocidad de vuelo."
+ },
+ "A quick burst backwards.": {
+  "de": "Ein schneller Schub nach hinten.",
+  "es": "Un impulso rápido hacia atrás."
+ },
+ "Press X. You go away from where you look.": {
+  "de": "Drücke X. Du fliegst von deiner Blickrichtung weg.",
+  "es": "Pulsa X. Vas hacia atrás de donde miras."
+ },
+ "A quick burst upwards, also in mid air.": {
+  "de": "Ein schneller Schub nach oben, auch in der Luft.",
+  "es": "Un impulso rápido hacia arriba, también en el aire."
+ },
+ "Press B.": {
+  "de": "Drücke B.",
+  "es": "Pulsa B."
+ },
+ "Shoots you high into the air once.": {
+  "de": "Katapultiert dich einmal hoch in die Luft.",
+  "es": "Te lanza una vez muy alto por los aires."
+ },
+ "Press it once each time you want it.": {
+  "de": "Drücke es jedes Mal einmal, wenn du es willst.",
+  "es": "Púlsalo una vez cada vez que lo quieras."
+ },
+ "Runs the way you look without moving your arms.": {
+  "de": "Lässt dich in Blickrichtung laufen, ohne die Arme zu bewegen.",
+  "es": "Te hace correr hacia donde miras sin mover los brazos."
+ },
+ "Switch it on and look where you want to go.": {
+  "de": "Schalte es ein und schau dorthin, wo du hinwillst.",
+  "es": "Actívalo y mira hacia donde quieres ir."
+ },
+ "Drives you around like a car.": {
+  "de": "Steuert dich wie ein Auto durch die Gegend.",
+  "es": "Te lleva por ahí como un coche."
+ },
+ "Push left stick where you want to go. Fly Speed sets how fast.": {
+  "de": "Drücke den linken Stick dorthin, wo du hinwillst. Das Flugtempo bestimmt, wie schnell.",
+  "es": "Empuja la palanca izquierda hacia donde quieres ir. La Velocidad de vuelo decide lo rápido que vas."
+ },
+ "All your speed goes where you look, so you can turn sharply in mid air.": {
+  "de": "Deine ganze Geschwindigkeit geht in Blickrichtung, so kannst du in der Luft scharf abbiegen.",
+  "es": "Toda tu velocidad va hacia donde miras, así puedes girar en seco en el aire."
+ },
+ "Jump and turn your head.": {
+  "de": "Spring und dreh den Kopf.",
+  "es": "Salta y gira la cabeza."
+ },
+ "You hop every time a hand touches something.": {
+  "de": "Du hüpfst jedes Mal, wenn eine Hand etwas berührt.",
+  "es": "Pegas un salto cada vez que una mano toca algo."
+ },
+ "Switch it on and touch the ground.": {
+  "de": "Schalte es ein und berühre den Boden.",
+  "es": "Actívalo y toca el suelo."
+ },
+ "You bounce back up when you land on your hands, almost as high as you fell.": {
+  "de": "Du federst wieder hoch, wenn du auf den Händen landest, fast so hoch wie du gefallen bist.",
+  "es": "Rebotas hacia arriba al caer sobre las manos, casi tan alto como caíste."
+ },
+ "Fall onto something with your hands.": {
+  "de": "Falle mit den Händen auf etwas.",
+  "es": "Cae sobre algo con las manos."
+ },
+ "Slows you down quickly, also in mid air.": {
+  "de": "Brems dich schnell ab, auch in der Luft.",
+  "es": "Te frena rápido, también en el aire."
+ },
+ "Hold left grip.": {
+  "de": "Halte den linken Griff.",
+  "es": "Mantén el agarre izquierdo."
+ },
+ "Turns your speed around, so you fly back where you came from.": {
+  "de": "Dreht deine Geschwindigkeit um, so fliegst du zurück, woher du gekommen bist.",
+  "es": "Invierte tu velocidad, así vuelves volando de donde viniste."
+ },
+ "Press X while you are moving.": {
+  "de": "Drücke X, während du dich bewegst.",
+  "es": "Pulsa X mientras te mueves."
+ },
+ "You can't go faster than 8 metres per second.": {
+  "de": "Du kannst nicht schneller als 8 Meter pro Sekunde werden.",
+  "es": "No puedes ir a más de 8 metros por segundo."
+ },
+ "Switch it on and it works by itself. Switch it off to stop.": {
+  "de": "Schalte es ein und es wirkt von selbst. Schalte es aus, um zu stoppen.",
+  "es": "Actívalo y funciona solo. Desactívalo para parar."
+ },
+ "Everything runs at half speed for you.": {
+  "de": "Für dich läuft alles mit halber Geschwindigkeit.",
+  "es": "Para ti todo va a la mitad de velocidad."
+ },
+ "Everything runs one and a half times as fast for you.": {
+  "de": "Für dich läuft alles anderthalbmal so schnell.",
+  "es": "Para ti todo va una vez y media más rápido."
+ },
+ "Everything runs at a quarter of the speed for you.": {
+  "de": "Für dich läuft alles mit einem Viertel der Geschwindigkeit.",
+  "es": "Para ti todo va a un cuarto de velocidad."
+ },
+ "Everything runs a little faster for you.": {
+  "de": "Für dich läuft alles etwas schneller.",
+  "es": "Para ti todo va un poco más rápido."
+ },
+ "One big launch forward and up.": {
+  "de": "Ein großer Start nach vorne und nach oben.",
+  "es": "Un gran impulso hacia adelante y hacia arriba."
+ },
+ "Look where you want to go and pull both triggers together.": {
+  "de": "Schau dorthin, wo du hinwillst, und drücke beide Trigger gleichzeitig.",
+  "es": "Mira hacia donde quieres ir y pulsa ambos gatillos a la vez."
+ },
+ "You don't lose speed while you are in the air.": {
+  "de": "Du verlierst in der Luft keine Geschwindigkeit.",
+  "es": "No pierdes velocidad mientras estás en el aire."
+ },
+ "Pushes you to the side, also in mid air.": {
+  "de": "Drückt dich zur Seite, auch in der Luft.",
+  "es": "Te empuja hacia un lado, también en el aire."
+ },
+ "Push left stick to the left or right.": {
+  "de": "Drücke den linken Stick nach links oder rechts.",
+  "es": "Empuja la palanca izquierda hacia la izquierda o la derecha."
+ },
+ "A little extra height each time you jump.": {
+  "de": "Ein Stück mehr Höhe bei jedem Sprung.",
+  "es": "Un poco más de altura cada vez que saltas."
+ },
+ "A small bounce when you land on your hands.": {
+  "de": "Ein kleiner Sprung, wenn du auf den Händen landest.",
+  "es": "Un pequeño rebote cuando caes sobre las manos."
+ },
+ "Holds you completely still, also in mid air.": {
+  "de": "Hält dich völlig still, auch in der Luft.",
+  "es": "Te mantiene completamente inmóvil, también en el aire."
+ },
+ "Hold left grip. Let go to move again.": {
+  "de": "Halte den linken Griff. Lass los, um dich wieder zu bewegen.",
+  "es": "Mantén el agarre izquierdo. Suéltalo para moverte otra vez."
+ },
+ "Moves you a bit further each time a hand pushes off.": {
+  "de": "Bringt dich bei jedem Abstoßen mit einer Hand ein Stück weiter.",
+  "es": "Te lleva un poco más lejos cada vez que una mano se impulsa."
+ },
+ "Hold the grip of the hand you push off with. Pull Mod Power sets how far.": {
+  "de": "Halte den Griff der Hand, mit der du dich abstößt. Die Zugkraft bestimmt, wie weit.",
+  "es": "Mantén el agarre de la mano con la que te impulsas. La Fuerza de atracción decide cuánto."
+ },
+ "How far Pull Mod moves you with each push.": {
+  "de": "Wie weit dich der Zieh-Mod bei jedem Stoß bewegt.",
+  "es": "Cuánto te mueve el mod de atracción en cada impulso."
+ },
+ "Press it for the next one: Normal, Medium, Strong, Powerful.": {
+  "de": "Drücke sie für die nächste Stufe: Normal, Mittel, Stark, Extrem.",
+  "es": "Púlsalo para la siguiente: Normal, Medio, Fuerte, Potente."
+ },
+ "A quick burst to the left.": {
+  "de": "Ein schneller Schub nach links.",
+  "es": "Un impulso rápido hacia la izquierda."
+ },
+ "Press A. With Dash Right on too, they cancel out.": {
+  "de": "Drücke A. Ist Dash rechts auch an, heben sie sich gegenseitig auf.",
+  "es": "Pulsa A. Si Dash derecha también está activado, se anulan entre sí."
+ },
+ "A quick burst to the right.": {
+  "de": "Ein schneller Schub nach rechts.",
+  "es": "Un impulso rápido hacia la derecha."
+ },
+ "Press A. With Dash Left on too, they cancel out.": {
+  "de": "Drücke A. Ist Dash links auch an, heben sie sich gegenseitig auf.",
+  "es": "Pulsa A. Si Dash izquierda también está activado, se anulan entre sí."
+ },
+ "Speeds you up through walls and floors.": {
+  "de": "Beschleunigt dich durch Wände und Böden.",
+  "es": "Te acelera a través de paredes y suelos."
+ },
+ "Look where you want to go and hold A. Don't let go inside a wall.": {
+  "de": "Schau dorthin, wo du hinwillst, und halte A. Lass in einer Wand nicht los.",
+  "es": "Mira hacia donde quieres ir y mantén A. No lo sueltes dentro de una pared."
+ },
+ "Drives along the ground and stays on it, also up and down hills.": {
+  "de": "Fährt am Boden entlang und bleibt darauf, auch bergauf und bergab.",
+  "es": "Te lleva por el suelo y te mantiene pegado a él, también cuesta arriba y abajo."
+ },
+ "Push left stick. Walls stop you.": {
+  "de": "Drücke den linken Stick. Wände halten dich auf.",
+  "es": "Empuja la palanca izquierda. Las paredes te detienen."
+ },
+ "Makes a jump carry you further.": {
+  "de": "Lässt dich ein Sprung weiter tragen.",
+  "es": "Hace que un salto te lleve más lejos."
+ },
+ "Jump, then hold A in the air.": {
+  "de": "Spring und halte dann A in der Luft.",
+  "es": "Salta y luego mantén A en el aire."
+ },
+ "Stops you from going up, so you stay low.": {
+  "de": "Hindert dich am Aufsteigen, so bleibst du unten.",
+  "es": "Te impide subir, así te quedas bajo."
+ },
+ "Hold right grip while you run.": {
+  "de": "Halte beim Laufen den rechten Griff.",
+  "es": "Mantén el agarre derecho mientras corres."
+ },
+ "Changes how fast everything runs for you.": {
+  "de": "Ändert, wie schnell für dich alles läuft.",
+  "es": "Cambia lo rápido que va todo para ti."
+ },
+ "Pick a speed in Timer Speed, then switch this on.": {
+  "de": "Wähle ein Tempo im Timer-Tempo und schalte das hier dann ein.",
+  "es": "Elige una velocidad en Velocidad del temporizador y luego activa esto."
+ },
+ "The speed that Timer uses. 1x is normal.": {
+  "de": "Das Tempo, das der Timer benutzt. 1x ist normal.",
+  "es": "La velocidad que usa el Temporizador. 1x es normal."
+ },
+ "Press it for the next one: 0.1x, 0.5x, 0.75x, 1.25x, 1.5x, 2x.": {
+  "de": "Drücke sie für die nächste Stufe: 0,1x, 0,5x, 0,75x, 1,25x, 1,5x, 2x.",
+  "es": "Púlsalo para la siguiente: 0,1x, 0,5x, 0,75x, 1,25x, 1,5x, 2x."
+ },
+ "You can't move at all until you switch it off.": {
+  "de": "Du kannst dich nicht bewegen, bis du es ausschaltest.",
+  "es": "No te puedes mover en absoluto hasta que lo desactives."
+ },
+ "Less than half of normal gravity, for higher jumps.": {
+  "de": "Weniger als die Hälfte der normalen Schwerkraft, für höhere Sprünge.",
+  "es": "Menos de la mitad de la gravedad normal, para saltos más altos."
+ },
+ "Gravity like on the Moon, for very high jumps.": {
+  "de": "Schwerkraft wie auf dem Mond, für sehr hohe Sprünge.",
+  "es": "Gravedad como en la Luna, para saltos muy altos."
+ },
+ "Gravity like on Mars.": {
+  "de": "Schwerkraft wie auf dem Mars.",
+  "es": "Gravedad como en Marte."
+ },
+ "You float and never fall.": {
+  "de": "Du schwebst und fällst nie.",
+  "es": "Flotas y nunca caes."
+ },
+ "Switch it on and push off something.": {
+  "de": "Schalte es ein und stoß dich von etwas ab.",
+  "es": "Actívalo y salta desde algo."
+ },
+ "You fall faster and jump lower.": {
+  "de": "Du fällst schneller und springst niedriger.",
+  "es": "Caes más rápido y saltas menos."
+ },
+ "Gravity like on Jupiter. You can hardly jump.": {
+  "de": "Schwerkraft wie auf dem Jupiter. Du kannst kaum springen.",
+  "es": "Gravedad como en Júpiter. Apenas puedes saltar."
+ },
+ "You fall upwards.": {
+  "de": "Du fällst nach oben.",
+  "es": "Caes hacia arriba."
+ },
+ "Switch it on under a roof, or you keep going up.": {
+  "de": "Schalte es unter einem Dach ein, sonst geht es immer weiter nach oben.",
+  "es": "Actívalo bajo un techo o seguirás subiendo."
+ },
+ "You fall towards wherever you look.": {
+  "de": "Du fällst dorthin, wo du hinschaust.",
+  "es": "Caes hacia donde miras."
+ },
+ "Switch it on and look where you want to fall.": {
+  "de": "Schalte es ein und schau dorthin, wo du hinfallen willst.",
+  "es": "Actívalo y mira hacia donde quieres caer."
+ },
+ "You fall towards your right hand.": {
+  "de": "Du fällst zu deiner rechten Hand.",
+  "es": "Caes hacia tu mano derecha."
+ },
+ "Hold your right hand out where you want to fall.": {
+  "de": "Streck deine rechte Hand dorthin, wo du hinfallen willst.",
+  "es": "Extiende tu mano derecha hacia donde quieres caer."
+ },
+ "Gravity keeps getting stronger and weaker.": {
+  "de": "Die Schwerkraft wird immer stärker und schwächer.",
+  "es": "La gravedad se hace cada vez más fuerte y más débil."
+ },
+ "You fall slowly, like a feather.": {
+  "de": "Du fällst langsam wie eine Feder.",
+  "es": "Caes despacio, como una pluma."
+ },
+ "You fall normally but slow down just before the ground.": {
+  "de": "Du fällst normal, wirst aber kurz vor dem Boden langsam.",
+  "es": "Caes normal, pero te frenas justo antes del suelo."
+ },
+ "Turns gravity off for you.": {
+  "de": "Schaltet die Schwerkraft für dich aus.",
+  "es": "Desactiva la gravedad para ti."
+ },
+ "Hold right trigger to float. Let go to fall.": {
+  "de": "Halte den rechten Trigger, um zu schweben. Lass los, um zu fallen.",
+  "es": "Mantén el gatillo derecho para flotar. Suéltalo para caer."
+ },
+ "Pulls you down to the ground fast.": {
+  "de": "Zieht dich schnell nach unten auf den Boden.",
+  "es": "Te tira rápido hacia el suelo."
+ },
+ "Hold left trigger in the air.": {
+  "de": "Halte den linken Trigger in der Luft.",
+  "es": "Mantén el gatillo izquierdo en el aire."
+ },
+ "Nobody can hear you. MIC OFF stays in view so you don't forget. Works in every lobby.": {
+  "de": "Niemand kann dich hören. MIKRO AUS bleibt sichtbar, damit du es nicht vergisst. Funktioniert in jeder Lobby.",
+  "es": "Nadie puede oírte. MIC OFF sigue visible para que no te olvides. Funciona en cualquier sala."
+ },
+ "Shows whether your microphone is on, and gives you a mute button.": {
+  "de": "Zeigt an, ob dein Mikrofon an ist, und gibt dir eine Stummschalttaste.",
+  "es": "Muestra si tu micrófono está activado y te da un botón para silenciarlo."
+ },
+ "Press B to mute or unmute.": {
+  "de": "Drücke B zum Stummschalten oder wieder Einschalten.",
+  "es": "Pulsa B para silenciar o volver a activar."
+ },
+ "You hear your own voice, as others hear it.": {
+  "de": "Du hörst deine eigene Stimme so, wie andere sie hören.",
+  "es": "Oyes tu propia voz tal como la oyen los demás."
+ },
+ "Restarts your microphone. Try it if nobody can hear you.": {
+  "de": "Startet dein Mikrofon neu. Versuch es, wenn dich niemand hört.",
+  "es": "Reinicia tu micrófono. Pruébalo si nadie te oye."
+ },
+ "How many frames per second the game runs at. More is smoother, less saves battery.": {
+  "de": "Wie viele Bilder pro Sekunde das Spiel läuft. Mehr ist flüssiger, weniger spart Akku.",
+  "es": "Cuántos fotogramas por segundo va el juego. Más es más fluido, menos ahorra batería."
+ },
+ "Press it for the next one: Default, 144, 120, 90, 80, 72, 60, 45, 30.": {
+  "de": "Drücke sie für die nächste Stufe: Standard, 144, 120, 90, 80, 72, 60, 45, 30.",
+  "es": "Púlsalo para la siguiente: Predeterminado, 144, 120, 90, 80, 72, 60, 45, 30."
+ },
+ "Uses simpler models, so the game runs faster.": {
+  "de": "Benutzt einfachere Modelle, damit das Spiel schneller läuft.",
+  "es": "Usa modelos más simples, así el juego va más rápido."
+ },
+ "Makes textures blurry, so the game runs faster.": {
+  "de": "Macht Texturen unscharf, damit das Spiel schneller läuft.",
+  "es": "Hace que las texturas se vean borrosas, así el juego va más rápido."
+ },
+ "Edges look rougher, but the game runs faster.": {
+  "de": "Kanten sehen gröber aus, aber das Spiel läuft schneller.",
+  "es": "Los bordes se ven más ásperos, pero el juego va más rápido."
+ },
+ "Hides everything more than 60 metres away, so the game runs faster.": {
+  "de": "Blendet alles aus, was weiter als 60 Meter entfernt ist, damit das Spiel schneller läuft.",
+  "es": "Oculta todo lo que esté a más de 60 metros, así el juego va más rápido."
+ },
+ "Turns off all of the game's sound.": {
+  "de": "Schaltet allen Sound des Spiels aus.",
+  "es": "Desactiva todo el sonido del juego."
+ },
+ "Makes the game half as loud.": {
+  "de": "Macht das Spiel halb so laut.",
+  "es": "Pone el juego a la mitad de volumen."
+ }
+}

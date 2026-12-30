@@ -1,0 +1,406 @@
+{
+ "Your monkey stays where it is while you walk away from it. Others see it too.": {
+  "de": "Dein Affe bleibt stehen, während du dich von ihm entfernst. Andere sehen es auch.",
+  "es": "Tu mono se queda donde está mientras te alejas de él. Los demás también lo ven."
+ },
+ "Press A to leave your monkey behind and A again to get it back.": {
+  "de": "Drücke A, um deinen Affen zurückzulassen, und noch einmal A, um ihn zurückzuholen.",
+  "es": "Pulsa A para dejar atrás a tu mono y A otra vez para recuperarlo."
+ },
+ "Hides your monkey. Others see it too.": {
+  "de": "Versteckt deinen Affen. Andere sehen es auch.",
+  "es": "Oculta a tu mono. Los demás también lo ven."
+ },
+ "Press B to disappear and B again to come back.": {
+  "de": "Drücke B, um zu verschwinden, und noch einmal B, um zurückzukommen.",
+  "es": "Pulsa B para desaparecer y B otra vez para volver."
+ },
+ "Puts your monkey back to normal and switches off everything in the Rig tab.": {
+  "de": "Setzt deinen Affen zurück auf normal und schaltet alles im Rig-Tab aus.",
+  "es": "Devuelve tu mono a la normalidad y apaga todo en la pestaña Rig."
+ },
+ "Puts your monkey where you aim. You stay where you are. Others see it too.": {
+  "de": "Setzt deinen Affen dorthin, wohin du zielst. Du bleibst stehen, wo du bist. Andere sehen es auch.",
+  "es": "Pone a tu mono donde apuntas. Tú te quedas donde estás. Los demás también lo ven."
+ },
+ "Hold right grip to aim, then hold right trigger to put it there.": {
+  "de": "Halte den rechten Griff zum Zielen und dann den rechten Trigger, um ihn dorthin zu setzen.",
+  "es": "Mantén el agarre derecho para apuntar y luego mantén el gatillo derecho para ponerlo ahí."
+ },
+ "Holds your monkey in your right hand. Others see it too.": {
+  "de": "Hält deinen Affen in deiner rechten Hand. Andere sehen es auch.",
+  "es": "Sostiene a tu mono en tu mano derecha. Los demás también lo ven."
+ },
+ "Hold right grip and move your hand.": {
+  "de": "Halte den rechten Griff und bewege deine Hand.",
+  "es": "Mantén el agarre derecho y mueve la mano."
+ },
+ "Throws your monkey. It falls, rolls and bounces. Others see it too.": {
+  "de": "Wirft deinen Affen. Er fällt, rollt und springt. Andere sehen es auch.",
+  "es": "Lanza a tu mono. Cae, rueda y rebota. Los demás también lo ven."
+ },
+ "Swing yourself and hold right trigger. Let go to get it back.": {
+  "de": "Schwinge dich und halte den rechten Trigger. Lass los, um ihn zurückzuholen.",
+  "es": "Balanceate y mantén el gatillo derecho. Suelta para recuperarlo."
+ },
+ "Your monkey floats up and down above you. Others see it too.": {
+  "de": "Dein Affe schwebt über dir auf und ab. Andere sehen es auch.",
+  "es": "Tu mono flota hacia arriba y hacia abajo por encima de ti. Los demás también lo ven."
+ },
+ "Your monkey slides forward and back very fast, so it looks like a line. Others see it too.": {
+  "de": "Dein Affe gleitet sehr schnell vor und zurück, sodass er wie eine Linie aussieht. Andere sehen es auch.",
+  "es": "Tu mono se desliza muy rápido hacia adelante y hacia atrás, así que parece una línea. Los demás también lo ven."
+ },
+ "Hold right grip.": {
+  "de": "Halte den rechten Griff.",
+  "es": "Mantén el agarre derecho."
+ },
+ "Your monkey flies in a circle around you. Others see it too.": {
+  "de": "Dein Affe fliegt im Kreis um dich herum. Andere sehen es auch.",
+  "es": "Tu mono vuela en círculo a tu alrededor. Los demás también lo ven."
+ },
+ "Your head rolls forward over and over. Others see it too.": {
+  "de": "Dein Kopf rollt immer wieder nach vorne. Andere sehen es auch.",
+  "es": "Tu cabeza rueda hacia adelante una y otra vez. Los demás también lo ven."
+ },
+ "Your head spins round like a top. Others see it too.": {
+  "de": "Dein Kopf dreht sich wie ein Kreisel. Andere sehen es auch.",
+  "es": "Tu cabeza gira como un trompo. Los demás también lo ven."
+ },
+ "Your head spins sideways like a wheel. Others see it too.": {
+  "de": "Dein Kopf dreht sich seitlich wie ein Rad. Andere sehen es auch.",
+  "es": "Tu cabeza gira de lado como una rueda. Los demás también lo ven."
+ },
+ "Your head turns in random directions all the time. Others see it too.": {
+  "de": "Dein Kopf dreht sich ständig in zufällige Richtungen. Andere sehen es auch.",
+  "es": "Tu cabeza gira en direcciones aleatorias todo el tiempo. Los demás también lo ven."
+ },
+ "Your head nods at random. Others see it too.": {
+  "de": "Dein Kopf nickt zufällig. Andere sehen es auch.",
+  "es": "Tu cabeza asiente al azar. Los demás también lo ven."
+ },
+ "Your head turns left and right at random. Others see it too.": {
+  "de": "Dein Kopf dreht sich zufällig nach links und rechts. Andere sehen es auch.",
+  "es": "Tu cabeza gira a izquierda y derecha al azar. Los demás también lo ven."
+ },
+ "Your head tilts at random. Others see it too.": {
+  "de": "Dein Kopf neigt sich zufällig. Andere sehen es auch.",
+  "es": "Tu cabeza se inclina al azar. Los demás también lo ven."
+ },
+ "Your head and body shake, but your hands don't. Others see it too.": {
+  "de": "Dein Kopf und dein Körper zittern, aber deine Hände nicht. Andere sehen es auch.",
+  "es": "Tu cabeza y tu cuerpo tiemblan, pero tus manos no. Los demás también lo ven."
+ },
+ "Your head goes wild for a moment, every few seconds. Others see it too.": {
+  "de": "Dein Kopf spielt alle paar Sekunden kurz verrückt. Andere sehen es auch.",
+  "es": "Tu cabeza se vuelve loca un momento cada pocos segundos. Los demás también lo ven."
+ },
+ "Your head and body shake for a moment, every few seconds. Others see it too.": {
+  "de": "Dein Kopf und dein Körper zittern alle paar Sekunden kurz. Andere sehen es auch.",
+  "es": "Tu cabeza y tu cuerpo tiemblan un momento cada pocos segundos. Los demás también lo ven."
+ },
+ "Your head hangs off as if your neck were cut. Others see it too.": {
+  "de": "Dein Kopf hängt schräg herunter, als wäre dein Hals durchtrennt. Andere sehen es auch.",
+  "es": "Tu cabeza cuelga como si te hubieran cortado el cuello. Los demás también lo ven."
+ },
+ "Your head is upside down. Others see it too.": {
+  "de": "Dein Kopf steht kopfüber. Andere sehen es auch.",
+  "es": "Tu cabeza está al revés. Los demás también lo ven."
+ },
+ "Your head faces backwards. Others see it too.": {
+  "de": "Dein Kopf schaut nach hinten. Andere sehen es auch.",
+  "es": "Tu cabeza mira hacia atrás. Los demás también lo ven."
+ },
+ "Your head faces sideways. Others see it too.": {
+  "de": "Dein Kopf schaut zur Seite. Andere sehen es auch.",
+  "es": "Tu cabeza mira de lado. Los demás también lo ven."
+ },
+ "Your head is tipped over onto one side. Others see it too.": {
+  "de": "Dein Kopf ist zur Seite gekippt. Andere sehen es auch.",
+  "es": "Tu cabeza está inclinada hacia un lado. Los demás también lo ven."
+ },
+ "Your head bangs to a beat. Others see it too.": {
+  "de": "Dein Kopf wippt im Takt. Andere sehen es auch.",
+  "es": "Tu cabeza se menea al ritmo. Los demás también lo ven."
+ },
+ "Your monkey lies on its front. Others see it too.": {
+  "de": "Dein Affe liegt auf dem Bauch. Andere sehen es auch.",
+  "es": "Tu mono está tumbado boca abajo. Los demás también lo ven."
+ },
+ "Your monkey lies on its back. Others see it too.": {
+  "de": "Dein Affe liegt auf dem Rücken. Andere sehen es auch.",
+  "es": "Tu mono está tumbado boca arriba. Los demás también lo ven."
+ },
+ "Your monkey lies on its side. Others see it too.": {
+  "de": "Dein Affe liegt auf der Seite. Andere sehen es auch.",
+  "es": "Tu mono está tumbado de lado. Los demás también lo ven."
+ },
+ "Your monkey leans to the left. Others see it too.": {
+  "de": "Dein Affe lehnt sich nach links. Andere sehen es auch.",
+  "es": "Tu mono se inclina hacia la izquierda. Los demás también lo ven."
+ },
+ "Your monkey leans to the right. Others see it too.": {
+  "de": "Dein Affe lehnt sich nach rechts. Andere sehen es auch.",
+  "es": "Tu mono se inclina hacia la derecha. Los demás también lo ven."
+ },
+ "Your monkey leans forward. Others see it too.": {
+  "de": "Dein Affe lehnt sich nach vorne. Andere sehen es auch.",
+  "es": "Tu mono se inclina hacia adelante. Los demás también lo ven."
+ },
+ "Your monkey leans back. Others see it too.": {
+  "de": "Dein Affe lehnt sich nach hinten. Andere sehen es auch.",
+  "es": "Tu mono se inclina hacia atrás. Los demás también lo ven."
+ },
+ "Flips your monkey over, so its bottom is where its head was. Others see it too.": {
+  "de": "Dreht deinen Affen um, sodass sein Hintern dort ist, wo sein Kopf war. Andere sehen es auch.",
+  "es": "Voltea a tu mono, así que su trasero queda donde estaba su cabeza. Los demás también lo ven."
+ },
+ "Your monkey crawls low on its belly with its head up. Others see it too.": {
+  "de": "Dein Affe kriecht flach auf dem Bauch mit erhobenem Kopf. Andere sehen es auch.",
+  "es": "Tu mono se arrastra pegado al suelo sobre su barriga con la cabeza levantada. Los demás también lo ven."
+ },
+ "Your monkey faces the other way. Others see it too.": {
+  "de": "Dein Affe schaut in die andere Richtung. Andere sehen es auch.",
+  "es": "Tu mono mira hacia el otro lado. Los demás también lo ven."
+ },
+ "Turns your monkey upside down around its head. Others see it too.": {
+  "de": "Dreht deinen Affen um seinen Kopf herum kopfüber. Andere sehen es auch.",
+  "es": "Pone a tu mono al revés girando alrededor de su cabeza. Los demás también lo ven."
+ },
+ "Turns your monkey upside down, at the same height as before. Others see it too.": {
+  "de": "Dreht deinen Affen auf den Kopf, auf derselben Höhe wie vorher. Andere sehen es auch.",
+  "es": "Pone a tu mono al revés, a la misma altura que antes. Los demás también lo ven."
+ },
+ "Your monkey is tipped back until it is nearly flat. Others see it too.": {
+  "de": "Dein Affe ist so weit nach hinten gekippt, dass er fast flach liegt. Andere sehen es auch.",
+  "es": "Tu mono está inclinado hacia atrás hasta quedar casi plano. Los demás también lo ven."
+ },
+ "Your monkey is tipped forward until it is nearly flat, as if crawling. Others see it too.": {
+  "de": "Dein Affe ist so weit nach vorne gekippt, dass er fast flach liegt, als würde er kriechen. Andere sehen es auch.",
+  "es": "Tu mono está inclinado hacia adelante hasta quedar casi plano, como si estuviera gateando. Los demás también lo ven."
+ },
+ "Your whole monkey turns in random directions all the time. Others see it too.": {
+  "de": "Dein ganzer Affe dreht sich ständig in zufällige Richtungen. Andere sehen es auch.",
+  "es": "Tu mono entero gira en direcciones aleatorias todo el tiempo. Los demás también lo ven."
+ },
+ "Your monkey spins round like a top. Others see it too.": {
+  "de": "Dein Affe dreht sich wie ein Kreisel. Andere sehen es auch.",
+  "es": "Tu mono gira como un trompo. Los demás también lo ven."
+ },
+ "Your monkey does cartwheels. Others see it too.": {
+  "de": "Dein Affe macht Radschläge. Andere sehen es auch.",
+  "es": "Tu mono da volteretas laterales. Los demás también lo ven."
+ },
+ "Your monkey does flips over and over. Others see it too.": {
+  "de": "Dein Affe macht immer wieder Saltos. Andere sehen es auch.",
+  "es": "Tu mono da volteretas una y otra vez. Los demás también lo ven."
+ },
+ "Your monkey spins while tipped back. Others see it too.": {
+  "de": "Dein Affe dreht sich, während er nach hinten gekippt ist. Andere sehen es auch.",
+  "es": "Tu mono gira mientras está inclinado hacia atrás. Los demás también lo ven."
+ },
+ "Your monkey spins while lying on its front. Others see it too.": {
+  "de": "Dein Affe dreht sich, während er auf dem Bauch liegt. Andere sehen es auch.",
+  "es": "Tu mono gira mientras está tumbado boca abajo. Los demás también lo ven."
+ },
+ "Your monkey spins upside down. Others see it too.": {
+  "de": "Dein Affe dreht sich kopfüber. Andere sehen es auch.",
+  "es": "Tu mono gira al revés. Los demás también lo ven."
+ },
+ "Your monkey spins round very fast. Others see it too.": {
+  "de": "Dein Affe dreht sich sehr schnell im Kreis. Andere sehen es auch.",
+  "es": "Tu mono gira muy rápido. Los demás también lo ven."
+ },
+ "You turn your monkey any way you like. Others see it too.": {
+  "de": "Du drehst deinen Affen, wie du willst. Andere sehen es auch.",
+  "es": "Giras a tu mono como quieras. Los demás también lo ven."
+ },
+ "Switch it on, then push either stick to turn. Let go to keep that angle.": {
+  "de": "Schalte es ein und schiebe einen beliebigen Stick, um zu drehen. Lass los, um den Winkel zu halten.",
+  "es": "Actívalo y mueve cualquiera de las palancas para girar. Suelta para mantener ese ángulo."
+ },
+ "Your monkey does one flip. Others see it too.": {
+  "de": "Dein Affe macht einen Salto. Andere sehen es auch.",
+  "es": "Tu mono da una voltereta. Los demás también lo ven."
+ },
+ "Press A for one way and B for the other.": {
+  "de": "Drücke A für eine Richtung und B für die andere.",
+  "es": "Pulsa A para una dirección y B para la otra."
+ },
+ "Only your torso spins. Your head and hands stay where they are. Others see it too.": {
+  "de": "Nur dein Oberkörper dreht sich. Dein Kopf und deine Hände bleiben, wo sie sind. Andere sehen es auch.",
+  "es": "Solo gira tu torso. Tu cabeza y tus manos se quedan donde están. Los demás también lo ven."
+ },
+ "Only your torso turns in random directions. Others see it too.": {
+  "de": "Nur dein Oberkörper dreht sich in zufällige Richtungen. Andere sehen es auch.",
+  "es": "Solo tu torso gira en direcciones aleatorias. Los demás también lo ven."
+ },
+ "Only your torso faces backwards. Others see it too.": {
+  "de": "Nur dein Oberkörper schaut nach hinten. Andere sehen es auch.",
+  "es": "Solo tu torso mira hacia atrás. Los demás también lo ven."
+ },
+ "Only your torso is upside down, tipped over sideways. Others see it too.": {
+  "de": "Nur dein Oberkörper steht kopfüber und ist seitlich gekippt. Andere sehen es auch.",
+  "es": "Solo tu torso está al revés, inclinado de lado. Los demás también lo ven."
+ },
+ "Only your torso is tipped back until it is nearly flat. Others see it too.": {
+  "de": "Nur dein Oberkörper ist so weit nach hinten gekippt, dass er fast flach ist. Andere sehen es auch.",
+  "es": "Solo tu torso está inclinado hacia atrás hasta quedar casi plano. Los demás también lo ven."
+ },
+ "Only your torso is tipped forward, as if crawling. Others see it too.": {
+  "de": "Nur dein Oberkörper ist nach vorne gekippt, als würdest du kriechen. Andere sehen es auch.",
+  "es": "Solo tu torso está inclinado hacia adelante, como si estuvieras gateando. Los demás también lo ven."
+ },
+ "Only your torso points upwards, flipped over backwards. Others see it too.": {
+  "de": "Nur dein Oberkörper zeigt nach oben, nach hinten umgeklappt. Andere sehen es auch.",
+  "es": "Solo tu torso apunta hacia arriba, volteado hacia atrás. Los demás también lo ven."
+ },
+ "Your torso wiggles as if you were dancing. Others see it too.": {
+  "de": "Dein Oberkörper wackelt, als würdest du tanzen. Andere sehen es auch.",
+  "es": "Tu torso se mueve como si estuvieras bailando. Los demás también lo ven."
+ },
+ "Your torso turns and tilts exactly like your head. Others see it too.": {
+  "de": "Dein Oberkörper dreht und neigt sich genau wie dein Kopf. Andere sehen es auch.",
+  "es": "Tu torso gira y se inclina exactamente igual que tu cabeza. Los demás también lo ven."
+ },
+ "You turn only your torso any way you like. Others see it too.": {
+  "de": "Du drehst nur deinen Oberkörper, wie du willst. Andere sehen es auch.",
+  "es": "Giras solo tu torso como quieras. Los demás también lo ven."
+ },
+ "Your torso follows your head slowly, as in Rec Room. Others see it too.": {
+  "de": "Dein Oberkörper folgt langsam deinem Kopf, wie in Rec Room. Andere sehen es auch.",
+  "es": "Tu torso sigue lentamente a tu cabeza, como en Rec Room. Los demás también lo ven."
+ },
+ "Your torso turns towards your head and hands, a bit like body tracking. Others see it too.": {
+  "de": "Dein Oberkörper dreht sich zu deinem Kopf und deinen Händen, ein bisschen wie Körper-Tracking. Andere sehen es auch.",
+  "es": "Tu torso gira hacia tu cabeza y tus manos, un poco como el seguimiento corporal. Los demás también lo ven."
+ },
+ "Your torso keeps facing the same way. Others see it too.": {
+  "de": "Dein Oberkörper schaut immer in dieselbe Richtung. Andere sehen es auch.",
+  "es": "Tu torso sigue mirando en la misma dirección. Los demás también lo ven."
+ },
+ "Hold right grip and look around.": {
+  "de": "Halte den rechten Griff und schau dich um.",
+  "es": "Mantén el agarre derecho y mira a tu alrededor."
+ },
+ "Your body and hands shake. Others see it too.": {
+  "de": "Dein Körper und deine Hände zittern. Andere sehen es auch.",
+  "es": "Tu cuerpo y tus manos tiemblan. Los demás también lo ven."
+ },
+ "Hold A.": {
+  "de": "Halte A.",
+  "es": "Mantén A."
+ },
+ "Your hands fly around in random directions. Others see it too.": {
+  "de": "Deine Hände fliegen in zufällige Richtungen. Andere sehen es auch.",
+  "es": "Tus manos vuelan en direcciones aleatorias. Los demás también lo ven."
+ },
+ "Your arms are folded away, so they don't move. Others see it too.": {
+  "de": "Deine Arme sind eingeklappt und bewegen sich nicht. Andere sehen es auch.",
+  "es": "Tus brazos están plegados, así que no se mueven. Los demás también lo ven."
+ },
+ "Your monkey lies limp on the floor. Others see it too.": {
+  "de": "Dein Affe liegt schlaff auf dem Boden. Andere sehen es auch.",
+  "es": "Tu mono yace inerte en el suelo. Los demás también lo ven."
+ },
+ "Your arms cross in front of you like little chicken wings. Others see it too.": {
+  "de": "Deine Arme kreuzen sich vor dir wie kleine Hühnerflügel. Andere sehen es auch.",
+  "es": "Tus brazos se cruzan delante de ti como alitas de pollo. Los demás también lo ven."
+ },
+ "Your arms are folded away and your head hangs off. Others see it too.": {
+  "de": "Deine Arme sind eingeklappt und dein Kopf hängt schräg herunter. Andere sehen es auch.",
+  "es": "Tus brazos están plegados y tu cabeza cuelga. Los demás también lo ven."
+ },
+ "Your monkey dances by itself. Others see it too.": {
+  "de": "Dein Affe tanzt von selbst. Andere sehen es auch.",
+  "es": "Tu mono baila solo. Los demás también lo ven."
+ },
+ "Your monkey does the Griddy and walks away from you. Others see it too.": {
+  "de": "Dein Affe macht den Griddy und läuft von dir weg. Andere sehen es auch.",
+  "es": "Tu mono hace el Griddy y se aleja de ti. Los demás también lo ven."
+ },
+ "Hold A. Let go to get your monkey back.": {
+  "de": "Halte A. Lass los, um deinen Affen zurückzuholen.",
+  "es": "Mantén A. Suelta para recuperar a tu mono."
+ },
+ "Your monkey holds its arms straight out. Others see it too.": {
+  "de": "Dein Affe streckt die Arme gerade aus. Andere sehen es auch.",
+  "es": "Tu mono mantiene los brazos estirados. Los demás también lo ven."
+ },
+ "Your monkey spins with its arms out and takes off. Others see it too.": {
+  "de": "Dein Affe dreht sich mit ausgestreckten Armen und hebt ab. Andere sehen es auch.",
+  "es": "Tu mono gira con los brazos extendidos y sale volando. Los demás también lo ven."
+ },
+ "Your monkey spins with its arms out and comes along with you. Others see it too.": {
+  "de": "Dein Affe dreht sich mit ausgestreckten Armen und kommt mit dir mit. Andere sehen es auch.",
+  "es": "Tu mono gira con los brazos extendidos y te acompaña. Los demás también lo ven."
+ },
+ "Hold A and move around.": {
+  "de": "Halte A und bewege dich.",
+  "es": "Mantén A y muévete."
+ },
+ "Your monkey spins with its arms out, in one spot. Others see it too.": {
+  "de": "Dein Affe dreht sich mit ausgestreckten Armen auf der Stelle. Andere sehen es auch.",
+  "es": "Tu mono gira con los brazos extendidos en el mismo sitio. Los demás también lo ven."
+ },
+ "Hold A. You can walk away from it.": {
+  "de": "Halte A. Du kannst von ihm weggehen.",
+  "es": "Mantén A. Puedes alejarte de él."
+ },
+ "Your arms stretch out and turn like a fan. Others see it too.": {
+  "de": "Deine Arme strecken sich aus und drehen sich wie ein Ventilator. Andere sehen es auch.",
+  "es": "Tus brazos se estiran y giran como un ventilador. Los demás también lo ven."
+ },
+ "Your head and hands follow you slowly, like a ghost. Others see it too.": {
+  "de": "Dein Kopf und deine Hände folgen dir langsam wie ein Geist. Andere sehen es auch.",
+  "es": "Tu cabeza y tus manos te siguen lentamente, como un fantasma. Los demás también lo ven."
+ },
+ "Your monkey moves like a Minecraft player. Others see it too.": {
+  "de": "Dein Affe bewegt sich wie ein Minecraft-Spieler. Andere sehen es auch.",
+  "es": "Tu mono se mueve como un jugador de Minecraft. Los demás también lo ven."
+ },
+ "Hold A to swing your arms. Hold B to reach out where your right hand points.": {
+  "de": "Halte A, um deine Arme zu schwingen. Halte B, um dorthin zu greifen, wohin deine rechte Hand zeigt.",
+  "es": "Mantén A para mover los brazos. Mantén B para estirarte hacia donde apunta tu mano derecha."
+ },
+ "Your monkey only moves twice a second, as if you had bad internet. Others see it too.": {
+  "de": "Dein Affe bewegt sich nur zweimal pro Sekunde, als hättest du schlechtes Internet. Andere sehen es auch.",
+  "es": "Tu mono solo se mueve dos veces por segundo, como si tuvieras mal internet. Los demás también lo ven."
+ },
+ "Your monkey flickers in and out very fast. Others see it too.": {
+  "de": "Dein Affe erscheint und verschwindet sehr schnell im Wechsel. Andere sehen es auch.",
+  "es": "Tu mono aparece y desaparece muy rápido. Los demás también lo ven."
+ },
+ "Looks like two of you, side by side. Others see it too.": {
+  "de": "Sieht aus wie zwei von dir, Seite an Seite. Andere sehen es auch.",
+  "es": "Parece que hay dos de ti, uno al lado del otro. Los demás también lo ven."
+ },
+ "Looks like two of you, with one circling the other. Others see it too.": {
+  "de": "Sieht aus wie zwei von dir, wobei einer um den anderen kreist. Andere sehen es auch.",
+  "es": "Parece que hay dos de ti, con uno girando alrededor del otro. Los demás también lo ven."
+ },
+ "Your monkey only moves when you say so. Others see it too.": {
+  "de": "Dein Affe bewegt sich nur, wenn du es sagst. Andere sehen es auch.",
+  "es": "Tu mono solo se mueve cuando tú lo dices. Los demás también lo ven."
+ },
+ "Move somewhere else, then press A to show it there.": {
+  "de": "Geh woandershin und drücke dann A, um ihn dort zu zeigen.",
+  "es": "Muévete a otro sitio y luego pulsa A para mostrarlo ahí."
+ },
+ "Your arms and head keep their pose while you move around. Others see it too.": {
+  "de": "Deine Arme und dein Kopf behalten ihre Haltung, während du dich bewegst. Andere sehen es auch.",
+  "es": "Tus brazos y tu cabeza mantienen su postura mientras te mueves. Los demás también lo ven."
+ },
+ "Make a pose, then switch it on.": {
+  "de": "Mach eine Pose und schalte es dann ein.",
+  "es": "Haz una pose y luego actívalo."
+ },
+ "Your body stays in place while your head and hands move. Others see it too.": {
+  "de": "Dein Körper bleibt an Ort und Stelle, während sich dein Kopf und deine Hände bewegen. Andere sehen es auch.",
+  "es": "Tu cuerpo se queda en su sitio mientras tu cabeza y tus manos se mueven. Los demás también lo ven."
+ },
+ "Your monkey stays in one spot but still copies your moves. Others see it too.": {
+  "de": "Dein Affe bleibt auf der Stelle, macht aber trotzdem deine Bewegungen nach. Andere sehen es auch.",
+  "es": "Tu mono se queda en un sitio, pero sigue copiando tus movimientos. Los demás también lo ven."
+ }
+}

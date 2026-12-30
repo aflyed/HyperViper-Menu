@@ -1,0 +1,282 @@
+{
+  "Bone ESP": {
+    "de": "Knochen-ESP",
+    "es": "ESP de huesos"
+  },
+  "Changes how the menu looks: Gradient, Flat, Glass, Neon or Mono.": {
+    "de": "Ändert das Aussehen des Menüs: Verlauf, Flach, Glas, Neon oder Mono.",
+    "es": "Cambia el aspecto del menú: Degradado, Plano, Cristal, Neón o Mono."
+  },
+  "Cyan": {
+    "de": "Türkis",
+    "es": "Cian"
+  },
+  "Cyberpunk": {
+    "de": "Cyberpunk",
+    "es": "Cyberpunk"
+  },
+  "Draws a box around every other player.": {
+    "de": "Zeichnet eine Box um jeden anderen Spieler.",
+    "es": "Dibuja una caja alrededor de cada otro jugador."
+  },
+  "Draws a line from your view to every other player.": {
+    "de": "Zeichnet eine Linie von deiner Sicht zu jedem anderen Spieler.",
+    "es": "Dibuja una línea desde tu vista a cada otro jugador."
+  },
+  "Draws a skeleton on every other player: spine, arms and legs.": {
+    "de": "Zeichnet ein Skelett auf jeden anderen Spieler: Wirbelsäule, Arme und Beine.",
+    "es": "Dibuja un esqueleto en cada otro jugador: columna, brazos y piernas."
+  },
+  "ESP Color": {
+    "de": "ESP-Farbe",
+    "es": "Color de ESP"
+  },
+  "ESP Thickness": {
+    "de": "ESP-Dicke",
+    "es": "Grosor de ESP"
+  },
+  "Fetches the imported sounds from the launcher again.": {
+    "de": "Holt die importierten Sounds erneut aus dem Launcher.",
+    "es": "Vuelve a cargar los sonidos importados desde el launcher."
+  },
+  "Flat": {
+    "de": "Flach",
+    "es": "Plano"
+  },
+  "Gentle": {
+    "de": "Sanft",
+    "es": "Suave"
+  },
+  "Glass": {
+    "de": "Glas",
+    "es": "Cristal"
+  },
+  "Gold": {
+    "de": "Gold",
+    "es": "Oro"
+  },
+  "Gradient": {
+    "de": "Verlauf",
+    "es": "Degradado"
+  },
+  "Hide S/M Icon": {
+    "de": "S/M-Symbol ausblenden",
+    "es": "Ocultar icono S/M"
+  },
+  "Hides the small Steam/Meta button above Illegal Mode.": {
+    "de": "Blendet den kleinen Steam/Meta-Knopf über Illegal Mode aus.",
+    "es": "Oculta el botón pequeño de Steam/Meta encima de Illegal Mode."
+  },
+  "Hold left trigger and point at a wall or tree to attach. Keep holding to swing; let go to release.": {
+    "de": "Linken Trigger halten und auf Wand oder Baum zeigen, um anzuhängen. Halten zum Schwingen, loslassen zum Lösen.",
+    "es": "Mantén pulsado el gatillo izquierdo y apunta a una pared o árbol para engancharte. Sigue pulsando para balancearte; suelta para soltar."
+  },
+  "Hold right trigger and point at a wall or tree to attach. Keep holding to swing; let go to release. Look where you want to go and push left stick to steer.": {
+    "de": "Rechten Trigger halten und auf Wand oder Baum zeigen, um anzuhängen. Halten zum Schwingen, loslassen zum Lösen. Schau in die Zielrichtung und lenke mit dem linken Stick.",
+    "es": "Mantén pulsado el gatillo derecho y apunta a una pared o árbol para engancharte. Sigue pulsando para balancearte; suelta para soltar. Mira hacia donde quieres ir y usa el stick izquierdo para dirigirte."
+  },
+  "How hard the web pumps your swing in the direction you point.": {
+    "de": "Wie stark das Netz deinen Schwung in Zeigrichtung antreibt.",
+    "es": "Con qué fuerza el hilo impulsa tu balanceo hacia donde apuntas."
+  },
+  "How loud the soundboard plays your imported sounds.": {
+    "de": "Wie laut das Soundboard deine importierten Sounds abspielt.",
+    "es": "Con qué volumen reproduce el soundboard tus sonidos importados."
+  },
+  "How thick the ESP lines are.": {
+    "de": "Wie dick die ESP-Linien sind.",
+    "es": "Grosor de las líneas de ESP."
+  },
+  "Ice": {
+    "de": "Eis",
+    "es": "Hielo"
+  },
+  "Import MP3 files in the launcher Sounds tab first. The launcher must stay open.": {
+    "de": "Importiere zuerst MP3-Dateien im Sounds-Tab des Launchers. Der Launcher muss offen bleiben.",
+    "es": "Importa primero archivos MP3 en la pestaña Sonidos del launcher. El launcher debe seguir abierto."
+  },
+  "Lavender": {
+    "de": "Lavendel",
+    "es": "Lavanda"
+  },
+  "Lime": {
+    "de": "Limette",
+    "es": "Lima"
+  },
+  "Makes the bone ESP, tracers and boxes cycle through all colors.": {
+    "de": "Lässt Knochen-ESP, Linien und Boxen alle Farben durchlaufen.",
+    "es": "Hace que el ESP de huesos, las líneas y las cajas pasen por todos los colores."
+  },
+  "Makes the game look rough but run much faster.": {
+    "de": "Lässt das Spiel grob aussehen, aber viel schneller laufen.",
+    "es": "Hace que el juego se vea tosco pero corra mucho más rápido."
+  },
+  "Makes the game look sharper and draw farther.": {
+    "de": "Lässt das Spiel schärfer aussehen und weiter zeichnen.",
+    "es": "Hace que el juego se vea más nítido y dibuje más lejos."
+  },
+  "Makes your view much wider, with a fisheye look.": {
+    "de": "Macht deine Sicht viel weiter, mit Fischaugen-Effekt.",
+    "es": "Hace tu vista mucho más amplia, con efecto ojo de pez."
+  },
+  "Makes your view narrower, like zooming in.": {
+    "de": "Macht deine Sicht schmaler, wie ein Zoom.",
+    "es": "Hace tu vista más estrecha, como un zoom."
+  },
+  "Makes your view wider so you see more around you.": {
+    "de": "Macht deine Sicht breiter, damit du mehr um dich siehst.",
+    "es": "Hace tu vista más amplia para ver más a tu alrededor."
+  },
+  "Menu Design": {
+    "de": "Menü-Design",
+    "es": "Diseño del menú"
+  },
+  "Mint": {
+    "de": "Minze",
+    "es": "Menta"
+  },
+  "Mono": {
+    "de": "Mono",
+    "es": "Mono"
+  },
+  "Mono Light": {
+    "de": "Mono Hell",
+    "es": "Mono Claro"
+  },
+  "Narrow FOV": {
+    "de": "Enges Sichtfeld",
+    "es": "Campo de visión estrecho"
+  },
+  "Neon": {
+    "de": "Neon",
+    "es": "Neón"
+  },
+  "Play Selected Sound": {
+    "de": "Gewählten Sound abspielen",
+    "es": "Reproducir sonido seleccionado"
+  },
+  "Player Box ESP": {
+    "de": "Spieler-Box-ESP",
+    "es": "ESP de caja de jugador"
+  },
+  "Player Tracers": {
+    "de": "Spieler-Linien",
+    "es": "Líneas a jugadores"
+  },
+  "Plays the sound picked in Soundboard Sound. Only you hear it.": {
+    "de": "Spielt den in Soundboard Sound gewählten Sound. Nur du hörst ihn.",
+    "es": "Reproduce el sonido elegido en Sonido del soundboard. Solo tú lo oyes."
+  },
+  "Potato Graphics": {
+    "de": "Kartoffel-Grafik",
+    "es": "Gráficos patata"
+  },
+  "Press it for the next one: Cyan, Red, Lime, Purple, White, Orange.": {
+    "de": "Drücke es für die nächste: Türkis, Rot, Limette, Lila, Weiß, Orange.",
+    "es": "Púlsalo para la siguiente: Cian, Rojo, Lima, Morado, Blanco, Naranja."
+  },
+  "Press it for the next one: Gentle, Normal, Strong.": {
+    "de": "Drücke es für die nächste: Sanft, Normal, Stark.",
+    "es": "Púlsalo para la siguiente: Suave, Normal, Fuerte."
+  },
+  "Press it for the next one: Gradient, Flat, Glass, Neon, Mono.": {
+    "de": "Drücke es für die nächste: Verlauf, Flach, Glas, Neon, Mono.",
+    "es": "Púlsalo para la siguiente: Degradado, Plano, Cristal, Neón, Mono."
+  },
+  "Press it for the next one: HyperViper, ii Orange, Midnight, Ocean, Forest, Bubblegum, Blood, Grape, Hacker, Sunset, Ice, Gold, Cyberpunk, Mint, Lavender, Mono Light.": {
+    "de": "Drücke es für die nächste: HyperViper, ii Orange, Midnight, Ocean, Forest, Bubblegum, Blood, Grape, Hacker, Sunset, Eis, Gold, Cyberpunk, Minze, Lavendel, Mono Hell.",
+    "es": "Púlsalo para la siguiente: HyperViper, ii Orange, Midnight, Ocean, Forest, Bubblegum, Blood, Grape, Hacker, Sunset, Hielo, Oro, Cyberpunk, Menta, Lavanda, Mono Claro."
+  },
+  "Rainbow ESP": {
+    "de": "Regenbogen-ESP",
+    "es": "ESP arcoíris"
+  },
+  "Refresh Soundboard List": {
+    "de": "Soundboard-Liste aktualisieren",
+    "es": "Actualizar lista del soundboard"
+  },
+  "Shoots a web from your left hand and swings you on it like Spider-Man.": {
+    "de": "Schießt ein Netz aus der linken Hand und lässt dich wie Spider-Man daran schwingen.",
+    "es": "Lanza una telaraña desde la mano izquierda y te balancea como Spider-Man."
+  },
+  "Shoots a web from your right hand and swings you on it like Spider-Man.": {
+    "de": "Schießt ein Netz aus der rechten Hand und lässt dich wie Spider-Man daran schwingen.",
+    "es": "Lanza una telaraña desde la mano derecha y te balancea como Spider-Man."
+  },
+  "Soundboard Volume": {
+    "de": "Soundboard-Lautstärke",
+    "es": "Volumen del soundboard"
+  },
+  "Spider Swing Power": {
+    "de": "Spinnen-Schwungkraft",
+    "es": "Fuerza del balanceo"
+  },
+  "Spider Swing [LT]": {
+    "de": "Spinnen-Schwung [LT]",
+    "es": "Balanceo araña [LT]"
+  },
+  "Spider Swing [RT]": {
+    "de": "Spinnen-Schwung [RT]",
+    "es": "Balanceo araña [RT]"
+  },
+  "Stop All Sounds": {
+    "de": "Alle Sounds stoppen",
+    "es": "Detener todos los sonidos"
+  },
+  "Stops all soundboard sounds that are playing.": {
+    "de": "Stoppt alle laufenden Soundboard-Sounds.",
+    "es": "Detiene todos los sonidos del soundboard que estén sonando."
+  },
+  "Sunset": {
+    "de": "Sonnenuntergang",
+    "es": "Atardecer"
+  },
+  "Switch it on for high detail, full textures and edge smoothing. May lower your frame rate.": {
+    "de": "Einschalten für hohe Details, volle Texturen und Kantenglättung. Kann die Bildrate senken.",
+    "es": "Actívalo para alto detalle, texturas completas y suavizado de bordes. Puede bajar los FPS."
+  },
+  "Switch it on for low detail, simple textures, no edge smoothing and a short view distance.": {
+    "de": "Einschalten für wenig Details, einfache Texturen, keine Kantenglättung und kurze Sichtweite.",
+    "es": "Actívalo para poco detalle, texturas simples, sin suavizado y poca distancia de visión."
+  },
+  "Switch it on. ESP Color and ESP Thickness change how it looks.": {
+    "de": "Einschalten. ESP-Farbe und ESP-Dicke ändern das Aussehen.",
+    "es": "Actívalo. Color de ESP y Grosor de ESP cambian su aspecto."
+  },
+  "The color of the bone ESP, tracers and boxes.": {
+    "de": "Die Farbe von Knochen-ESP, Linien und Boxen.",
+    "es": "El color del ESP de huesos, las líneas y las cajas."
+  },
+  "Ultra Graphics": {
+    "de": "Ultra-Grafik",
+    "es": "Gráficos ultra"
+  },
+  "Ultra Wide FOV": {
+    "de": "Sehr weites Sichtfeld",
+    "es": "Campo de visión muy amplio"
+  },
+  "Wide FOV": {
+    "de": "Weites Sichtfeld",
+    "es": "Campo de visión amplio"
+  },
+  "Soundboard Sound": {
+    "de": "Soundboard-Klang",
+    "es": "Sonido del soundboard"
+  },
+  "No sounds imported": {
+    "de": "Keine Klänge importiert",
+    "es": "No hay sonidos importados"
+  },
+  "No sounds imported (keep launcher open)": {
+    "de": "Keine Klänge importiert (Launcher offen lassen)",
+    "es": "No hay sonidos importados (deja el launcher abierto)"
+  },
+  "Picks which imported sound the Soundboard plays.": {
+    "de": "Wählt, welchen importierten Klang das Soundboard abspielt.",
+    "es": "Elige qué sonido importado reproduce el soundboard."
+  },
+  "Press it to move to the next imported sound and play it right away. Import MP3 files in the launcher Sounds tab first and keep the launcher open.": {
+    "de": "Drücke es, um zum nächsten importierten Klang zu wechseln und ihn sofort abzuspielen. Importiere zuerst MP3-Dateien im Sounds-Tab des Launchers und lass den Launcher offen.",
+    "es": "Púlsalo para pasar al siguiente sonido importado y reproducirlo al momento. Importa primero archivos MP3 en la pestaña Sounds del launcher y deja el launcher abierto."
+  }
+}
