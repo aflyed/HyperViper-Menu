@@ -57,11 +57,13 @@ void setController(bool left, Vec3 p);
 std::optional<Vec3> raycast(Vec3 from, Vec3 direction, float distance, Vec3* normal = nullptr);
 // Tag Gun: finds the other monkey nearest your aim and reports a tag for it.
 // reportTag does nothing unless the game says you are tagged (It) and the target is in range.
+// As master client (host), the game mode state is changed directly: no It check, 24 m range.
 std::optional<Vec3> tagTarget(Vec3 from, Vec3 direction, float maxDistance);
 bool tagReady();
+float tagRange();  // 6 m normally, 24 m as master client with direct tagging
 bool reportTag(Vec3 from, Vec3 direction, float maxDistance);
 // Tag Blast and Auto Tag: reports a tag for every other monkey within `maxDistance` of `from`.
-// Does nothing unless the game says you are tagged (It). Returns how many tags were reported.
+// Does nothing unless the game says you are tagged (It), or you are master client. Returns how many tags were reported.
 int reportTagsNear(Vec3 from, float maxDistance);
 // Other players and where they play ("Steam" or "Meta"). The platform is read from the NetPlayer
 // through whatever platform getter this game build has; if none matches, the label is "?".

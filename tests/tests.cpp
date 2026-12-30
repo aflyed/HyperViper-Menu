@@ -102,6 +102,7 @@ std::optional<Vec3> raycast(Vec3 from, Vec3 d, float far, Vec3* normal) {
     return from + d * 10;
 }
 bool tagReady() { return sim::tagged; }
+float tagRange() { return 6.0f; }
 std::optional<Vec3> tagTarget(Vec3 from, Vec3 d, float far) {
     if (sim::tagTargetNone || far < 1.0f) return std::nullopt;
     return from + normalized(d) * std::min(far, 5.0f);
@@ -2218,7 +2219,13 @@ static void testMenuSettings() {
     };
     auto reopen = [] { sim::in = {}; frames(2); sim::in.y = true; frames(16); };
     pressMod("Uppercase Mode"); reopen();
-    CHECK(title() == "HYPERVIPER MENU <color=white>[1]</color>" && rowText(1) == "FLY" && rowText(menu::kNext) == ">");
+    {  // the page number has the theme's accent color
+        Color ink = lerp(menu::kThemes[0].on, menu::kThemes[0].text, 0.3f);
+        auto byte = [](float v) { return static_cast<int>(std::clamp(v, 0.0f, 1.0f) * 255); };
+        char tag[40];
+        std::snprintf(tag, sizeof tag, "<color=#%02X%02X%02X>[1]</color>", byte(ink.r), byte(ink.g), byte(ink.b));
+        CHECK(title() == "HYPERVIPER MENU " + std::string(tag) && rowText(1) == "FLY" && rowText(menu::kNext) == ">");
+    }
     pressMod("Lowercase Mode"); reopen();
     CHECK(rowText(1) == "fly");
     pressMod("Lowercase Mode"); pressMod("Underline Text"); reopen();

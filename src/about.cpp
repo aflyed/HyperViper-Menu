@@ -233,9 +233,9 @@ std::unordered_map<std::string_view, Text> const& texts() {
         {"Show Saved Spots", {"Shows a colored column at every spot you saved."}},
 
         // ---- Tag ----
-        {"Tag Gun [RG + RT]", {"Tags the monkey nearest your aim from up to 6 m, in public lobbies too.", "You must be It first. Hold right grip to aim, then pull right trigger."}},
-        {"Tag Blast [RT]", {"Tags every monkey within 6 m at once, also in public lobbies.", "You must be It first. Pull right trigger."}},
-        {"Auto Tag [Near]", {"Tags every monkey within 6 m for you while you are It, also in public lobbies.", "Switch it on and get close to other monkeys. It tags once every 0.8 seconds."}},
+        {"Tag Gun [RG + RT]", {"Tags the monkey nearest your aim, up to 6 m (24 m as host), in public lobbies too.", "You must be It, or host (master client). Hold right grip to aim, then pull right trigger."}},
+        {"Tag Blast [RT]", {"Tags every monkey near you at once, up to 6 m (24 m as host), also in public lobbies.", "You must be It, or host (master client). Pull right trigger."}},
+        {"Auto Tag [Near]", {"Tags every monkey near you while you are It, or always as host, also in public lobbies.", "Switch it on and get close to other monkeys. It tags once every 0.8 seconds."}},
 
         // ---- Build ----
         {"Spawn Cube", {"Puts a solid cube in front of you. Only you see what you build.", kBuild}},

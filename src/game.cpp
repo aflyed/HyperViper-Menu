@@ -58,6 +58,11 @@ std::vector<F> rigCreatorFields, rigListFields;
 std::vector<M> rigListMethods, rigCreatorGetters;
 M tagReportMethod = nullptr, tagLocalTaggedMethod = nullptr;
 C netPlayerClass = nullptr;
+// Master-client direct tagging (GorillaTagManager), checked by signature before use.
+C tagManagerClass = nullptr;
+M netMasterGetter = nullptr, netPlayerMasterGetter = nullptr, activeGameModeGet = nullptr;
+F activeGameModeField = nullptr, tagIsCurrentlyTagField = nullptr, tagCurrentItField = nullptr, tagInfectedField = nullptr;
+M tagAddInfected = nullptr, tagChangeIt = nullptr;
 bool tagProbed = false;
 std::string tagStatus = "not probed";
 void probeTagApi();
@@ -598,7 +603,13 @@ void probeTagApi() {
         netIsLocalGetter = il2cpp::findMethodQuiet(netPlayerClass, "get_IsLocal");
         netActorGetter = il2cpp::findMethodQuiet(netPlayerClass, "get_ActorNumber");
         netInRoomGetter = il2cpp::findMethodQuiet(netPlayerClass, "get_InRoom");
+        netPlayerMasterGetter = il2cpp::findMethodQuiet(netPlayerClass, "get_IsMasterClient");
     }
+    C netClass = findClassQuiet(kGame, "", "NetworkSystem");
+    if (!netClass)
+        for (auto* c : classes)
+            if (il2cpp::className(c) == "NetworkSystem") { netClass = c; break; }
+    if (netClass) netMasterGetter = il2cpp::findMethodQuiet(netClass, "get_IsMasterClient");
     auto addUnique = [](auto& list, auto* value) {
         if (value && std::find(list.begin(), list.end(), value) == list.end()) list.push_back(value);
     };
@@ -714,13 +725,64 @@ void probeTagApi() {
         }
     }
 
+    // Master client direct tag state (GorillaTagManager fields + AddInfectedPlayer / ChangeCurrentIt).
+    // The master owns currentInfected / currentIt and can change them locally; this works without
+    // being It and without a distance check, exactly like the game's own host-side tagging.
+    for (auto* c : modeCandidates) {
+        if (!activeGameModeGet)
+            for (auto* m : il2cpp::findMethodsQuiet(c, "get_ActiveGameMode")) {
+                bool known = false;
+                if (il2cpp::paramTypes(m).empty() && il2cpp::methodIsStatic(m, &known) && known) { activeGameModeGet = m; break; }
+            }
+        if (!activeGameModeField)
+            for (auto* name : {"activeGameMode", "ActiveGameMode"})
+                if (auto* f = il2cpp::findFieldQuiet(c, name)) {
+                    bool known = false;
+                    if (il2cpp::fieldIsStatic(f, &known) && known) { activeGameModeField = f; break; }
+                }
+    }
+    if (auto* mgrCls = findClassQuiet(kGame, "", "GorillaGameManager"); mgrCls && !activeGameModeGet) {
+        for (auto* m : il2cpp::findMethodsQuiet(mgrCls, "get_instance")) {
+            bool known = false;
+            if (il2cpp::paramTypes(m).empty() && il2cpp::methodIsStatic(m, &known) && known) { activeGameModeGet = m; break; }
+        }
+    }
+    tagManagerClass = findClassQuiet(kGame, "", "GorillaTagManager");
+    if (!tagManagerClass)
+        for (auto* c : classes)
+            if (il2cpp::className(c) == "GorillaTagManager") { tagManagerClass = c; break; }
+    if (tagManagerClass) {
+        tagIsCurrentlyTagField = il2cpp::findFieldQuiet(tagManagerClass, "isCurrentlyTag");
+        tagCurrentItField = il2cpp::findFieldQuiet(tagManagerClass, "currentIt");
+        tagInfectedField = il2cpp::findFieldQuiet(tagManagerClass, "currentInfected");
+        auto acceptInfection = [&](char const* name) -> M {
+            for (auto* m : il2cpp::findMethodsQuiet(tagManagerClass, name)) {
+                auto p = il2cpp::paramTypes(m);
+                if (p.empty() || p.size() > 2 || !netPlayerType(p[0])) continue;
+                if (p.size() == 2 && p[1] != "System.Boolean") continue;
+                bool known = false;
+                bool stat = il2cpp::methodIsStatic(m, &known);
+                if (!known || stat) continue;  // instance method only
+                std::string rt = il2cpp::returnType(m);
+                if (!rt.empty() && rt != "System.Void") continue;
+                return m;
+            }
+            return nullptr;
+        };
+        tagAddInfected = acceptInfection("AddInfectedPlayer");
+        tagChangeIt = acceptInfection("ChangeCurrentIt");
+    }
+
     if (!rigListMethods.empty()) rigCacheAll = rigListMethods[0];
     tagStatus = "rig=" + std::string(rigClass ? "1" : "0") + " cache=" + ((rigCacheGet || rigCacheInstanceField) ? "1" : "0") +
                 " list=" + std::to_string(rigListMethods.size()) + "f" + std::to_string(rigListFields.size()) +
                 " finder=" + std::string((findObjectsOfType || findObjectsByType) ? "1" : "0") +
                 " creator=" + std::to_string(rigCreatorGetters.size() + rigCreatorFields.size()) +
                 " report=" + (tagReportMethod ? "1" : "0") + " local=" + (tagLocalTaggedMethod ? "1" : "0") +
-                " netplayer=" + (netPlayerClass ? "1" : "0");
+                " netplayer=" + (netPlayerClass ? "1" : "0") +
+                " master=" + ((netMasterGetter || netPlayerMasterGetter) ? "1" : "0") +
+                " direct=" + ((tagManagerClass && tagIsCurrentlyTagField && tagAddInfected && tagChangeIt &&
+                              (activeGameModeGet || activeGameModeField)) ? "1" : "0");
     if (tagReportMethod) tagStatus += " [GameMode.ReportTag(NetPlayer)]";
     if (tagLocalTaggedMethod) tagStatus += " [LocalIsTagged(NetPlayer)]";
     LOGI("tag api: %s", tagStatus.c_str());
@@ -867,6 +929,61 @@ Il2CppObject* localNetPlayer() {
     return nullptr;
 }
 
+bool isMasterClient() {
+    if (auto* net = singleton(netInstance)) {
+        if (netMasterGetter) {
+            auto r = il2cpp::invoke(netMasterGetter, net, nullptr, true);
+            if (auto v = il2cpp::unbox<bool>(r)) return *v;
+        }
+    }
+    if (auto* local = localNetPlayer()) return netBool(local, netPlayerMasterGetter);
+    return false;
+}
+
+bool tagDirectReady() {
+    return tagManagerClass && tagIsCurrentlyTagField && tagAddInfected && tagChangeIt &&
+           (activeGameModeGet || activeGameModeField);
+}
+
+Il2CppObject* activeGameMode() {
+    if (activeGameModeGet) {
+        auto r = il2cpp::invoke(activeGameModeGet, nullptr);
+        if (r.ok && isAlive(r.value)) return r.value;
+    }
+    if (activeGameModeField) {
+        auto* o = il2cpp::readStaticObject(activeGameModeField);
+        if (isAlive(o)) return o;
+    }
+    return nullptr;
+}
+
+bool tagInfectedHas(Il2CppObject* manager, Il2CppObject* player) {
+    auto* list = field<Il2CppObject*>(manager, tagInfectedField);
+    if (!list) return false;
+    for (auto* m : il2cpp::findMethodsQuiet(il2cpp::classOf(list), "Contains")) {
+        if (il2cpp::paramTypes(m).size() != 1) continue;
+        void* args[]{player};
+        auto r = il2cpp::invoke(m, list, args);
+        return il2cpp::unbox<bool>(r).value_or(false);
+    }
+    return false;
+}
+
+bool directTagPlayer(Il2CppObject* player) {
+    if (!tagDirectReady()) return false;
+    auto* manager = activeGameMode();
+    if (!manager || !il2cpp::classIsOrDerivesFrom(il2cpp::classOf(manager), tagManagerClass)) return false;
+    bool yes = true;
+    if (field<bool>(manager, tagIsCurrentlyTagField)) {
+        if (tagCurrentItField && field<Il2CppObject*>(manager, tagCurrentItField) == player) return false;
+        void* args[]{player, &yes};
+        return il2cpp::invoke(tagChangeIt, manager, args, true).ok;
+    }
+    if (tagInfectedHas(manager, player)) return false;
+    void* args[]{player, &yes};
+    return il2cpp::invoke(tagAddInfected, manager, args, true).ok;
+}
+
 // The NetPlayer of another live rig, or null if the rig is gone, local, or has no valid owner.
 Il2CppObject* otherRigOwner(Il2CppObject* rig, Il2CppObject* mine, Il2CppObject* localPlayer) {
     if (!isRigObject(rig) || rig == mine) return nullptr;
@@ -877,10 +994,17 @@ Il2CppObject* otherRigOwner(Il2CppObject* rig, Il2CppObject* mine, Il2CppObject*
 
 // Calls GameMode.ReportTag(NetPlayer). The method itself checks that you are in a room and
 // sends RPC_ReportTag through the active GameModeSerializer; the master then validates the tag.
+// As master client, a GorillaTagManager target is changed directly instead (no It check, no range).
 bool reportTagPlayer(Il2CppObject* player) {
-    if (!tagReportMethod || !isNetPlayerObject(player) || netBool(player, netIsLocalGetter)) return false;
+    if (!isNetPlayerObject(player) || netBool(player, netIsLocalGetter)) return false;
     if (netActorGetter && netActor(player) <= 0) return false;
     if (netInRoomGetter && !netBool(player, netInRoomGetter)) return false;
+    if (isMasterClient() && tagDirectReady()) {
+        auto* manager = activeGameMode();
+        if (manager && il2cpp::classIsOrDerivesFrom(il2cpp::classOf(manager), tagManagerClass))
+            return directTagPlayer(player);  // already infected / already It: nothing to send
+    }
+    if (!tagReportMethod) return false;
     void* args[]{player};
     auto r = il2cpp::invoke(tagReportMethod, nullptr, args);
     return r.ok;
@@ -893,8 +1017,6 @@ std::optional<bool> localTaggedState() {
     if (!local || !isNetPlayerObject(local)) return std::nullopt;
     void* args[]{local};
     auto r = il2cpp::invoke(tagLocalTaggedMethod, nullptr, args);
-    if (!r.ok || !r.value) return std::nullopt;
-    if (il2cpp::className(il2cpp::classOf(r.value)) != "System.Boolean") return std::nullopt;
     return il2cpp::unbox<bool>(r);
 }
 
@@ -947,9 +1069,12 @@ std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDi
 
 bool tagReady() {
     if (!has(Need::Tag)) return false;
+    if (tagDirectReady() && isMasterClient()) return true;  // host changes the game state directly
     if (!tagLocalTaggedMethod) return true;  // no local check in this build: let the game/server decide
     return localTaggedState().value_or(false);  // a failed call must not turn the dot green or send RPCs
 }
+
+float tagRange() { return (tagDirectReady() && isMasterClient()) ? 24.0f : 6.0f; }
 
 std::optional<Vec3> tagTarget(Vec3 from, Vec3 direction, float maxDistance) {
     auto target = findTagTarget(from, direction, maxDistance);
@@ -979,7 +1104,15 @@ int reportTagsNear(Vec3 from, float maxDistance) {
     return tagged;
 }
 
-std::string tagDiagnostics() { return tagStatus; }
+std::string tagDiagnostics() {
+    std::string s = tagStatus;
+    if (has(Need::Tag)) {
+        s += " host=" + std::string(isMasterClient() ? "1" : "0");
+        auto it = localTaggedState();
+        s += " it=" + std::string(it ? (*it ? "1" : "0") : "?");
+    }
+    return s;
+}
 
 // ---- Player platforms (Steam / Meta) ----
 namespace {
@@ -1018,7 +1151,8 @@ struct PlatformProbe {
             auto r = il2cpp::invoke(m, creator);
             if (!r.ok || !r.value) continue;
             std::string text;
-            if (il2cpp::className(il2cpp::classOf(r.value)) == "System.String") {
+            std::string cn = il2cpp::className(il2cpp::classOf(r.value));
+            if (cn == "String" || cn == "System.String") {
                 text = il2cpp::toString(r.value);
             } else if (toString) {
                 auto s = il2cpp::invoke(toString, r.value, nullptr, true);  // boxed enum: Enum.ToString() gives the member name

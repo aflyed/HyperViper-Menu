@@ -201,6 +201,14 @@ OVERRIDES = {
         "Taggt den Affen, der deinem Ziel am nächsten ist, bis 6 m.",
         "Hace tag al mono más cercano a tu puntería, hasta 6 m.",
     ),
+    "Tags the monkey nearest your aim, up to 6 m (24 m as host), in public lobbies too.": (
+        "Taggt den Affen, der deinem Ziel am nächsten ist, bis 6 m (24 m als Host), auch in öffentlichen Lobbys.",
+        "Hace tag al mono más cercano a tu puntería, hasta 6 m (24 m como anfitrión), también en salas públicas.",
+    ),
+    "You must be It, or host (master client). Hold right grip to aim, then pull right trigger.": (
+        "Du musst It oder Host (Master Client) sein. Halte den rechten Griff zum Zielen, dann drücke den rechten Trigger.",
+        "Debes ser It o anfitrión (master client). Mantén el agarre derecho para apuntar y pulsa el gatillo derecho.",
+    ),
     "You must be It first. Hold right grip to aim, then pull right trigger.": (
         "Du musst zuerst It sein. Halte den rechten Griff zum Zielen, dann drücke den rechten Trigger.",
         "Primero debes ser It. Mantén el agarre derecho para apuntar y pulsa el gatillo derecho.",
@@ -209,6 +217,14 @@ OVERRIDES = {
     "Tags every monkey within 6 m at once.": (
         "Taggt alle Affen innerhalb von 6 m auf einmal.",
         "Hace tag a todos los monos a menos de 6 m a la vez.",
+    ),
+    "Tags every monkey near you at once, up to 6 m (24 m as host), also in public lobbies.": (
+        "Taggt alle Affen in deiner Nähe auf einmal, bis 6 m (24 m als Host), auch in öffentlichen Lobbys.",
+        "Hace tag a todos los monos cercanos a la vez, hasta 6 m (24 m como anfitrión), también en salas públicas.",
+    ),
+    "You must be It, or host (master client). Pull right trigger.": (
+        "Du musst It oder Host (Master Client) sein. Drücke den rechten Trigger.",
+        "Debes ser It o anfitrión (master client). Pulsa el gatillo derecho.",
     ),
     "You must be It first. Pull right trigger.": (
         "Du musst zuerst It sein. Drücke den rechten Trigger.",
@@ -219,9 +235,17 @@ OVERRIDES = {
         "Taggt für dich alle Affen innerhalb von 6 m, während du It bist.",
         "Hace tag por ti a todos los monos a menos de 6 m mientras eres It.",
     ),
+    "Tags every monkey near you while you are It, or always as host, also in public lobbies.": (
+        "Taggt alle Affen in deiner Nähe, während du It bist, oder immer als Host, auch in öffentlichen Lobbys.",
+        "Hace tag a todos los monos cercanos mientras eres It, o siempre como anfitrión, también en salas públicas.",
+    ),
     "Switch it on and get close to other monkeys. It tags once every 0.8 seconds.": (
         "Schalte es ein und geh nah an andere Affen. Es taggt alle 0,8 Sekunden.",
         "Actívalo y acércate a otros monos. Hace tag cada 0,8 segundos.",
+    ),
+    "Tag: you must be It, or host (master client), to tag": (
+        "Tag: Du musst It oder Host (Master Client) sein, um zu taggen",
+        "Tag: debes ser It o anfitrión (master client) para hacer tag",
     ),
     "Bark Fly [Sticks]": ("Bark-Fliegen [Sticks]", "Vuelo Bark [Sticks]"),
     "Slingshot Bark Fly [Sticks]": ("Schleuder-Bark-Fliegen [Sticks]", "Vuelo Bark con tirachinas [Sticks]"),

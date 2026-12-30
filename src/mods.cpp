@@ -298,8 +298,8 @@ std::array<Gun, kGuns> guns;
 template <int I> void dropGun() { guns[I].dot.destroy(); }
 
 // Tag Gun. A dot and a dotted line always show where you aim while right grip is held, even when
-// no other monkey is under the crosshair. Green when you are It and the target is in range.
-constexpr float kTagRange = 6.0f;
+// no other monkey is under the crosshair. Green when you are It (or host) and the target is in range.
+// The game allows 6 m; as master client the menu changes the game mode directly and reaches 24 m.
 constexpr size_t kTagBeamDots = 12;
 struct TagGunState {
     Object dot;
@@ -321,15 +321,16 @@ struct TagGunState {
             return std::nullopt;
         }
         visible = true;
+        float reach = game::tagRange();
         Vec3 direction = pointing(hand);
         auto target = game::tagTarget(hand.pos, direction, 24.f);
-        // Always show the aim point: the target, the wall in front of you, or 6 m ahead.
-        Vec3 to = hand.pos + direction * kTagRange;
+        // Always show the aim point: the target, the wall in front of you, or one reach ahead.
+        Vec3 to = hand.pos + direction * reach;
         if (target) to = *target;
-        else if (auto wall = game::raycast(hand.pos, direction, kTagRange)) to = *wall;
+        else if (auto wall = game::raycast(hand.pos, direction, reach)) to = *wall;
         shown = dotPlace(f, dot, shown, to);
         if (!dot.alive()) { dot.destroy(); dot = ball(0.2f, kColors[3]); }
-        bool inRange = length(to - f.pos) <= kTagRange && length(to - hand.pos) <= kTagRange;
+        bool inRange = length(to - f.pos) <= reach && length(to - hand.pos) <= reach;
         Color color = target && inRange && game::tagReady() ? kColors[3] : kColors[0];
         dot.setColor(color);
         dot.setPose({shown, kNoTurn});
@@ -1287,17 +1288,18 @@ std::vector<Category> build() {
     all.push_back({"Tag", {
         toggle("Tag Gun [RG + RT]", Need::Tag, [](Frame& f) {
             auto at = tagGunState.aim(f);
-            if (at && tagGunState.clicked && length(*at - f.pos) <= kTagRange &&
-                game::reportTag(tagGunState.hand.pos, pointing(tagGunState.hand), kTagRange))
+            float reach = game::tagRange();
+            if (at && tagGunState.clicked && length(*at - f.pos) <= reach &&
+                game::reportTag(tagGunState.hand.pos, pointing(tagGunState.hand), reach))
                 game::vibrate(menuSettings.gunLeft, 1, 0.15f);
         }, [] { tagGunState.clear(); tagGunState = {}; }),
         toggle("Tag Blast [RT]", Need::Tag, [](Frame& f) {
             bool now = f.in.rightTrigger > 0.5f;
-            if (now && !tagBlastState.was && game::reportTagsNear(f.pos, kTagRange) > 0) game::vibrate(false, 1, 0.15f);
+            if (now && !tagBlastState.was && game::reportTagsNear(f.pos, game::tagRange()) > 0) game::vibrate(false, 1, 0.15f);
             tagBlastState.was = now;
         }, [] { tagBlastState = {}; }),
         toggle("Auto Tag [Near]", Need::Tag, [](Frame& f) {
-            if (autoTagState.ready(0.8) && game::reportTagsNear(f.pos, kTagRange) > 0) game::vibrate(false, 1, 0.12f);
+            if (autoTagState.ready(0.8) && game::reportTagsNear(f.pos, game::tagRange()) > 0) game::vibrate(false, 1, 0.12f);
         }, [] { autoTagState = {}; }),
     }, false, true});  // Tag mode is available in public lobbies too; the game still checks whether you are It
 

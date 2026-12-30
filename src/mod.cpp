@@ -8,6 +8,7 @@
 #include <array>
 #include <cctype>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <string>
@@ -242,12 +243,21 @@ Color panelColor(double now, float level) {
     if (menuSettings.slowFade) now /= 3;
     if (menuSettings.flipFade) level = 1 - level;
     if (menuSettings.rainbow) return rainbow(static_cast<float>(now) * 0.15f - level * 0.3f);
-    if (menuSettings.design == 1) return level < 0.5f ? theme.panelA : theme.panelB;
-    return lerp(theme.panelA, theme.panelB, 0.5f + 0.5f * static_cast<float>(std::sin(now * 2 - level * 1.6)));
+    Color c = lerp(theme.panelA, theme.panelB, 0.5f + 0.5f * static_cast<float>(std::sin(now * 2 - level * 1.6)));
+    // A soft glow of accent color under the title, like light across glass
+    float band = (level - 0.12f) / 0.26f;
+    return lerp(c, theme.on, 0.15f * std::exp(-band * band));
 }
 Color edgeColor() {  // always a soft edge; the Outline setting makes it bright
     auto const& theme = activeTheme();
-    return menuSettings.outline || menuSettings.design == 3 ? theme.on : lerp(theme.on, {0, 0, 0, 1}, 0.6f);
+    return menuSettings.outline || menuSettings.design == 3 ? theme.on : lerp(theme.on, {0, 0, 0, 1}, 0.45f);
+}
+// The game's rich text color tag for a theme color
+std::string hexColor(Color c) {
+    auto byte = [](float v) { return static_cast<int>(std::clamp(v, 0.0f, 1.0f) * 255); };
+    char out[24];
+    std::snprintf(out, sizeof out, "<color=#%02X%02X%02X>", byte(c.r), byte(c.g), byte(c.b));
+    return out;
 }
 float growth(double now, double opened) {  // things grow quickly into place when they open
     float left = 1 - std::min(1.0f, static_cast<float>(now - opened) / 0.15f);
@@ -459,11 +469,8 @@ private:
         std::string text;
         int lines = 0;
         if (::about || illegalWarning) {
-            Color c = lerp(theme.on, theme.text, 0.45f);
-            char heading[24];
-            auto byte = [](float v) { return static_cast<int>(std::clamp(v, 0.0f, 1.0f) * 255); };
-            std::snprintf(heading, sizeof heading, "<color=#%02X%02X%02X>", byte(c.r), byte(c.g), byte(c.b));
-            auto add = [&](std::string const& part, char const* before = "", char const* after = "") {
+            std::string heading = hexColor(lerp(theme.on, theme.text, 0.45f));
+            auto add = [&](std::string const& part, std::string const& before = "", std::string const& after = "") {
                 // A line is 1.15 letters high. A little is left over, so the game never has to shrink it.
                 for (auto& l : wrapped(part, menu::kAboutWidth / (menu::kAboutLine / 1.15f) * 0.95f, menuSettings.upper || menuSettings.smallCaps))
                     text += (lines++ ? "\n" : "") + (before + l) + after;
@@ -511,7 +518,10 @@ private:
             title = searching ? tr("Search") : main ? tr("HyperViper Menu") : nav.category == kEnabledTab ? tr("Enabled") : tr(openCategory().name);
         if (illegalWarning) title = tr("Ban warning");
         else if (::about) title = tr(::about->name);
-        else if (!menuSettings.hidePages) title += (title.empty() ? "" : " ") + ("<color=white>[" + page + "]</color>");
+        else if (!menuSettings.hidePages) {
+            std::string pageTag = hexColor(lerp(theme.on, theme.text, 0.3f));
+            title += (title.empty() ? "" : " ") + pageTag + "[" + page + "]</color>";
+        }
         title_.setText(styled(title));
         std::string foot;
         if (illegalWarning) foot = tr("Ban risk: press Illegal again to confirm");
@@ -519,8 +529,11 @@ private:
         else {
             if (!menuSettings.hidePages) foot = tr("Page %s of %s", {page, std::to_string(pages)});
             if (!main) foot += (foot.empty() ? "" : "   ") + tr("Hold %s and press a mod to read about it", {askButton()});
-            // If the Tag mods are unavailable on this game build, show which probe failed (for bug reports).
-            if (!main && !searching && openCategory().publicTag && !game::has(game::Need::Tag)) foot = "Tag API: " + game::tagDiagnostics();
+            // On the Tag page, show what the probe found (missing API, or why tagging is off).
+            if (!main && !searching && openCategory().publicTag) {
+                if (!game::has(game::Need::Tag)) foot = "Tag API: " + game::tagDiagnostics();
+                else if (!game::tagReady()) foot = tr("Tag: you must be It, or host (master client), to tag");
+            }
         }
         footer_.setText(styled(foot));
         outline_.setColor(edgeColor());

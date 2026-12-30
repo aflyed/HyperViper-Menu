@@ -101,17 +101,17 @@ jobs:
           Menu build: \`$BUILD\`
 
           Changes in this build:
-          - Tag Gun now always shows a dot and a dotted aim line while right grip is held, even when no monkey is under the aim.
-          - Tag Gun, Tag Blast and Auto Tag now call only the real static \`GorillaGameModes.GameMode.ReportTag(NetPlayer)\` and \`LocalIsTagged(NetPlayer)\` methods, after checking their exact signatures.
-          - Removed the guessed game-mode objects and guessed instance methods that could crash the game.
-          - Rig owners and rig lists are checked before use; local players and players not in the room are skipped.
+          - Tag Gun, Tag Blast and Auto Tag now work as host (master client) even when you are not It: they tag directly through \`GorillaTagManager\` (\`AddInfectedPlayer\` / \`ChangeCurrentIt\`), up to 24 m.
+          - In every other lobby they still use the real static \`GameMode.ReportTag(NetPlayer)\` method, up to 6 m, and only while you are It.
+          - Tag Gun shows a dot and a dotted aim line while right grip is held. The Tag page footer tells you why tagging is off, and shows \`host=\` and \`it=\` state.
+          - New default menu theme: deeper violet-to-indigo gradient, a soft accent glow under the title, a clearer edge and the page number in the accent color. All 32 themes and 5 menu designs still work.
 
           APK:
           - File: \`HyperViper-Launcher.apk\`
           - Size: $SIZE bytes
           - SHA-256: \`$HASH\`
 
-          Root is required. If Android says the app was not installed, uninstall the old HyperViper Root Menu first and install again (new signing key). These Tag changes are tested on the PC test game, not yet in a live Quest game.
+          Root is required. These Tag changes are tested on the PC test game, not yet in a live Quest game. If Tag mods do nothing as host, check the Tag page footer for \`direct=1 host=1\`.
           EOF
           TITLE="HyperViper Root Menu $TAG (Build $BUILD)"
           if gh release view "$TAG" >/dev/null 2>&1; then

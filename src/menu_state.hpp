@@ -133,7 +133,7 @@ inline constexpr Color rgb(int r, int g, int b) {
     return {static_cast<float>(r) / 255, static_cast<float>(g) / 255, static_cast<float>(b) / 255, 1};
 }
 inline constexpr std::array<Theme, 32> kThemes{{
-    {rgb(140, 40, 230), rgb(0, 0, 0), rgb(72, 58, 104), rgb(176, 70, 255), rgb(245, 235, 255)},  // main: purple to black
+    {rgb(124, 58, 242), rgb(16, 9, 38), rgb(64, 52, 106), rgb(190, 112, 255), rgb(250, 245, 255)},  // main: violet to deep indigo
     {rgb(255, 128, 0), rgb(255, 102, 0), rgb(170, 85, 0), rgb(85, 42, 0), rgb(255, 190, 125)},  // ii's
     {rgb(24, 24, 30), rgb(34, 34, 44), rgb(50, 50, 64), rgb(110, 90, 220), rgb(235, 235, 245)},
     {rgb(0, 110, 190), rgb(0, 80, 160), rgb(0, 65, 120), rgb(0, 190, 210), rgb(215, 240, 255)},

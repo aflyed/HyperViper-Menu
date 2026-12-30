@@ -7,6 +7,13 @@ search with a keyboard, and **three languages: English, Deutsch and Español**.
 
 This build adds:
 
+- **Tag mods as host**: as **host (master client)**, **Tag Gun [RG + RT]**, **Tag Blast [RT]** and
+  **Auto Tag [Near]** tag directly through the game's tag manager (`GorillaTagManager`), without
+  being It and up to 24 m. In every other case they use `GameMode.ReportTag` as before (It only,
+  6 m). See "Tag tools" below.
+- **New default menu theme**: a deeper violet-to-indigo gradient, a soft accent glow under the
+  title, a clearer edge and a page number in the accent color. All 32 themes and 5 menu designs
+  still work.
 - **More saving**: **Save Spot 1 / 2 / 3** positions are written to the settings file with their
   map and survive a game restart; **Go to Spot** only works on that map. The **Soundboard Sound**
   picker remembers the selected sound by name, even when the launcher list arrives after the menu
@@ -27,7 +34,8 @@ This build adds:
 - **Player Platforms**: a small **S/M** icon above **Illegal Mode** (and a switch in Menu Settings)
   that shows **Steam** or **Meta** (or **?**) above every other player.
 - A **Tag** category with **Tag Gun [RG + RT]**, **Tag Blast [RT]** and **Auto Tag [Near]**, now
-  available in public lobbies too (the game still checks whether you are It).
+  available in public lobbies too. As host (master client) they tag directly (24 m), otherwise the
+  game still checks whether you are It (6 m).
 - Two speed mods in **Speed**: **Speed Boost Gun [RG + RT]** and **Momentum Boost [A]**. The
   existing **Speed Boost** and **Grip Speed Boost [RG]** share **Boost Strength** with the new gun.
 - **Bone ESP**, **Player Tracers**, **Player Box ESP**, **Rainbow ESP**, **ESP Color** and **ESP Thickness** in **Effects**.
@@ -53,20 +61,22 @@ This build adds:
 
 ## Tag tools
 
-The **Tag** category holds three tools. All three only work while you are tagged (**It**), and all
-three ask the game's own tag API to report a tag. Unlike the other mods, they are available in
-public lobbies too, without Illegal Mode.
+The **Tag** category holds three tools. As **host (master client)** they tag directly through the
+game's tag manager (`GorillaTagManager`): no It check, up to 24 m. In every other case they only
+work while you are tagged (**It**) and ask the game's own tag API to report a tag, up to 6 m.
+Unlike the other mods, they are available in public lobbies too, without Illegal Mode.
 
 - **Tag Gun [RG + RT]**: hold **right grip** to aim at another monkey. A dot and a dotted line
   always show your aim point while you hold right grip, even when no monkey is in front of you. If
-  the aim line is near another monkey, the dot moves to it. Pull **right trigger** to report the tag
-  for the monkey nearest your aim, up to 6 m away. The dot and line are **green** when you are It
-  and the target is in range, **orange** otherwise. The **Gripless Guns**, **Triggerless Guns**,
-  **Swap Gun Hand** and **Smooth Gun Pointer** settings apply as for the other guns.
-- **Tag Blast [RT]**: pull **right trigger** to report a tag for every other monkey within 6 m of
-  you at once. You do not need to aim.
-- **Auto Tag [Near]**: tags every other monkey within 6 m automatically, once every 0.8 seconds.
-  Switch it off to stop.
+  the aim line is near another monkey, the dot moves to it. Pull **right trigger** to tag the
+  monkey nearest your aim, up to 6 m away (24 m as host). The dot and line are **green** when you
+  are It (or host) and the target is in range, **orange** otherwise. The **Gripless Guns**,
+  **Triggerless Guns**, **Swap Gun Hand** and **Smooth Gun Pointer** settings apply as for the
+  other guns.
+- **Tag Blast [RT]**: pull **right trigger** to tag every other monkey within 6 m of you (24 m as
+  host) at once. You do not need to aim.
+- **Auto Tag [Near]**: tags every other monkey within 6 m (24 m as host) automatically, once every
+  0.8 seconds. Switch it off to stop.
 
 How the tag tools work in this build:
 
@@ -76,6 +86,12 @@ How the tag tools work in this build:
   method. If the class moved, it accepts the same exact static signature on another class. It
   does not call other guessed methods and does not call instance methods on guessed game mode
   objects: that could pass the wrong object and crash the game.
+- As **host (master client)** the menu changes the tag state directly instead, the same way the
+  game's host does: `GorillaTagManager.AddInfectedPlayer(NetPlayer)` (or `ChangeCurrentIt` in
+  "It" mode), with the `isCurrentlyTag`, `currentIt` and `currentInfected` fields. Each method is
+  accepted only with the right parameter types, void return and instance flag. The game then syncs
+  the new state to the other players itself. This needs no It state and reaches 24 m. If direct
+  tagging is not available, the host falls back to `ReportTag`.
 - `ReportTag` sends the game's own `RPC_ReportTag` through `GameModeSerializer`. The master
   client then runs the normal tag check (It state, 6 m range, cooldown). If the game rejects a
   tag, nothing changes.
@@ -85,18 +101,22 @@ How the tag tools work in this build:
 - The rig owner is read from `VRRig.Creator` (or the `creator` field) and must be a real
   `NetPlayer`. The local player and players who are not in the room are skipped.
 - Tag Gun picks the non-local `VRRig` nearest the aim ray (chest height, with a small aim
-  tolerance), up to 6 m. Tag Blast and Auto Tag call `ReportTag` for every other valid rig whose
-  root is within 6 m of you.
-- They report a tag only within 6 m and only when `LocalIsTagged` says you are It. If no
-  `LocalIsTagged` method exists, the mod still tries and the game/server decides.
+  tolerance), up to 6 m (24 m as host). Tag Blast and Auto Tag tag every other valid rig whose
+  root is within 6 m of you (24 m as host).
+- Outside the host path they report a tag only within 6 m and only when `LocalIsTagged` says you
+  are It. If no `LocalIsTagged` method exists, the mod still tries and the game/server decides.
 
 Limits:
 
 - The tag API was not tested in a live Gorilla Tag build in this environment. If the Tag mods
   show **Not in this version of the game**, the footer of the Tag page reads `Tag API: ...` with
-  what was found (`rig`, `cache`, `list`, `finder`, `creator`, `report`, `local`, `netplayer`).
-  `report=0` means `GameMode.ReportTag(NetPlayer)` was not found; the mods stay off instead of
-  risking a crash.
+  what was found (`rig`, `cache`, `list`, `finder`, `creator`, `report`, `local`, `netplayer`,
+  `master`, `direct`), followed by `host=1/0` and `it=1/0` once the API is there. `report=0` means
+  `GameMode.ReportTag(NetPlayer)` was not found; `direct=0` means the host path
+  (`GorillaTagManager`) was not found. The mods stay off instead of risking a crash.
+- **The host direct-tag path is new and untested in Gorilla Tag.** It compiles and passes the PC
+  tests, but no live game was available here. If tagging as host does nothing, try a private
+  lobby as host and check `direct=1 host=1` in the Tag page footer.
 - A game update can still change how tagging works in a way the exact signature check cannot
   follow.
 - They are not instant-tag: they do not teleport your rig onto the target. Out-of-range targets do
