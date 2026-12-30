@@ -66,6 +66,9 @@ bool reportTag(Vec3 from, Vec3 direction, float maxDistance);
 // Tag Blast and Auto Tag: reports a tag for every other monkey within `maxDistance` of `from`.
 // Does nothing unless the game says you are tagged (It), or you are master client. Returns how many tags were reported.
 int reportTagsNear(Vec3 from, float maxDistance);
+// Tag Self: makes you It (or infected) right away. Only the host (master client) can change the
+// tag state directly (AddInfectedPlayer / ChangeCurrentIt); the game refuses self tags otherwise.
+bool tagSelf();
 // Other players and where they play ("Steam" or "Meta"). The platform is read from the NetPlayer
 // through whatever platform getter this game build has; if none matches, the label is "?".
 struct PlayerLabel { Vec3 at; std::string platform; };

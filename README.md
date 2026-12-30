@@ -1,18 +1,24 @@
 # HyperViper Root Menu
 
 A Gorilla Tag mod menu and launcher for **rooted Meta Quest 2, 3 and 3S** headsets, based on
-HyperViper Menu and **ii's Stupid Menu**. It has 16 categories, **453 mods and settings**, saved
+HyperViper Menu and **ii's Stupid Menu**. It has 16 categories, **454 mods and settings**, saved
 settings, an on-screen list of enabled mods, 32 themes and 5 menu designs, a floating ImGui window, a
 search with a keyboard, and **three languages: English, Deutsch and Español**.
 
 This build adds:
 
+- **Tag Gun fixed**: it no longer loses its target when the aim ray touches the other player's own
+  collider. It now picks the nearest monkey along your aim line, the same way Auto Tag picks
+  nearby ones.
+- **Tag Self** in **Tag**: press it to make yourself It (or infected) right away. Works as host
+  (master client), like the other direct Tag mods. See "Tag tools" below.
 - **Info ESP** in **Effects**: draws the platform (**Steam** or **Meta**) and the current FPS of every
   other player above their head, also through walls. See "Info ESP" below.
 - **Tag mods as host**: as **host (master client)**, **Tag Gun [RG + RT]**, **Tag Blast [RT]** and
   **Auto Tag [Near]** tag directly through the game's tag manager (`GorillaTagManager`), without
-  being It and up to 24 m. In every other case they use `GameMode.ReportTag` as before (It only,
-  6 m). See "Tag tools" below.
+  being It and up to 24 m. **Tag Self** uses the same direct state change to make you It or
+  infected. In every other case they use `GameMode.ReportTag` as before (It only, 6 m, and no self
+  tags). See "Tag tools" below.
 - **New default menu theme**: a deeper violet-to-indigo gradient, a soft accent glow under the
   title, a clearer edge and a page number in the accent color. All 32 themes and 5 menu designs
   still work.
@@ -35,9 +41,9 @@ This build adds:
   from the PC helper `streamer/hypervipers_stream_chat.py` over localhost.
 - **Player Platforms**: a small **S/M** icon above **Illegal Mode** (and a switch in Menu Settings)
   that shows **Steam** or **Meta** (or **?**) above every other player.
-- A **Tag** category with **Tag Gun [RG + RT]**, **Tag Blast [RT]** and **Auto Tag [Near]**, now
-  available in public lobbies too. As host (master client) they tag directly (24 m), otherwise the
-  game still checks whether you are It (6 m).
+- A **Tag** category with **Tag Gun [RG + RT]**, **Tag Blast [RT]**, **Auto Tag [Near]** and
+  **Tag Self**, now available in public lobbies too. As host (master client) they tag directly
+  (24 m), otherwise the game still checks whether you are It (6 m).
 - Two speed mods in **Speed**: **Speed Boost Gun [RG + RT]** and **Momentum Boost [A]**. The
   existing **Speed Boost** and **Grip Speed Boost [RG]** share **Boost Strength** with the new gun.
 - **Info ESP**, **Bone ESP**, **Player Tracers**, **Player Box ESP**, **Rainbow ESP**, **ESP Color** and **ESP Thickness** in **Effects**.
@@ -63,10 +69,12 @@ This build adds:
 
 ## Tag tools
 
-The **Tag** category holds three tools. As **host (master client)** they tag directly through the
-game's tag manager (`GorillaTagManager`): no It check, up to 24 m. In every other case they only
-work while you are tagged (**It**) and ask the game's own tag API to report a tag, up to 6 m.
-Unlike the other mods, they are available in public lobbies too, without Illegal Mode.
+The **Tag** category holds four tools. As **host (master client)** they change the tag state
+directly through the game's tag manager (`GorillaTagManager`): no It check, up to 24 m. In every
+other lobby Tag Gun, Tag Blast and Auto Tag only work while you are tagged (**It**) and ask the
+game's own tag API to report a tag, up to 6 m; **Tag Self** does nothing there, because the game
+refuses self tags. Unlike the other mods, they are available in public lobbies too, without
+Illegal Mode.
 
 - **Tag Gun [RG + RT]**: hold **right grip** to aim at another monkey. A dot and a dotted line
   always show your aim point while you hold right grip, even when no monkey is in front of you. If
@@ -79,6 +87,10 @@ Unlike the other mods, they are available in public lobbies too, without Illegal
   host) at once. You do not need to aim.
 - **Auto Tag [Near]**: tags every other monkey within 6 m (24 m as host) automatically, once every
   0.8 seconds. Switch it off to stop.
+- **Tag Self**: press it to make yourself It (or infected) right away. It is a button, not a
+  switch: press it again after the next round starts. It works as **host (master client)**, the
+  same direct way as the other Tag tools. In other lobbies the game refuses tags from a player
+  who is not It (or infected), so nothing happens.
 
 How the tag tools work in this build:
 
@@ -102,9 +114,15 @@ How the tag tools work in this build:
   asks Unity for all live `VRRig` objects with `FindObjectsOfType` / `FindObjectsByType` instead.
 - The rig owner is read from `VRRig.Creator` (or the `creator` field) and must be a real
   `NetPlayer`. The local player and players who are not in the room are skipped.
-- Tag Gun picks the non-local `VRRig` nearest the aim ray (chest height, with a small aim
-  tolerance), up to 6 m (24 m as host). Tag Blast and Auto Tag tag every other valid rig whose
-  root is within 6 m of you (24 m as host).
+- Tag Gun picks the non-local `VRRig` nearest the aim line (chest height, with a small aim
+  tolerance), up to 6 m (24 m as host). It does not cast a physics ray to look for walls: that ray
+  also hit the other player's own collider and made Tag Gun refuse valid targets (fixed in
+  v1.0.6). Tag Blast, Auto Tag and Tag Self do not check walls either; the game/server still
+  validates every tag. Tag Blast and Auto Tag tag every other valid rig whose root is within 6 m
+  of you (24 m as host).
+- Tag Self calls `GorillaTagManager.AddInfectedPlayer(localPlayer)` (or `ChangeCurrentIt` in "It"
+  mode) as host, with the same checks as the other direct tags. It logs
+  `tag self: host=1 mgr=1 direct=1 local=1 -> 1` when it runs.
 - Outside the host path they report a tag only within 6 m and only when `LocalIsTagged` says you
   are It. If no `LocalIsTagged` method exists, the mod still tries and the game/server decides.
 
@@ -121,6 +139,11 @@ Limits:
 - **The host direct-tag path is new and untested in Gorilla Tag.** It compiles and passes the PC
   tests, but no live game was available here. If tagging as host does nothing, stay host in a
   private lobby and check the Tag page footer: it should show `host=1 mgr=1 ... direct=1`.
+- **Tag Self works only as host.** `ReportTag` is refused by the master client for self tags
+  (you must be It, or infected, to tag someone), and `AddInfectedPlayer` / `ChangeCurrentIt` only
+  do anything on the master client. It was not run in a live game.
+- **The Tag Gun fix is untested in a live game.** The PC tests cover the mod and its aim/dot
+  behavior, but the old wall raycast against other players' colliders could not be replayed here.
 - A game update can still change how tagging works in a way the exact signature check cannot
   follow.
 - They are not instant-tag: they do not teleport your rig onto the target. Out-of-range targets do
@@ -338,8 +361,8 @@ What you switch on, every choice, the **Save Spot 1 / 2 / 3** positions and the 
 Mode is not saved.** If the game closes within 10 seconds of the mods coming on, they stay off next
 time in case one of them crashed it. Menu Settings come back even after such a crash.
 
-Almost all mods change only your own player and what you see. **Tag Gun**, **Tag Blast** and **Auto
-Tag** are the exceptions: they ask the game to tag other players, under the conditions above.
+Almost all mods change only your own player and what you see. **Tag Gun**, **Tag Blast**, **Auto
+Tag** and **Tag Self** are the exceptions: they change who is tagged, under the conditions above.
 
 ## Build
 
@@ -485,9 +508,10 @@ missing, commits all staged changes (set `GITHUB_COMMIT_MSG` for a custom messag
 ## Credits and license
 
 GPL-3.0-or-later. The menu design, click sounds and platform placement are from **ii's Stupid Menu**
-by Goldentrophy Software. Based on **HyperViper Menu** by Amogususer227. This is not an official
-version of either. The launcher includes [Frida](https://frida.re), under the wxWindows Library
-Licence.
+by Goldentrophy Software. Based on **HyperViper Menu** by Amogususer227. This version is published
+by **aflyed** at [github.com/aflyed/HyperViper-Menu](https://github.com/aflyed/HyperViper-Menu).
+This is not an official version of either. The launcher includes [Frida](https://frida.re), under
+the wxWindows Library Licence. The launcher's About card in Settings shows the same credits.
 
 If you share the menu or the launcher, keep `LICENSE` and share the source code too. Every update
 already carries the menu's source inside it.

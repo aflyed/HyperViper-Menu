@@ -60,7 +60,7 @@ bool rigFirst = true;  // whether the game poses your monkey before or after it 
 bool tagged = true;  // whether the game says you are It
 bool tagHost = false;  // whether the fake game says you are master client
 bool tagTargetNone = false;  // aiming at nothing for the Tag Gun visual test
-int tagReports = 0, jumps = 0;
+int tagReports = 0, tagSelfs = 0, jumps = 0;
 float wallAt = -1;  // something this close in every direction, facing wallNormal
 Vec3 wallNormal{0, 1, 0};
 // Body tracking, like GorillaIK: your torso's real direction, stored compared to your monkey's
@@ -124,6 +124,12 @@ int reportTagsNear(Vec3, float far) {
     sim::tagReports++;
     sim::changes++;
     return 1;
+}
+bool tagSelf() {
+    if (!sim::tagHost) return false;  // the game refuses self tags unless you are master client
+    sim::tagSelfs++;
+    sim::changes++;
+    return true;
 }
 std::vector<PlayerLabel> playerPlatforms() { return sim::players; }
 std::vector<PlayerInfo> playerInfos() {
@@ -435,7 +441,7 @@ static void testEveryMod() {
     CHECK(dead == 0);
     CHECK(restored());
     std::printf("%zu categories, %zu mods and settings\n", all.size(), total);
-    CHECK(total == 453);  // README.md says how many
+    CHECK(total == 454);  // README.md says how many
 }
 
 static void enableAll(bool withPublicTag = false) {
@@ -1009,6 +1015,21 @@ static void testMoreTagAndSpeed() {
     frames(140);
     CHECK(sim::tagReports == tagged);  // not It: nothing happens
     pressMod("Auto Tag [Near]");
+    clean();
+
+    // Tag Self: a one-shot action that works as host only (the game refuses self tags otherwise)
+    sim::tagHost = false;
+    int selfs = sim::tagSelfs;
+    pressMod("Tag Self");
+    frames(1);
+    CHECK(sim::tagSelfs == selfs);  // not host: nothing happens
+    CHECK(!named("Tag Self").enabled && !named("Tag Self").running);  // an action, not a toggle
+    sim::tagHost = true;
+    pressMod("Tag Self");
+    frames(1);
+    CHECK(sim::tagSelfs == selfs + 1);
+    CHECK(!named("Tag Self").enabled);
+    sim::tagHost = false;
     clean();
 
     // Speed Boost Gun: launches you where your hand points, once per click
@@ -1685,6 +1706,7 @@ static void testLanguages() {
     CHECK(named("Language").label() == "Sprache: Deutsch");
     CHECK(named("Fly Speed").label() == "Flugtempo: Normal");
     CHECK(named("Tag Gun [RG + RT]").label() == "Tag-Pistole [RG + RT]");
+    CHECK(named("Tag Self").label() == "Tag-Selbst");
     frames(2);
     auto shown = [](char const* s) {  // card text is wrapped and styled, so join it first
         std::string flat;
@@ -1753,6 +1775,7 @@ static void testLanguages() {
     CHECK(named("Language").label() == "Idioma: Español");
     CHECK(named("Fly Speed").label() == "Velocidad de vuelo: Normal");
     CHECK(named("Tag Gun [RG + RT]").label() == "Pistola Tag [RG + RT]");
+    CHECK(named("Tag Self").label() == "Tag a mí mismo");
     frames(2);
     sim::in = {}; frames(3); sim::in.y = true; frames(20);
     auto toMainEs = [] {
@@ -2574,7 +2597,7 @@ static void testStreamer() {
     for (int p = 0; p < tagIndex / menu::kRows; p++) touch(menu::kNext);
     CHECK(rowText(tagIndex % menu::kRows) == "Tag" && visible("LOCKED: public lobby"));
     touch(tagIndex % menu::kRows);
-    CHECK(rowText(0) == "Tag Gun [RG + RT]" && rowText(1) == "Tag Blast [RT]" && rowText(2) == "Auto Tag [Near]");
+    CHECK(rowText(0) == "Tag Gun [RG + RT]" && rowText(1) == "Tag Blast [RT]" && rowText(2) == "Auto Tag [Near]" && rowText(3) == "Tag Self");
     CHECK(visible("Tag mode: public lobby") && !visible("LOCKED: public lobby"));  // status stops saying locked on the Tag page
     touch(0);
     CHECK(named("Tag Gun [RG + RT]").enabled && named("Tag Gun [RG + RT]").running);

@@ -101,18 +101,17 @@ jobs:
           Menu build: \`$BUILD\`
 
           Changes in this build:
-          - New **Info ESP** mod in Effects: shows the platform (Steam or Meta) and the FPS of every other player above their head, also through walls.
-          - FPS is read from the stats the game syncs for every player (\`RigContainer.PlayerStats.FPS\`, with \`VRRig.fps\` as fallback). A \`?\` means the game did not send a value.
-          - Info ESP uses the game's UI panel with depth testing off (\`UI/Default\`, \`unity_GUIZTestMode\` = Always) and the menu's font. It is locked in public lobbies unless Illegal Mode is on.
-          - The headset log shows what was found: \`world labels: shader=UI/Default SetInt=1 -> over walls=1\` and \`player fps: container=1 stats=1 fpsField=1 System.Int16 rigfps=1 -> 72\`.
-          - Keeps the host (master client) Tag mods and the new menu theme from v1.0.4.
+          - **Tag Gun fixed**: it no longer loses its target when the aim ray touches the other player's own collider. It now picks the nearest monkey along your aim line, like Auto Tag picks nearby ones; the game still validates the tag.
+          - **New Tag Self** in the Tag category: press it to make yourself It (or infected) right away. Works as host (master client), like the other direct Tag mods; in other lobbies the game refuses self tags.
+          - **Launcher credits**: the About card now names the authors (ii's Stupid Menu by Goldentrophy Software, HyperViper Menu by Amogususer227, published by aflyed on GitHub) and lists Tag Self and Info ESP.
+          - Keeps Info ESP from v1.0.5 and the host (master client) Tag mods and new menu theme from v1.0.4.
 
           APK:
           - File: \`HyperViper-Launcher.apk\`
           - Size: $SIZE bytes
           - SHA-256: \`$HASH\`
 
-          Root is required. Info ESP and the Tag changes are tested on the PC test game, not yet in a live Quest game. If Info ESP shows no labels, check whether \`UI/Default\` and \`RigContainer.PlayerStats\` exist in your game build; a \`?\` instead of a number means the FPS was not synced.
+          Root is required. The Tag changes and Info ESP are tested on the PC test game, not yet in a live Quest game. Tag Gun and Tag Self work best as host (master client) in a private lobby; if nothing happens, the Tag page footer shows \`host=\`, \`mgr=\`, \`it=\` and \`direct=\`. The headset log gets \`tag self: host=1 mgr=1 direct=1 local=1 -> 1\` when Tag Self runs.
           EOF
           TITLE="HyperViper Root Menu $TAG (Build $BUILD)"
           if gh release view "$TAG" >/dev/null 2>&1; then

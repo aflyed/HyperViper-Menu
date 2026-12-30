@@ -1051,9 +1051,9 @@ std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDi
     if (rigs.empty()) return std::nullopt;
     auto* mine = localRigObject();
     auto* localPlayer = localNetPlayer();
-    // A wall closer than the target blocks the shot, but a hit on the target itself does not.
-    float blocked = 1e9f;
-    if (auto wall = raycast(from, direction, maxDistance)) blocked = length(*wall - from) + 0.35f;
+    // No wall check: a physics ray also hits the other player's own collider, and that made Tag Gun
+    // reject valid targets. Tag Blast and Auto Tag do not check walls either; the game still
+    // validates every tag.
     std::optional<TagCandidate> best;
     float bestScore = 1e9f;
     for (auto* rig : rigs) {
@@ -1072,7 +1072,7 @@ std::optional<TagCandidate> findTagTarget(Vec3 from, Vec3 direction, float maxDi
         }
         Vec3 rel = at - from;
         float along = dot(rel, direction);
-        if (along < 0.25f || along > maxDistance || along > blocked) continue;
+        if (along < 0.25f || along > maxDistance) continue;
         float across = length(rel - direction * along);
         float near = 0.7f + along * 0.05f;  // how far off the aim line can still hit
         if (across > near) continue;
@@ -1121,6 +1121,17 @@ int reportTagsNear(Vec3 from, float maxDistance) {
         if (reportTagPlayer(creator)) tagged++;
     }
     return tagged;
+}
+
+// Tag Self: changes the active tag manager directly, as host (master client). The game refuses
+// self tags through ReportTag (the sender must be It, or infected and not the target).
+bool tagSelf() {
+    if (!has(Need::Tag)) return false;
+    auto* local = localNetPlayer();
+    bool ok = local && isNetPlayerObject(local) && tagDirectActive() && directTagPlayer(local);
+    LOGI("tag self: host=%d mgr=%d direct=%d local=%d -> %d", isMasterClient() ? 1 : 0, activeTagManager() ? 1 : 0,
+         tagDirectReady() ? 1 : 0, local ? 1 : 0, ok ? 1 : 0);
+    return ok;
 }
 
 std::string tagDiagnostics() {

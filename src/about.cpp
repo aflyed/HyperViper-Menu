@@ -236,6 +236,7 @@ std::unordered_map<std::string_view, Text> const& texts() {
         {"Tag Gun [RG + RT]", {"Tags the monkey nearest your aim, up to 6 m (24 m as host), in public lobbies too.", "You must be It, or host (master client). Hold right grip to aim, then pull right trigger."}},
         {"Tag Blast [RT]", {"Tags every monkey near you at once, up to 6 m (24 m as host), also in public lobbies.", "You must be It, or host (master client). Pull right trigger."}},
         {"Auto Tag [Near]", {"Tags every monkey near you while you are It, or always as host, also in public lobbies.", "Switch it on and get close to other monkeys. It tags once every 0.8 seconds."}},
+        {"Tag Self", {"Makes you It (or infected) right away, also in public lobbies.", "Works as host (master client), like the other direct Tag mods. In other lobbies the game does not allow tagging yourself."}},
 
         // ---- Build ----
         {"Spawn Cube", {"Puts a solid cube in front of you. Only you see what you build.", kBuild}},

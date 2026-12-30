@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The list of mods, grouped into categories. Every mod affects only your own player or
-// things only you can see, except Tag Gun, Tag Blast and Auto Tag, which ask the game to tag other players.
+// things only you can see, except Tag Gun, Tag Blast, Auto Tag and Tag Self, which change who is tagged.
 #pragma once
 #include <string>
 #include <vector>
@@ -41,7 +41,7 @@ struct Category {
     std::string name;
     std::vector<Mod> mods;
     bool alwaysAllowed = false;
-    bool publicTag = false;  // Tag Gun, Tag Blast and Auto Tag also work in public lobbies (the game still checks It)
+    bool publicTag = false;  // Tag Gun, Tag Blast, Auto Tag and Tag Self also work in public lobbies (the game still checks It)
 };
 
 std::vector<Category>& categories();

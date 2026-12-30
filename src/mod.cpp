@@ -1089,7 +1089,7 @@ void modFrame(double now) {
     micFrame(f);
     stream::frame(f);  // Streamer Mode link, Stream Chat and platform labels also work when mods are locked
     if (!active) {
-        tickPublicMods(f);  // Tag Gun, Tag Blast and Auto Tag are available in public lobbies too
+        tickPublicMods(f);  // Tag Gun, Tag Blast, Auto Tag and Tag Self are available in public lobbies too
         return;
     }
     tickMods(f);

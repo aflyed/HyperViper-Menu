@@ -998,8 +998,8 @@ public final class MainActivity extends Activity {
 
         LinearLayout about = card(this);
         about.addView(text(this, "About", 17, TEXT, true));
-        about.addView(text(this, "HyperViper Root Menu is based on ii's Stupid Menu by Goldentrophy Software. Free software under the GPL-3.0 license; "
-                + "every update includes its source code. Uses Frida and root to load the menu. Includes Tag Gun, Tag Blast, Auto Tag and speed boosts, plus an optional installer "
+        about.addView(text(this, "HyperViper Root Menu is based on ii's Stupid Menu by Goldentrophy Software and on HyperViper Menu by Amogususer227; this version is published by aflyed at github.com/aflyed/HyperViper-Menu. Free software under the GPL-3.0 license; "
+                + "every update includes its source code. Uses Frida and root to load the menu. Includes Tag Gun, Tag Blast, Auto Tag, Tag Self, Info ESP and speed boosts, plus an optional installer "
                 + "for a Gorilla Tag APK you provide; no game files are bundled.\n\nWorks in private and modded lobbies, and when you're not in a lobby. "
                 + "Illegal Mode, above Disconnect, lets mods run in public lobbies after a ban warning: that is cheating and Gorilla Tag can ban your account. "
                 + "Menu Settings > Language switches the menu between English, Deutsch and Espa\u00f1ol. "

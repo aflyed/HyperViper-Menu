@@ -243,6 +243,15 @@ OVERRIDES = {
         "Schalte es ein und geh nah an andere Affen. Es taggt alle 0,8 Sekunden.",
         "Actívalo y acércate a otros monos. Hace tag cada 0,8 segundos.",
     ),
+    "Tag Self": ("Tag-Selbst", "Tag a mí mismo"),
+    "Makes you It (or infected) right away, also in public lobbies.": (
+        "Macht dich sofort It (oder infiziert), auch in öffentlichen Lobbys.",
+        "Te hace It (o infectado) al instante, también en salas públicas.",
+    ),
+    "Works as host (master client), like the other direct Tag mods. In other lobbies the game does not allow tagging yourself.": (
+        "Funktioniert als Host (Master Client), wie die anderen direkten Tag-Mods. In anderen Lobbys erlaubt das Spiel kein Selbst-Taggen.",
+        "Funciona como anfitrión (master client), como los otros mods de Tag directos. En otras salas el juego no permite hacerte tag a ti mismo.",
+    ),
     "Info ESP": ("Info-ESP", "Info ESP"),
     "Shows the platform (Steam or Meta) and the FPS of every other player, also through walls.": (
         "Zeigt die Plattform (Steam oder Meta) und die FPS jedes anderen Spielers, auch durch Wände.",
