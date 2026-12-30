@@ -90,6 +90,12 @@ struct Props {
 };
 Object cube(Vec3 size, Color c, bool solid = false) { return Object::shape(Shape::Cube, size, c, solid); }
 Object ball(float size, Color c, bool solid = false) { return Object::shape(Shape::Ball, {size, size, size}, c, solid); }
+void launchBall(Vec3 at, Vec3 velocity, float size, Color color) {
+    auto o = ball(size, color, true);
+    o.setPose({at, kNoTurn});
+    o.addPhysics(velocity);
+    leftovers.add(std::move(o));
+}
 
 struct Every {  // true at most once per interval
     double last = -1;
@@ -196,18 +202,35 @@ void platform(Frame& f, bool left) {
 Object underfoot, bigFloor;
 
 // ---- Teleporting ----
-struct Spot { bool set = false; Vec3 pos; Object marker; };
+struct Spot { bool set = false; Vec3 pos; std::string map; Object marker; };
 std::array<Spot, 3> spots;
 bool hasLast = false;
 Vec3 lastPlace;
+std::string currentMap() {
+    auto info = game::lobbyInfo();
+    if (!info.gameMode) return {};
+    std::string map = info.gameMode->substr(0, info.gameMode->find(';'));
+    map.erase(std::remove_if(map.begin(), map.end(), [](unsigned char c) { return c <= ' '; }), map.end());
+    return map;
+}
 void go(Frame& f, Vec3 to) {
     lastPlace = f.pos;
     hasLast = true;
     f.pos = to;
     f.vel = {};
 }
-template <int I> void saveSpot(Frame& f) { spots[I].set = true; spots[I].pos = f.pos; spots[I].marker.destroy(); }
-template <int I> void goSpot(Frame& f) { if (spots[I].set) go(f, spots[I].pos); }
+template <int I> void saveSpot(Frame& f) {
+    spots[I].set = true;
+    spots[I].pos = f.pos;
+    spots[I].map = currentMap();
+    spots[I].marker.destroy();
+}
+template <int I> void goSpot(Frame& f) {
+    if (!spots[I].set) return;
+    std::string here = currentMap();
+    if (!spots[I].map.empty() && !here.empty() && spots[I].map != here) return;  // saved on another map
+    go(f, spots[I].pos);
+}
 std::deque<std::pair<Vec3, double>> history;
 struct Hook { bool on = false; Vec3 at; std::array<Object, 12> rope; };
 std::array<Hook, 2> hooks;  // right, left
@@ -1312,10 +1335,7 @@ std::vector<Category> build() {
         }),
         toggle("Throw Balls [A]", Need::Physics, [](Frame& f) {
             if (!f.pressed(&In::a)) return;
-            auto o = ball(0.18f, kColors[buildColor], true);
-            o.setPose({f.right.pos + pointing(f.right) * 0.3f, kNoTurn});
-            o.addPhysics(pointing(f.right) * 12);
-            leftovers.add(std::move(o));
+            launchBall(f.right.pos + pointing(f.right) * 0.3f, pointing(f.right) * 12, 0.18f, kColors[buildColor]);
         }),
         toggle("Air Draw [RT]", Need::None, [](Frame& f) { draw(f, kColors[buildColor]); }),
         toggle("Rainbow Draw [RT]", Need::None, [](Frame& f) { draw(f, rainbow(seconds() * 0.4f)); }),
@@ -1331,10 +1351,7 @@ std::vector<Category> build() {
             static Every ready;
             if (!(f.in.rightGrab && f.in.rightTrigger > 0.5f) || !ready(0.08)) return;
             Vec3 dir = pointing(f.right);
-            auto o = ball(0.16f, kColors[buildColor], true);
-            o.setPose({f.right.pos + dir * 0.35f, kNoTurn});
-            o.addPhysics(dir * 24.0f + kUp * 1.5f);
-            leftovers.add(std::move(o));
+            launchBall(f.right.pos + dir * 0.35f, dir * 24.0f + kUp * 1.5f, 0.16f, kColors[buildColor]);
         }),
         choice("Build Color", &buildColor, colorNames()),
         choice("Brush Size", &drawSize, {"Thin", "Normal", "Thick"}),
@@ -1431,10 +1448,9 @@ std::vector<Category> build() {
             static Every ready;
             if (f.in.rightTrigger < 0.5f || !ready(0.12)) return;
             float a = seconds() * 3.7f;
-            auto o = ball(0.07f, rainbow(a), true);
-            o.setPose({f.right.pos + pointing(f.right) * 0.25f, kNoTurn});
-            o.addPhysics(pointing(f.right) * (6.0f + std::sin(a) * 2.0f) + kUp * (9.0f + std::cos(a * 1.3f) * 2.0f));
-            leftovers.add(std::move(o));
+            launchBall(f.right.pos + pointing(f.right) * 0.25f,
+                       pointing(f.right) * (6.0f + std::sin(a) * 2.0f) + kUp * (9.0f + std::cos(a * 1.3f) * 2.0f), 0.07f,
+                       rainbow(a));
         }),
     }});
 
@@ -1631,9 +1647,10 @@ void save() {
             }
         for (size_t i = 0; i < spots.size(); i++) {
             if (!spots[i].set) continue;
-            char line[128];
-            std::snprintf(line, sizeof line, "@spot%zu\t%.9g %.9g %.9g\n", i + 1, static_cast<double>(spots[i].pos.x),
-                          static_cast<double>(spots[i].pos.y), static_cast<double>(spots[i].pos.z));
+            char line[192];
+            std::snprintf(line, sizeof line, "@spot%zu\t%s %.9g %.9g %.9g\n", i + 1, spots[i].map.c_str(),
+                          static_cast<double>(spots[i].pos.x), static_cast<double>(spots[i].pos.y),
+                          static_cast<double>(spots[i].pos.z));
             out << line;
         }
         if (!out.flush()) { LOGE("couldn't save settings"); return; }
@@ -1799,7 +1816,7 @@ void loadMods(std::string const& path, std::string const& oldPath) {
     // One of them may be crashing it, so keep the settings but leave the mods off.
     bool crashed = std::ifstream(guardPath).good();
     bool renamed = !std::ifstream(path).good();
-    for (auto& s : spots) { s.set = false; s.pos = {}; s.marker.destroy(); }
+    for (auto& s : spots) { s.set = false; s.pos = {}; s.map.clear(); s.marker.destroy(); }
     std::ifstream in(renamed ? oldPath : path, std::ios::binary);
     int count = 0;
     for (std::string line; std::getline(in, line);) {
@@ -1809,10 +1826,17 @@ void loadMods(std::string const& path, std::string const& oldPath) {
         if (renamed && name == "Theme") continue;  // start on the new main theme
         if (name.size() == 6 && name.compare(0, 5, "@spot") == 0 && name[5] >= '1' && name[5] <= '3') {
             float x = 0, y = 0, z = 0;
-            if (std::sscanf(value.c_str(), "%f %f %f", &x, &y, &z) == 3 && std::isfinite(x) && std::isfinite(y) && std::isfinite(z)) {
+            char map[48] = "";
+            bool valid = std::sscanf(value.c_str(), "%47s %f %f %f", map, &x, &y, &z) == 4;
+            if (!valid) {
+                map[0] = '\0';
+                valid = std::sscanf(value.c_str(), "%f %f %f", &x, &y, &z) == 3;  // files before v1.0.3
+            }
+            if (valid && std::isfinite(x) && std::isfinite(y) && std::isfinite(z)) {
                 auto& s = spots[static_cast<size_t>(name[5] - '1')];
                 s.set = true;
                 s.pos = {x, y, z};
+                s.map = map;
             }
             continue;
         }

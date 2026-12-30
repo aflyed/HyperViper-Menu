@@ -738,12 +738,20 @@ static void testSavedThings() {
     // Saved spots live in the settings file and come back after a restart.
     sim::pos = {12.5f, -3.25f, 44.75f};
     act("Save Spot 1");
-    CHECK(fileText("saved-things.txt").find("@spot1\t12.5 -3.25 44.75") != std::string::npos);
+    CHECK(fileText("saved-things.txt").find("@spot1\tx 12.5 -3.25 44.75") != std::string::npos);
     sim::pos = {0, 0, 0};
     act("Go to Spot 1");
     CHECK(length(sim::pos - Vec3{12.5f, -3.25f, 44.75f}) < 1e-3f);
     loadMods("saved-things.txt");
     sim::pos = {0, 0, 0};
+    act("Go to Spot 1");
+    CHECK(length(sim::pos - Vec3{12.5f, -3.25f, 44.75f}) < 1e-3f);
+    // A spot saved on one map does nothing on another map.
+    sim::lobby = {true, true, "canyon;DEFAULT;Casual;;"};
+    sim::pos = {7, 8, 9};
+    act("Go to Spot 1");
+    CHECK(length(sim::pos - Vec3{7, 8, 9}) < 1e-3f);
+    sim::lobby = {true, true, "x"};
     act("Go to Spot 1");
     CHECK(length(sim::pos - Vec3{12.5f, -3.25f, 44.75f}) < 1e-3f);
 
@@ -764,6 +772,25 @@ static void testSavedThings() {
     frames(1);
     CHECK(named("Soundboard Sound").label() == "Soundboard Sound: Beta");
 
+    // A saved sound that is no longer in the launcher list falls back to the sound the picker shows.
+    soundboard::resetForTest();
+    frames(1);
+    {
+        std::ofstream only("saved-things.txt", std::ios::binary);
+        only << "Soundboard Sound\tGone Sound\n";
+    }
+    loadMods("saved-things.txt");
+    soundboard::setItemsForTest({{"a1", "Alpha", 44100}, {"b2", "Beta", 22050}});
+    frames(1);
+    CHECK(named("Soundboard Sound").label() == "Soundboard Sound: Alpha");
+    pressMod("Hide FPS");
+    pressMod("Hide FPS");
+    CHECK(fileText("saved-things.txt").find("Soundboard Sound\tAlpha") != std::string::npos);
+    CHECK(fileText("saved-things.txt").find("Gone Sound") == std::string::npos);
+
+    // Restore the saved spot, then check that broken spot lines are ignored.
+    sim::pos = {12.5f, -3.25f, 44.75f};
+    act("Save Spot 1");
     // Broken spot lines are ignored and leave that spot empty.
     {
         std::ofstream extra("saved-things.txt", std::ios::app);

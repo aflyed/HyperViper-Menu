@@ -7,9 +7,10 @@ search with a keyboard, and **three languages: English, Deutsch and Español**.
 
 This build adds:
 
-- **More saving**: **Save Spot 1 / 2 / 3** positions are written to the settings file and survive a
-  game restart. The **Soundboard Sound** picker remembers the selected sound by name, even when the
-  launcher list arrives after the menu loaded. Invalid saved choices no longer break saving.
+- **More saving**: **Save Spot 1 / 2 / 3** positions are written to the settings file with their
+  map and survive a game restart; **Go to Spot** only works on that map. The **Soundboard Sound**
+  picker remembers the selected sound by name, even when the launcher list arrives after the menu
+  loaded. Invalid saved choices no longer break saving.
 - **New mods**: **Ball Cannon [RG + RT]** and **Fireworks [RT]** shoot bouncy physics balls, and
   **Companion Cube** floats beside you. All three are visual only: other players do not see them.
 - **Illegal Mode**, a button above **Disconnect** in the hand menu and in the ImGui top bar, with a

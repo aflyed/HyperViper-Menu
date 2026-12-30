@@ -67,10 +67,12 @@ void applyItemsLocked() {
                 std::string const& name = items[i].name.empty() ? items[i].id : items[i].name;
                 if (name == pendingName) {
                     selected = static_cast<int>(i);
-                    pendingName.clear();
                     break;
                 }
             }
+            // If the saved sound is gone, keep what the picker shows now, so the file and the
+            // picker cannot disagree.
+            pendingName.clear();
         }
         selected = std::clamp(selected, 0, static_cast<int>(items.size()) - 1);
     }
