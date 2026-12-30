@@ -366,12 +366,12 @@ The source is published on GitHub in this repository (public, branch `main`).
 
 The built APK is attached to the [latest release](../../releases/latest):
 
-    HyperViper-Launcher.apk (36,971,565 bytes, build 25f7a1e)
-    SHA-256 ba88e05eef4c6b624e7408ba023a7ac7d99fb74e63191154a3dc0ae27753f557
+    HyperViper-Launcher.apk (36,971,565 bytes, build c849b00)
+    SHA-256 d752b0a1cae57e354899729c72650805f985ceff3f6b9cf59b12d99b723b7eba
 
-Release `v1.0.1` fixes the Tag Gun and the tag mod crashes. It is signed with the build key saved
+Release `v1.0.2` fixes the Tag Gun and the tag mod crashes. It is signed with the build key saved
 in the GitHub Actions secrets; the older `v1.0.0` APK used a different key, so uninstall it before
-installing `v1.0.1`.
+installing `v1.0.2`.
 
 To push later changes, save a GitHub token with `repo` scope as `GITHUB_TOKEN` (in Freebuff under
 Settings -> Project settings -> Secrets, or in your shell) and run from `quest-mod`:
