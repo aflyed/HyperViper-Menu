@@ -395,13 +395,15 @@ The source is published on GitHub in this repository (public, branch `main`).
 
 The built APK is attached to the [latest release](../../releases/latest):
 
-    HyperViper-Launcher.apk (36,979,757 bytes, build 9a7ed80)
-    SHA-256 40eb24165c891d2473d1931eaadaeebd35d1f127e49b450cc31632bfca287ff0
+    HyperViper-Launcher.apk (36,983,853 bytes, build 9f01caf)
+    SHA-256 d64e5397812a4b2ea5161703bd4f37806ed785432620c7ffdf6b28693f85b68f
 
-Release `v1.0.3` adds saved spots, the saved soundboard pick, Ball Cannon, Companion Cube and
-Fireworks, and keeps the Tag fixes from `v1.0.2`. It is signed with the build key saved in the
-GitHub Actions secrets; the older `v1.0.0` APK used a different key, so uninstall it before
-installing `v1.0.3`.
+Release `v1.0.4` adds host (master client) direct tagging with `GorillaTagManager` up to 24 m,
+the Tag page footer diagnostics (`host=`, `mgr=`, `it=`) and the new default menu theme. Release
+`v1.0.3` added saved spots, the saved soundboard pick, Ball Cannon, Companion Cube and Fireworks,
+and kept the Tag fixes from `v1.0.2`. Releases from `v1.0.3` on are signed with the build key
+saved in the GitHub Actions secrets; the older `v1.0.0` APK used a different key, so uninstall it
+before installing `v1.0.4`.
 
 To push later changes, save a GitHub token with `repo` scope as `GITHUB_TOKEN` (in Freebuff under
 Settings -> Project settings -> Secrets, or in your shell) and run from `quest-mod`:
