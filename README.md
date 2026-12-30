@@ -353,6 +353,12 @@ There is also a version for games patched with scotland2: run `scripts/setup.ps1
 The source is published at https://github.com/leon-janz/HyperViper-Menu (public, branch `main`).
 `quest-mod` is its own git repository; the APK and test outputs are not committed.
 
+The built APK is attached to the release:
+https://github.com/leon-janz/HyperViper-Menu/releases/latest
+
+    HyperViper-Launcher.apk (37,024,813 bytes, build 972bd80)
+    SHA-256 0220ab4a6cde1a0e32b1f02a7a879858c001780505bdec9a53d97378d0ed5870
+
 To push later changes, save a GitHub token with `repo` scope as `GITHUB_TOKEN` (in Freebuff under
 Settings -> Project settings -> Secrets, or in your shell) and run from `quest-mod`:
 
