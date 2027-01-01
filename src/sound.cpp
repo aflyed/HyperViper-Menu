@@ -56,7 +56,8 @@ std::vector<char const*> numbers() {
 // ---- Built-in sounds made by the menu itself (no launcher or MP3 needed) ----
 constexpr int kSynthRate = 22050;
 constexpr float kPi = 3.14159265f;
-enum SynthKind { kAirhorn, kBoom, kLaser, kDing, kSiren, kSadTrombone, kVictory, kCoin, kLevelUp, kError, kRobot, kBassDrop, kBoing, kClap, kChime, kAlarm };
+enum SynthKind { kAirhorn, kBoom, kLaser, kDing, kSiren, kSadTrombone, kVictory, kCoin, kLevelUp, kError, kRobot, kBassDrop, kBoing, kClap, kChime, kAlarm,
+                 kSciFi, kSparkle, kPop };
 
 void addTone(std::vector<float>& out, float freq, float seconds, float gain, int wave, float decay, float freqEnd = -1) {
     int n = std::max(1, static_cast<int>(seconds * kSynthRate));
@@ -131,6 +132,12 @@ std::vector<float> makeSynth(int kind) {
         case kAlarm:
             for (int i = 0; i < 2; i++) { addTone(out, 880, 0.2f, 0.3f, 1, 0.3f); addTone(out, 660, 0.2f, 0.3f, 1, 0.3f); }
             break;
+        case kSciFi:
+            addTone(out, 900, 0.12f, 0.35f, 2, 1.0f, 300); addTone(out, 300, 0.25f, 0.3f, 1, 2.0f, 120); break;
+        case kSparkle:
+            for (float f : {1320.0f, 1661.2f, 1975.5f, 2637.0f}) addTone(out, f, 0.09f, 0.28f, 0, 3.0f); break;
+        case kPop:
+            addTone(out, 320, 0.11f, 0.6f, 0, 2.0f, 720); addNoise(out, 0.025f, 0.25f, 6.0f); break;
     }
     return out;
 }
@@ -152,6 +159,8 @@ void tapSound(Frame& f) {
         touched[left] = now;
     }
 }
+void jumpSound(Frame& f) { if (f.pressed(&game::Input::a)) play(244); }
+void gripSound(Frame& f) { if (f.pressed(&game::Input::rightGrab)) play(148); }
 
 // ---- Microphone ----
 bool muted = false, stopped = false, showMic = false, hearSelf = false, echoing = false;
@@ -233,6 +242,12 @@ Category soundCategory() {
         note<295>("Piano F"), note<296>("Piano F#"), note<297>("Piano G"), note<298>("Piano G#"), note<299>("Piano A"),
         note<300>("Piano A#"), note<301>("Piano B"), note<302>("Piano C"), note<303>("Piano C#"), note<304>("Piano D"),
         note<305>("Piano D#"), note<306>("Piano E"), note<307>("Piano High F"),
+        spamMod<[] { static int i = 0; constexpr int ids[]{295, 297, 299, 301, 302, 304, 306, 307}; return ids[(i++) % 8]; }>("Piano Scale Spam [RG]"),
+        spamMod<[] { static int i = 0; constexpr int ids[]{40, 44, 47, 52, 44, 49}; return ids[(i++) % 6]; }>("Crystal Chord Spam [RG]"),
+        spamMod<alternate<244, 148>>("Ding Tick Spam [RG]"),
+        {"Jump Sound [A]", Mod::Toggle, Need::Sounds, jumpSound, nullptr, nullptr, 0, nullptr, {}, false},
+        {"Grip Sound [RG]", Mod::Toggle, Need::Sounds, gripSound, nullptr, nullptr, 0, nullptr, {}, false},
+        synthMod<kSciFi>("Sci-Fi"), synthMod<kSparkle>("Sparkle"), synthMod<kPop>("Pop"),
     }};
 }
 
@@ -242,6 +257,19 @@ Category micCategory() {
         micFlag<&showMic>("VRChat Mic Indicators [B]"),
         micFlag<&hearSelf>("Microphone Feedback"),
         {"Reload Microphone", Mod::Action, Need::Mic, [](Frame&) { restartMic(); }, nullptr, nullptr, 0, nullptr, {}, false},
+        {"Studio Microphone", Mod::Toggle, Need::Mic, quality<48000, 32000>, nullptr, usualQuality, kQuality, nullptr, {}, false},
+        {"Podcast Microphone", Mod::Toggle, Need::Mic, quality<44100, 48000>, nullptr, usualQuality, kQuality, nullptr, {}, false},
+        {"Unmute Microphone", Mod::Action, Need::Mic, [](Frame&) {
+            muted = false;
+            stopped = false;
+            if (auto rec = game::micRecording(); rec && !*rec) game::setMicRecording(true);
+            for (auto& c : categories())
+                for (auto& m : c.mods)
+                    if (m.name == "Mute Microphone") {
+                        if (m.running && m.off) m.off();
+                        m.running = m.enabled = false;
+                    }
+        }, nullptr, nullptr, 0, nullptr, {}, false},
     }, true};
 }
 

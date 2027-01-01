@@ -1,12 +1,15 @@
 # HyperViper Root Menu
 
 A Gorilla Tag mod menu and launcher for **rooted Meta Quest 2, 3 and 3S** headsets, based on
-HyperViper Menu and **ii's Stupid Menu**. It has 16 categories, **454 mods and settings**, saved
+HyperViper Menu and **ii's Stupid Menu**. It has 16 categories, **554 mods and settings**, saved
 settings, an on-screen list of enabled mods, 32 themes and 5 menu designs, a floating ImGui window, a
 search with a keyboard, and **three languages: English, Deutsch and Español**.
 
 This build adds:
 
+- **100 new mods** (554 total): Fly 6, Speed 12, Rig 8, Gravity 6, Platforms 5, Teleport 8,
+  Tag 3, Build 8, Effects 8, World 8, Movement 10, Sound 8, Microphone 3, Info Display 4 and
+  Performance 3. Every new mod has help text in English, Deutsch and Español.
 - **Tag Gun**: picks its target like Auto Tag picks nearby players (nearest to the aim line, no
   wall check) and writes what it sees to the headset log: `tag gun aim:` every 2 s while you aim,
   `tag gun click:` on every trigger pull and `tag gun: trigger without grip` when right grip is

@@ -407,6 +407,22 @@ Category rigCategory() {
             m.fresh = false;
             moveTo(r, m.from.body.pos);
         }>("Freeze Rig"),
+        pose<kHead, [](P& r) { if (now.in.rightGrab) r.head.rot = r.head.rot * euler(0, 180, 0); }>("Look Behind [RG]"),
+        pose<kHead, [](P& r) { r.head.rot = r.head.rot * euler(std::sin(static_cast<float>(now.time) * 7) * 25, 0, 0); }>("Nod Yes"),
+        pose<kHead, [](P& r) {
+            if (now.in.b)
+                r.head.rot = r.head.rot * euler(std::sin(static_cast<float>(now.time) * 28) * 18, 0, std::sin(static_cast<float>(now.time) * 23) * 12);
+        }>("Head Shake [B]"),
+        pose<kLimbs, [](P& r) {
+            float w = std::sin(static_cast<float>(now.time) * 6);
+            r.left.pos = r.left.pos + kUp * (w * 0.25f);
+            r.right.pos = r.right.pos - kUp * (w * 0.25f);
+            r.torso.kind = Torso::Straight;
+        }>("Puppet Hands"),
+        pose<kBody, [](P& r) { turnBody(r, euler(0, headYaw(), spin(360))); }>("Barrel Roll Body"),
+        pose<kShow, [](P& r) { move(r, shake(0.035f)); }>("Jitter Rig"),
+        pose<kHead, [](P& r) { if (now.in.a) r.head.rot = r.head.rot * euler(0, 0, spin(540)); }>("Head Roll [A]"),
+        pose<kLimbs, [](P& r) { hands(r, at(r, -0.28f, 0.65f, 0.05f), at(r, 0.28f, 0.65f, 0.05f), r.body.rot); }>("Hands Up"),
     }};
 }
 

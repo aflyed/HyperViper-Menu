@@ -442,7 +442,7 @@ static void testEveryMod() {
     CHECK(dead == 0);
     CHECK(restored());
     std::printf("%zu categories, %zu mods and settings\n", all.size(), total);
-    CHECK(total == 454);  // README.md says how many
+    CHECK(total == 554);  // README.md says how many
 }
 
 static void enableAll(bool withPublicTag = false) {

@@ -101,17 +101,18 @@ jobs:
           Menu build: \`$BUILD\`
 
           Changes in this build:
-          - **Tag Gun diagnostics**: Tag Gun now writes what it sees to the headset log — \`tag gun aim: ...\` every 2 s while you hold right grip, \`tag gun click: ...\` on every trigger pull, and \`tag gun: trigger without grip\` when right grip is not held.
-          - **Tag Gun** picks the nearest player along the aim line without a wall raycast, and the aim dot and the click use the same range rule. The cause of "Tag Gun does nothing" is not confirmed yet; the log lines show where it stops.
-          - **Tag Self** (from v1.0.6) stays: makes you It (or infected) as host; logs \`tag self: host=1 mgr=1 direct=1 local=1 -> 1\`.
-          - Launcher credits from v1.0.6 stay (authors, aflyed GitHub repo, Tag Self and Info ESP listed), plus Info ESP from v1.0.5.
+          - **100 new mods**: the menu now has **554 mods and settings** in 16 categories. New entries cover Fly (6), Speed (12), Rig (8), Gravity (6), Platforms (5), Teleport (8), Tag (3), Build (8), Effects (8), World (8), Movement (10), Sound (8), Microphone (3), Info Display (4) and Performance (3).
+          - New Fly, Speed, Rig, Gravity, Platform, Teleport, Tag, Build, Effect, World, Movement, Sound, Microphone, Info Display and Performance mods, including moving and trampoline platforms, a bridge builder, new Rig poses, synth sounds and microphone options.
+          - Thunderstorm keeps rain on while Rain is still enabled, Fast and Slow Day Cycle are mutually exclusive, and saved group mods load one per group.
+          - Full help text and translations for every new mod in English, Deutsch and Español.
+          - Previous features stay: Tag Gun and Tag Self, Info ESP, host direct tagging, Spider Swing, soundboard, graphics presets, streamer mode and stream chat.
 
           APK:
-          - File: \`HyperViper-Launcher.apk\`
+          - File: HyperViper-Launcher.apk
           - Size: $SIZE bytes
-          - SHA-256: \`$HASH\`
+          - SHA-256: $HASH
 
-          Root is required. The Tag changes and Info ESP are tested on the PC test game, not yet in a live Quest game. If Tag Gun still does nothing, check the headset log for \`tag gun aim:\` and \`tag gun click:\` lines. Tag Self works as host (master client); the Tag page footer shows \`host=\`, \`mgr=\`, \`it=\` and \`direct=\`.
+          Root is required. The PC tests press every mod and check all help texts and translations. Live Quest testing is still needed for new features and game-specific behavior.
           EOF
           TITLE="HyperViper Root Menu $TAG (Build $BUILD)"
           if gh release view "$TAG" >/dev/null 2>&1; then

@@ -5,6 +5,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <ctime>
 #include <deque>
 #include <filesystem>
@@ -44,6 +45,10 @@ Mod toggle(char const* n, Need need, void (*tick)(Frame&), void (*off)() = nullp
 // ---- Choices ----
 int flySpeed = 1, boost = 1, armLength = 1, turnSpeed = 1;
 int platSize = 1, platShape = 0, platColor = 0, buildColor = 0, drawSize = 1;
+int maxSpeedSel = 0, blinkDist = 1;
+constexpr float kMaxSpeeds[]{5, 8, 12, 18, 30, 50};
+constexpr float kBlinkDists[]{3, 5, 10, 20};
+float jumpCharge = 0;
 constexpr float kFlySpeeds[]{5, 10, 20, 35};
 constexpr float kBoosts[][2]{{7.5f, 1.15f}, {8.5f, 1.3f}, {11, 1.6f}, {16, 2.2f}};
 constexpr float kArms[]{1.1f, 1.2f, 1.35f, 1.6f};
@@ -76,7 +81,7 @@ struct Pool {
     void clear() { while (!items.empty()) pop(); }
 };
 Pool ice{40, 3}, leftovers{12, 5}, builds{150, 0}, drawing{250, 0}, trails{90, 1.5}, crumbs{60, 30},
-    sparks{40, 0.4}, floors{36, 1.2}, shots{40, 5};
+    sparks{40, 0.4}, floors{36, 1.2}, shots{40, 5}, bridges{16, 6}, streaks{20, 0.4};
 
 // A fixed set of objects that follow the player while a mod is on.
 template <size_t N>
@@ -201,6 +206,8 @@ void platform(Frame& f, bool left) {
     }
 }
 Object underfoot, bigFloor;
+Props<1> movingPlatform, trampoline, railPlatform;
+Props<3> stepPlatforms;
 
 // ---- Teleporting ----
 struct Spot { bool set = false; Vec3 pos; std::string map; Object marker; };
@@ -654,6 +661,36 @@ void stickArms(Hands& h) {
     for (bool left : {false, true})
         if (auto hand = game::hand(left)) h.at[left] = h.at[left] + forward(hand->rot) * (kArms[armLength] - 1);
 }
+void tinyHands(Hands& h) { for (auto& p : h.at) p = h.head.pos + (p - h.head.pos) * 0.65f; }
+void giantHands(Hands& h) { for (auto& p : h.at) p = h.head.pos + (p - h.head.pos) * 1.45f; }
+void wideHands(Hands& h) {
+    for (bool left : {false, true}) h.at[left] = h.at[left] + right(h.head.rot) * (left ? -0.22f : 0.22f);
+}
+void crossedHands(Hands& h) {
+    Vec3 side = right(h.head.rot);
+    for (bool left : {false, true}) {
+        Vec3 off = h.at[left] - h.head.pos;
+        h.at[left] = h.head.pos + off - side * (2 * dot(off, side));
+    }
+}
+void highHands(Hands& h) { for (auto& p : h.at) p = p + kUp * 0.28f; }
+void lowHands(Hands& h) { for (auto& p : h.at) p = p - kUp * 0.32f; }
+void orbitHands(Hands& h) {
+    if (!h.in.rightGrab) return;
+    float a = turned(h, 4.0), c = std::cos(a), s = std::sin(a);
+    Vec3 side = right(h.head.rot), ahead = forward(h.head.rot);
+    for (bool left : {false, true}) {
+        Vec3 off = h.at[left] - h.head.pos;
+        float x = dot(off, side), z = dot(off, ahead);
+        h.at[left] = h.head.pos + side * (x * c - z * s) + ahead * (x * s + z * c) + kUp * off.y;
+    }
+}
+void waveHands(Hands& h) {
+    if (!h.in.rightGrab) return;
+    float w = std::sin(static_cast<float>(h.time) * 8) * 0.2f;
+    h.at[0] = h.at[0] + kUp * w;
+    h.at[1] = h.at[1] - kUp * w;
+}
 int timerSpeed = 3;
 constexpr float kTimers[]{0.1f, 0.5f, 0.75f, 1.25f, 1.5f, 2};
 float extended = 0;
@@ -718,11 +755,16 @@ Props<2> handCubes, lasers;
 Props<8> wings, fireflies;
 Props<6> tail;
 Props<1> companion;
+Props<2> devilHorns, glowingEyes, parrot;
+Props<4> heartOrbs, scarf;
+Props<8> footRing;
+Props<3> orbGroup;
 
 // ---- HUD ----
 Object hudText;
 bool hudSpeed, hudHeight, hudFps, hudClock, hudLobby, hudTravel, hudCompass, hudTimer, hudCoords, hudPlaytime,
-    hudFrames, hudFrameTime, hudAverage, hudMemory, hudAngle;
+    hudFrames, hudFrameTime, hudAverage, hudMemory, hudAngle, hudKmh, hudVel, hudTop, hudHand;
+float topSpeed = 0, handSpeed = 0;
 struct { double start = -1; long frames = 0; } session;
 double timerStart = 0;
 float travelled = 0, fps = 72;
@@ -739,7 +781,7 @@ void hud(Frame& f) {
     static Every ready;
     static int shown = 0;
     int lines = hudSpeed + hudHeight + hudFps + hudClock + hudLobby + hudTravel + hudCompass + hudTimer + hudCoords + hudPlaytime +
-                hudFrames + hudFrameTime + hudAverage + hudMemory + hudAngle;
+                hudFrames + hudFrameTime + hudAverage + hudMemory + hudAngle + hudKmh + hudVel + hudTop + hudHand;
     if (!lines) { hudText.destroy(); return; }
     float height = std::max(0.06f, 0.022f * static_cast<float>(lines));  // grows, so the text stays readable
     if (!hudText.alive() || lines != shown) { hudText.destroy(); hudText = Object::text({0.3f, height}, {1, 0.75f, 0.49f}); ready.last = -1; }
@@ -747,6 +789,22 @@ void hud(Frame& f) {
     // Floats above the right wrist, facing you
     Vec3 at = f.right.pos + kUp * (0.06f + height / 2);
     hudText.setPose({at, lookAlong(at - f.head.pos)});
+    if (hudTop) topSpeed = std::max(topSpeed, length(f.vel));
+    {
+        static Vec3 lastLeft, lastRight;
+        static double lastSample = -1;
+        if (hudHand) {
+            if (lastSample >= 0 && f.time > lastSample) {
+                float span = static_cast<float>(f.time - lastSample);
+                handSpeed = (length(f.left.pos - lastLeft) + length(f.right.pos - lastRight)) * 0.5f / span;
+            }
+            lastLeft = f.left.pos;
+            lastRight = f.right.pos;
+            lastSample = f.time;
+        } else {
+            lastSample = -1;
+        }
+    }
     if (!ready(0.2)) return;
     std::string s;
     auto line = [&s](char const* format, auto... v) {
@@ -782,6 +840,10 @@ void hud(Frame& f) {
     if (hudFrameTime) line("%.1f ms", 1000 / fps);
     if (hudAverage) line(tr("Average %.0f FPS").c_str(), static_cast<double>(session.frames) / std::max(1.0, clock_ - session.start));
     if (hudMemory) line(tr("Memory %ld MB").c_str(), memoryUsed());
+    if (hudKmh) line("%.1f km/h", length(f.vel) * 3.6);
+    if (hudVel) line("%.1f, %.1f, %.1f m/s", f.vel.x, f.vel.y, f.vel.z);
+    if (hudTop) line(tr("Top %.1f m/s").c_str(), topSpeed);
+    if (hudHand) line(tr("Hands %.1f m/s").c_str(), handSpeed);
     hudText.setText(s);
 }
 
@@ -1037,7 +1099,17 @@ Mod choice(char const* n, int* v, std::vector<char const*> o, Need need = Need::
 template <bool* Flag> Mod flag(char const* n, Need need = Need::None, int group = 0) {
     return toggle(n, need, nullptr, clearFlag<Flag>, setFlag<Flag>, group);
 }
-enum Group { kNoGroup, kGravityGroup, kTime, kSlide, kRain, kFog, kSound, kTurn, kHands, kCap, kCase, kScale, kStretch, kAutoHands, kGraphics, kFov };
+enum Group { kNoGroup, kGravityGroup, kTime, kSlide, kRain, kFog, kSound, kTurn, kHands, kCap, kCase, kScale, kStretch, kAutoHands, kGraphics, kFov, kDayCycle };
+void stormOn() { game::setRain(true); }
+void stormOff() {
+    bool rainRunning = false;
+    for (auto& c : categories())
+        for (auto& m : c.mods)
+            if (m.running && m.name == "Rain") rainRunning = true;
+    if (rainRunning) game::setRain(true);
+    else game::resetWeather();
+    game::resetFog();
+}
 
 std::vector<Category> build() {
     std::vector<Category> all;
@@ -1098,6 +1170,29 @@ std::vector<Category> build() {
                 if (std::fabs(v) > 0.3f) return barkFly(f);
         }),
         toggle("Zero Gravity Slingshot Fly [A]", Need::Move, [](Frame& f) { if (f.in.a) push(f, kUp * kGravity + forward(f.head.rot) * fly()); }),
+
+        toggle("Left Hand Fly [LG]", Need::Move, [](Frame& f) { if (f.in.leftGrab) glide(f, pointing(f.left), fly()); }),
+        toggle("Afterburner Fly [LG + RT]", Need::Move, [](Frame& f) {
+            if (f.in.rightTrigger > 0.5f) glide(f, forward(f.head.rot), fly() * (f.in.leftGrab ? 2.0f : 1));
+        }),
+        toggle("Rocket Fly [A]", Need::Move, [](Frame& f) {
+            if (!f.in.a) return;
+            push(f, kUp * kGravity);
+            push(f, forward(f.head.rot) * 34);
+            if (float s = length(f.vel); s > 65) f.vel = normalized(f.vel) * 65;
+        }),
+        toggle("Spiral Fly [A]", Need::Move, [](Frame& f) {
+            if (!f.in.a) return;
+            float t = seconds() * 7;
+            Vec3 dir = normalized(forward(f.head.rot) + right(f.head.rot) * (std::sin(t) * 0.55f) + kUp * (std::cos(t) * 0.55f));
+            glide(f, dir, fly());
+        }),
+        toggle("Hover Glide [B]", Need::Move, [](Frame& f) {
+            if (!f.in.b) return;
+            push(f, kUp * kGravity);
+            push(f, flat(forward(f.head.rot)) * 12);
+        }),
+        toggle("Backward Fly [Hold B]", Need::Move, [](Frame& f) { if (f.in.b) glide(f, forward(f.head.rot) * -1, fly() * 0.8f); }),
         choice("Fly Speed", &flySpeed, {"Slow", "Normal", "Fast", "Insane"}),
     }});
 
@@ -1215,6 +1310,47 @@ std::vector<Category> build() {
         toggle("Spider Swing [RT]", Need::Raycast, spiderSwing<0>, dropWeb<0>),
         toggle("Spider Swing [LT]", Need::Raycast, spiderSwing<1>, dropWeb<1>),
         choice("Spider Swing Power", &swingPower, {"Gentle", "Normal", "Strong"}),
+        toggle("Grip Launch [LG]", Need::Move, [](Frame& f) {
+            if (!f.pressed(&In::leftGrab)) return;
+            f.vel = f.vel + kUp * 8 + flat(forward(f.head.rot)) * 8;
+        }),
+        toggle("Grip Dash [RG]", Need::Move, [](Frame& f) {
+            if (f.pressed(&In::rightGrab)) f.vel = f.vel + pointing(f.right) * 9;
+        }),
+        toggle("Charge Jump [Hold LT]", Need::Move, [](Frame& f) {
+            if (f.in.leftTrigger > 0.5f) { jumpCharge = std::min(1.0f, jumpCharge + f.dt); return; }
+            if (jumpCharge > 0.05f) f.vel.y = std::max(f.vel.y, 6 + jumpCharge * 10);
+            jumpCharge = 0;
+        }, [] { jumpCharge = 0; }),
+        toggle("Bounce Pad [Hold LT]", Need::Touch, [](Frame& f) {
+            if (f.in.leftTrigger > 0.5f && (game::touching(true) || game::touching(false))) f.vel.y = std::max(f.vel.y, 10.0f);
+        }),
+        toggle("Sprint Assist [LS]", Need::Move, [](Frame& f) {
+            if (f.in.leftStick.y <= 0.3f) return;
+            Vec3 ahead = flat(forward(f.head.rot)), flatVel{f.vel.x, 0, f.vel.z};
+            if (dot(flatVel, ahead) < 16) push(f, ahead * 24);
+        }),
+        toggle("Tailwind [RT]", Need::Move, [](Frame& f) {
+            if (f.in.rightTrigger > 0.5f) push(f, flat(forward(f.head.rot)) * 18);
+        }),
+        toggle("Two Hand Boost [Grips]", Need::Move, [](Frame& f) {
+            if (f.in.leftGrab && f.in.rightGrab) push(f, forward(f.head.rot) * 26);
+        }),
+        toggle("Bonus Jump [B]", Need::Move, [](Frame& f) {
+            if (f.pressed(&In::b) && f.vel.y < 4) f.vel.y = 9;
+        }),
+        toggle("Slide Hop [A]", Need::Move, [](Frame& f) {
+            if (!f.pressed(&In::a)) return;
+            f.vel = f.vel + flat(forward(f.head.rot)) * 9 + kUp * 5;
+        }),
+        toggle("Zero Fall [Hold X]", Need::Move, [](Frame& f) {
+            if (f.in.x && f.vel.y < 0) f.vel.y = 0;
+        }),
+        choice("Max Speed", &maxSpeedSel, {"5", "8", "12", "18", "30", "50"}),
+        toggle("Custom Speed Limit", Need::Move, [](Frame& f) {
+            float cap = kMaxSpeeds[maxSpeedSel];
+            if (float s = length(f.vel); s > cap) f.vel = normalized(f.vel) * cap;
+        }),
     }});
 
     auto g = [](char const* n, void (*tick)(Frame&)) { return toggle(n, Need::Move, tick, nullptr, nullptr, kGravityGroup); };
@@ -1233,6 +1369,15 @@ std::vector<Category> build() {
         }),
         toggle("Float [Hold RT]", Need::Move, [](Frame& f) { if (f.in.rightTrigger > 0.5f) push(f, kUp * kGravity); }),
         toggle("Slam Down [LT]", Need::Move, [](Frame& f) { if (f.in.leftTrigger > 0.5f) push(f, kUp * -45); }),
+        g("Side Gravity", [](Frame& f) { push(f, right(f.head.rot) * kGravity); }),
+        g("Left Gravity", [](Frame& f) { push(f, right(f.head.rot) * -kGravity); }),
+        g("Forward Gravity", [](Frame& f) { push(f, forward(f.head.rot) * kGravity); }),
+        g("Backward Gravity", [](Frame& f) { push(f, forward(f.head.rot) * -kGravity); }),
+        g("Spinning Gravity", [](Frame& f) {
+            float a = seconds() * 2;
+            push(f, (right(f.head.rot) * std::cos(a) + forward(f.head.rot) * std::sin(a)) * kGravity);
+        }),
+        g("Gravity to Left Hand", [](Frame& f) { push(f, kUp * kGravity + normalized(f.left.pos - f.head.pos) * kGravity); }),
     }});
 
     all.push_back({"Platforms", {
@@ -1281,6 +1426,39 @@ std::vector<Category> build() {
             bigFloor = cube({30, 0.1f, 30}, kColors[platColor], true);
             bigFloor.setPose({f.head.pos - kUp * 1.3f, kNoTurn});
         }, [] { bigFloor.destroy(); }),
+        toggle("Moving Platform [Hold RG]", Need::None, [](Frame& f) {
+            if (!f.in.rightGrab) { movingPlatform.clear(); return; }
+            movingPlatform.ensure([](size_t) { return cube({0.9f, 0.06f, 0.9f}, kColors[platColor], true); });
+            movingPlatform.items[0].setColor(platformColor());
+            movingPlatform.items[0].setPose({f.head.pos - kUp * 1.15f, yaw(yawOf(f.head.rot))});
+        }, [] { movingPlatform.clear(); }),
+        toggle("Trampoline Platform [B]", Need::None, [](Frame& f) {
+            if (!f.in.b) { trampoline.clear(); return; }
+            trampoline.ensure([](size_t) { return cube({1.0f, 0.05f, 1.0f}, kColors[3], true); });
+            trampoline.items[0].setPose({f.head.pos - kUp * 1.15f, yaw(yawOf(f.head.rot))});
+            if (f.in.b && f.vel.y <= 0.5f) f.vel.y = 11;
+        }, [] { trampoline.clear(); }),
+        toggle("Bridge Builder [Both Grips]", Need::None, [](Frame& f) {
+            static Every ready;
+            if (!(f.in.leftGrab && f.in.rightGrab) || !ready(0.2)) return;
+            Vec3 d = flat(forward(f.head.rot));
+            auto o = cube({0.7f, 0.05f, 0.7f}, platformColor(), true);
+            o.setPose({f.head.pos - kUp * 1.15f + d, yaw(std::atan2(d.x, d.z))});
+            bridges.add(std::move(o));
+        }, [] { bridges.clear(); }),
+        toggle("Platform Steps [A]", Need::None, [](Frame& f) {
+            if (!f.pressed(&In::a)) return;
+            auto s = site(f, 1.4f);
+            stepPlatforms.ensure([](size_t) { return cube({0.8f, 0.08f, 0.45f}, kColors[platColor], true); });
+            for (size_t i = 0; i < 3; i++)
+                stepPlatforms.items[i].setPose(s.at * Pose{{0, 0.1f + static_cast<float>(i + 1) * 0.28f, 0.45f + static_cast<float>(i) * 0.5f}, kNoTurn});
+        }, [] { stepPlatforms.clear(); }),
+        toggle("Platform Rail [RG + RT]", Need::None, [](Frame& f) {
+            if (!(f.in.rightGrab && f.in.rightTrigger > 0.5f)) return;
+            railPlatform.ensure([](size_t) { return cube({0.35f, 0.06f, 7.0f}, kColors[platColor], true); });
+            Vec3 d = flat(forward(f.head.rot));
+            railPlatform.items[0].setPose({f.head.pos - kUp * 1.15f + d * 2.5f, yaw(std::atan2(d.x, d.z))});
+        }, [] { railPlatform.clear(); }),
     }});
 
     all.push_back({"Teleport", {
@@ -1329,6 +1507,33 @@ std::vector<Category> build() {
                 spots[i].marker.setPose({spots[i].pos + kUp, kNoTurn});
             }
         }, [] { for (auto& s : spots) s.marker.destroy(); }),
+        toggle("Aim Blink [B]", Need::Move, [](Frame& f) {
+            if (!f.pressed(&In::b)) return;
+            if (auto hit = game::raycast(f.head.pos, forward(f.head.rot), 60)) goHead(f, *hit - normalized(forward(f.head.rot)) * 0.4f + kUp * 0.5f);
+            else go(f, f.pos + forward(f.head.rot) * 8);
+        }),
+        toggle("Blink Back [X]", Need::Move, [](Frame& f) {
+            if (f.pressed(&In::x)) go(f, f.pos - forward(f.head.rot) * 5);
+        }),
+        toggle("Blink Down [A]", Need::Move, [](Frame& f) {
+            if (f.pressed(&In::a)) go(f, f.pos - kUp * 5);
+        }),
+        toggle("Hand Teleport [RG]", Need::Move, [](Frame& f) {
+            if (f.pressed(&In::rightGrab)) goHead(f, f.right.pos + kUp * 0.2f);
+        }),
+        toggle("Left Hand Teleport [LG]", Need::Move, [](Frame& f) {
+            if (f.pressed(&In::leftGrab)) goHead(f, f.left.pos + kUp * 0.2f);
+        }),
+        toggle("Random Teleport [A]", Need::Move, [](Frame& f) {
+            if (!f.pressed(&In::a)) return;
+            float a = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX) * 2 * kPi;
+            float r = 4 + 6 * static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+            go(f, f.pos + Vec3{std::cos(a) * r, 0.5f, std::sin(a) * r});
+        }),
+        choice("Blink Distance", &blinkDist, {"Small", "Normal", "Long", "Huge"}),
+        toggle("Custom Blink [B]", Need::Move, [](Frame& f) {
+            if (f.pressed(&In::b)) go(f, f.pos + forward(f.head.rot) * kBlinkDists[blinkDist]);
+        }),
     }});
 
     all.push_back({"Tag", {
@@ -1361,6 +1566,16 @@ std::vector<Category> build() {
         }, [] { autoTagState = {}; }),
         action("Tag Self", Need::Tag, [](Frame&) {
             if (game::tagSelf()) game::vibrate(false, 1, 0.15f);
+        }),
+        toggle("Tag Pulse [RT]", Need::Tag, [](Frame& f) {
+            static Every ready;
+            if (f.in.rightTrigger > 0.5f && ready(0.5) && game::reportTagsNear(f.pos, game::tagRange()) > 0) game::vibrate(false, 1, 0.1f);
+        }),
+        toggle("Tag Snap [A]", Need::Tag, [](Frame& f) {
+            if (f.pressed(&In::a) && game::reportTag(f.head.pos, forward(f.head.rot), game::tagRange())) game::vibrate(false, 1, 0.12f);
+        }),
+        toggle("Tag Snap Back [X]", Need::Tag, [](Frame& f) {
+            if (f.pressed(&In::x) && game::reportTag(f.head.pos, forward(f.head.rot) * -1, game::tagRange())) game::vibrate(false, 1, 0.12f);
         }),
     }, false, true});  // Tag mode is available in public lobbies too; the game still checks whether you are It
 
@@ -1418,6 +1633,66 @@ std::vector<Category> build() {
         }),
         choice("Build Color", &buildColor, colorNames()),
         choice("Brush Size", &drawSize, {"Thin", "Normal", "Thick"}),
+        action("Spawn Pillar", Need::None, [](Frame& f) {
+            auto s = site(f, 2);
+            for (int i = 0; i < 4; i++) piece(s, Shape::Cube, {0, 0.3f + static_cast<float>(i) * 0.55f, 0}, {0.6f, 0.5f, 0.6f});
+        }),
+        action("Spawn Pyramid", Need::None, [](Frame& f) {
+            auto s = site(f, 2.5f);
+            for (int layer = 0; layer < 4; layer++) {
+                int n = 4 - layer;
+                float y = 0.25f + static_cast<float>(layer) * 0.45f;
+                for (int x = 0; x < n; x++) for (int z = 0; z < n; z++)
+                    piece(s, Shape::Cube, {(static_cast<float>(x) - (n - 1) * 0.5f) * 0.6f, y, (static_cast<float>(z) - (n - 1) * 0.5f) * 0.6f}, {0.55f, 0.4f, 0.55f});
+            }
+        }),
+        action("Spawn Slide", Need::None, [](Frame& f) {
+            auto s = site(f, 2.5f);
+            for (int i = 0; i < 8; i++) piece(s, Shape::Cube, {0, 1.3f - static_cast<float>(i) * 0.15f, static_cast<float>(i) * 0.6f}, {1.4f, 0.08f, 0.55f}, tilt(-0.2f));
+        }),
+        action("Spawn Spiral", Need::None, [](Frame& f) {
+            auto s = site(f, 2.5f);
+            for (int i = 0; i < 14; i++) {
+                float a = static_cast<float>(i) * 0.65f;
+                piece(s, Shape::Cube, {std::cos(a) * 1.5f, 0.25f + static_cast<float>(i) * 0.28f, std::sin(a) * 1.5f}, {0.8f, 0.12f, 0.5f}, yaw(a));
+            }
+        }),
+        action("Spawn Maze", Need::None, [](Frame& f) {
+            auto s = site(f, 0.5f);
+            piece(s, Shape::Cube, {0, -0.05f, 0}, {7, 0.1f, 7});
+            for (float d : {-3.4f, 3.4f}) {
+                piece(s, Shape::Cube, {d, 1, 0}, {0.2f, 2, 7});
+                piece(s, Shape::Cube, {0, 1, d}, {7, 2, 0.2f});
+            }
+            piece(s, Shape::Cube, {-1, 1, -1}, {0.2f, 2, 4});
+            piece(s, Shape::Cube, {1, 1, 1}, {0.2f, 2, 4});
+            piece(s, Shape::Cube, {0, 1, -2}, {3, 2, 0.2f});
+            piece(s, Shape::Cube, {0, 1, 2}, {3, 2, 0.2f});
+        }),
+        action("Spawn Fort", Need::None, [](Frame& f) {
+            auto s = site(f, 0.5f);
+            piece(s, Shape::Cube, {0, -0.05f, 0}, {6, 0.1f, 6});
+            for (float x : {-2.6f, 2.6f}) for (float z : {-2.6f, 2.6f})
+                piece(s, Shape::Cube, {x, 1, z}, {0.5f, 2, 0.5f});
+            for (float d : {-2.6f, 2.6f}) {
+                piece(s, Shape::Cube, {0, 0.8f, d}, {5.2f, 1.4f, 0.2f});
+                piece(s, Shape::Cube, {d, 0.8f, 0}, {0.2f, 1.4f, 5.2f});
+            }
+        }),
+        action("Spawn Fountain", Need::None, [](Frame& f) {
+            auto s = site(f, 2.5f);
+            for (int i = 0; i < 8; i++) {
+                float a = static_cast<float>(i) * kPi / 4;
+                piece(s, Shape::Column, {std::cos(a) * 1.6f, 0.5f, std::sin(a) * 1.6f}, {0.22f, 0.5f, 0.22f});
+            }
+            piece(s, Shape::Ball, {0, 1.4f, 0}, {0.5f, 0.5f, 0.5f});
+        }),
+        action("Spawn Sky Island", Need::None, [](Frame& f) {
+            auto s = site(f, 2.5f);
+            piece(s, Shape::Cube, {0, 0.1f, 0}, {8, 0.2f, 8});
+            piece(s, Shape::Cube, {0, -0.65f, 0}, {4, 1.2f, 4});
+            for (float x : {-3.0f, 3.0f}) piece(s, Shape::Column, {x, 0.8f, 0}, {0.25f, 0.6f, 0.25f});
+        }),
         action("Undo Last Piece", Need::None, [](Frame&) { if (!builds.items.empty()) { builds.items.back().first.destroy(); builds.items.pop_back(); } }),
         action("Clear Builds", Need::None, [](Frame&) { builds.clear(); }),
         action("Clear Drawing", Need::None, [](Frame&) { drawing.clear(); }),
@@ -1515,6 +1790,73 @@ std::vector<Category> build() {
                        pointing(f.right) * (6.0f + std::sin(a) * 2.0f) + kUp * (9.0f + std::cos(a * 1.3f) * 2.0f), 0.07f,
                        rainbow(a));
         }),
+        toggle("Devil Horns", Need::None, [](Frame& f) {
+            devilHorns.ensure([](size_t) { return cube({0.045f, 0.16f, 0.045f}, {0.95f, 0.1f, 0.1f}); });
+            for (size_t i = 0; i < 2; i++) {
+                float side = i ? 1.0f : -1.0f;
+                devilHorns.items[i].setPose(f.head * Pose{{side * 0.11f, 0.2f, 0.02f}, euler(0, 0, side * -18)});
+            }
+        }, [] { devilHorns.clear(); }),
+        toggle("Heart Orbs", Need::None, [](Frame& f) {
+            heartOrbs.ensure([](size_t i) { return ball(0.055f, i % 2 ? Color{1, 0.35f, 0.6f} : Color{1, 0.55f, 0.75f}); });
+            float t = seconds();
+            for (size_t i = 0; i < 4; i++) {
+                float a = t * 1.4f + static_cast<float>(i) * kPi / 2;
+                heartOrbs.items[i].setPose({f.head.pos + Vec3{std::cos(a) * 0.32f, 0.28f + std::sin(t * 2 + static_cast<float>(i)) * 0.08f, std::sin(a) * 0.32f}, kNoTurn});
+            }
+        }, [] { heartOrbs.clear(); }),
+        toggle("Shoulder Parrot", Need::None, [](Frame& f) {
+            parrot.ensure([](size_t i) { return ball(i ? 0.055f : 0.075f, i ? Color{1, 0.85f, 0.15f} : Color{0.2f, 0.85f, 0.3f}); });
+            Pose where = f.head * Pose{{0.28f, -0.22f, 0.02f}, kNoTurn};
+            float bob = std::sin(seconds() * 4) * 0.02f;
+            parrot.items[0].setPose({{where.pos.x, where.pos.y + bob, where.pos.z}, kNoTurn});
+            parrot.items[1].setPose({{where.pos.x, where.pos.y + 0.105f + bob, where.pos.z}, kNoTurn});
+        }, [] { parrot.clear(); }),
+        toggle("Sprint Lines", Need::Move, [](Frame& f) {
+            static Every ready;
+            float speed = length(f.vel);
+            if (speed < 2.5f || !ready(0.04)) return;
+            Vec3 d = normalized(f.vel), side = normalized(cross(d, kUp));
+            if (length(side) < 0.01f) side = right(f.head.rot);
+            float a = seconds() * 9.7f;
+            auto o = cube({0.015f, 0.015f, 0.28f}, {0.9f, 0.95f, 1});
+            Vec3 at = torso(f) + side * (std::sin(a * 3.1f) * 0.35f) + kUp * (std::cos(a) * 0.25f);
+            o.setPose({at, lookAlong(d)});
+            streaks.add(std::move(o));
+        }, [] { streaks.clear(); }),
+        toggle("Glowing Eyes", Need::None, [](Frame& f) {
+            glowingEyes.ensure([](size_t) { return ball(0.04f, {0.3f, 1, 1}); });
+            for (bool left : {false, true}) {
+                Vec3 at = f.head.pos + rotate(f.head.rot, {left ? -0.065f : 0.065f, 0.03f, 0.13f});
+                glowingEyes.items[left ? 1 : 0].setPose({at, kNoTurn});
+            }
+        }, [] { glowingEyes.clear(); }),
+        toggle("Scarf", Need::None, [](Frame& f) {
+            scarf.ensure([](size_t) { return cube({0.11f, 0.045f, 0.11f}, {0.9f, 0.15f, 0.15f}); });
+            Pose back{f.head.pos - kUp * 0.25f, yaw(yawOf(f.head.rot))};
+            for (size_t i = 0; i < 4; i++) {
+                float n = static_cast<float>(i);
+                scarf.items[i].setPose(back * Pose{{std::sin(seconds() * 3 - n) * 0.035f * n, -n * 0.02f, -0.16f - n * 0.1f}, yaw(seconds() * 0.5f)});
+            }
+        }, [] { scarf.clear(); }),
+        toggle("Ground Ring", Need::None, [](Frame& f) {
+            footRing.ensure([](size_t) { return ball(0.045f, {0.25f, 0.8f, 1}); });
+            Vec3 at = f.head.pos - kUp * 0.95f;
+            for (size_t i = 0; i < 8; i++) {
+                float a = seconds() * 1.5f + static_cast<float>(i) * kPi / 4;
+                footRing.items[i].setPose({at + Vec3{std::cos(a) * 0.55f, 0.05f, std::sin(a) * 0.55f}, kNoTurn});
+            }
+        }, [] { footRing.clear(); }),
+        toggle("Orbiting Orbs [A]", Need::None, [](Frame& f) {
+            orbGroup.ensure([](size_t) { return ball(0.06f, kColors[0]); });
+            float pace = f.in.a ? 5.0f : 1.8f, t = seconds();
+            for (size_t i = 0; i < 3; i++) {
+                float a = t * pace + static_cast<float>(i) * 2 * kPi / 3;
+                Vec3 at = f.head.pos + Vec3{std::cos(a) * 0.45f, 0.35f + std::sin(t * 2 + static_cast<float>(i)) * 0.12f, std::sin(a) * 0.45f};
+                orbGroup.items[i].setColor(rainbow(t * 0.25f + static_cast<float>(i) / 3));
+                orbGroup.items[i].setPose({at, kNoTurn});
+            }
+        }, [] { orbGroup.clear(); }),
     }});
 
     {
@@ -1539,7 +1881,7 @@ std::vector<Category> build() {
         action("Night", Need::Sky, [](Frame&) { game::setTimeOfDay(0); }),
         action("Next Time of Day", Need::Sky, [](Frame&) { game::stepTimeOfDay(1); }),
         action("Previous Time of Day", Need::Sky, [](Frame&) { game::stepTimeOfDay(-1); }),
-        toggle("Fast Day Cycle", Need::Sky, [](Frame&) { static Every ready; if (ready(4)) game::stepTimeOfDay(1); }, game::resetTimeOfDay),
+        toggle("Fast Day Cycle", Need::Sky, [](Frame&) { static Every ready; if (ready(4)) game::stepTimeOfDay(1); }, game::resetTimeOfDay, nullptr, kDayCycle),
         action("Reset Time", Need::Sky, [](Frame&) { game::resetTimeOfDay(); }),
         toggle("Rain", Need::Weather, nullptr, game::resetWeather, [] { game::setRain(true); }, kRain),
         toggle("Clear Skies", Need::Weather, nullptr, game::resetWeather, [] { game::setRain(false); }, kRain),
@@ -1550,6 +1892,19 @@ std::vector<Category> build() {
         fog("Toxic Fog", [](Frame&) { game::setFog({0.3f, 0.9f, 0.2f, 0.5f}, 30, 10, 40); }),
         fog("Rainbow Fog", [](Frame&) { Color c = rainbow(seconds() * 0.1f); c.a = 0.5f; game::setFog(c, 30, 10, 40); }),
         toggle("Fullbright", Need::Light, [](Frame&) { game::setFullbright(true); }, [] { game::setFullbright(false); }),
+        fog("Red Fog", [](Frame&) { game::setFog({1, 0.15f, 0.15f, 0.5f}, 30, 10, 40); }),
+        fog("Purple Fog", [](Frame&) { game::setFog({0.55f, 0.2f, 0.9f, 0.5f}, 30, 10, 40); }),
+        fog("Sunset Fog", [](Frame&) { game::setFog({1, 0.5f, 0.2f, 0.5f}, 30, 10, 40); }),
+        fog("Dark Fog", [](Frame&) { game::setFog({0.02f, 0.02f, 0.04f, 0.75f}, 20, 4, 28); }),
+        toggle("Slow Day Cycle", Need::Sky, [](Frame&) { static Every ready; if (ready(12)) game::stepTimeOfDay(1); }, game::resetTimeOfDay, nullptr, kDayCycle),
+        action("Time Forward 3", Need::Sky, [](Frame&) { for (int i = 0; i < 3; i++) game::stepTimeOfDay(1); }),
+        action("Time Back 3", Need::Sky, [](Frame&) { for (int i = 0; i < 3; i++) game::stepTimeOfDay(-1); }),
+        toggle("Thunderstorm", Need::Weather, [](Frame&) {
+            static Every ready;
+            if (!ready(0.12)) return;
+            float flash = 0.5f + 0.5f * std::sin(seconds() * 23) * std::sin(seconds() * 7);
+            game::setFog({0.05f, 0.06f, 0.1f, 0.7f + 0.25f * flash}, 14, 2, 25);
+        }, stormOff, stormOn, kFog),
     }});
 
     all.push_back({"Movement", {
@@ -1601,6 +1956,16 @@ std::vector<Category> build() {
             static Every ready;
             if (ready(0.05)) for (bool left : {true, false}) game::vibrate(left, 1, 0.06f);
         }),
+        handMod<tinyHands>("Tiny Hands"), handMod<giantHands>("Giant Hands"),
+        handMod<wideHands>("Wide Hands"), handMod<crossedHands>("Crossed Hands"),
+        handMod<highHands>("High Hands"), handMod<lowHands>("Low Hands"),
+        handMod<orbitHands>("Hand Orbit [RG]"), handMod<waveHands>("Wave Hands [RG]"),
+        toggle("Stick Spin [LS]", Need::Turn, [](Frame& f) {
+            if (std::fabs(f.in.leftStick.x) > 0.3f) game::turn(f.in.leftStick.x * 180 * f.dt);
+        }, nullptr, nullptr, kTurn),
+        toggle("Trigger Spin [RT]", Need::Turn, [](Frame& f) {
+            if (f.in.rightTrigger > 0.5f) game::turn(300 * f.dt);
+        }, nullptr, nullptr, kTurn),
     }});
 
     all.push_back(soundCategory());
@@ -1614,6 +1979,10 @@ std::vector<Category> build() {
         flag<&hudCoords>("Coordinate Overlay"), flag<&hudPlaytime>("Playtime Overlay"), flag<&hudFrames>("Frame Counter Overlay"),
         flag<&hudFrameTime>("Frametime Counter"), flag<&hudAverage>("Average FPS Counter"), flag<&hudMemory>("Memory Overlay"), flag<&hudAngle>("Angle Overlay"),
         action("Reset Distance", Need::None, [](Frame&) { travelled = 0; }),
+        flag<&hudKmh>("Speed in km/h"),
+        flag<&hudVel>("Velocity XYZ"),
+        toggle("Highest Speed", Need::None, nullptr, [] { hudTop = false; topSpeed = 0; }, [] { hudTop = true; topSpeed = 0; }),
+        flag<&hudHand>("Hand Speed"),
     }});
 
     all.push_back({"Performance", {
@@ -1626,6 +1995,9 @@ std::vector<Category> build() {
         toggle("Ultra Graphics", Need::Graphics, nullptr, restoreGfx, [] { applyGfx(2.0f, 0, 2, 500); }, kGraphics),
         toggle("Mute Game", Need::Volume, nullptr, [] { game::setVolume(1); }, [] { game::setVolume(0); }, kSound),
         toggle("Half Volume", Need::Volume, nullptr, [] { game::setVolume(1); }, [] { game::setVolume(0.5f); }, kSound),
+        toggle("High Detail Models", Need::Lod, nullptr, restoreQuality<&oldLod, Quality::Lod>, [] { oldLod = game::quality(Quality::Lod); game::setQuality(Quality::Lod, 1.8f); }, kGraphics),
+        toggle("Crisp Edges", Need::Smoothing, nullptr, restoreQuality<&oldSmoothing, Quality::AntiAliasing>, [] { oldSmoothing = game::quality(Quality::AntiAliasing); game::setQuality(Quality::AntiAliasing, 8); }, kGraphics),
+        toggle("Far View Distance", Need::View, nullptr, [] { game::setViewDistance(oldView); }, [] { oldView = game::viewDistance(); game::setViewDistance(1000); }, kGraphics),
     }});
 
     all.push_back({"Menu Settings", {
@@ -1840,7 +2212,7 @@ void pauseMods() {
     for (auto& c : categories())
         if (!c.alwaysAllowed && !c.publicTag)
             for (auto& m : c.mods) setRunning(m, false);
-    for (auto* p : {&ice, &leftovers, &builds, &drawing, &trails, &crumbs, &sparks, &floors, &shots, &dropped}) p->clear();
+    for (auto* p : {&ice, &leftovers, &builds, &drawing, &trails, &crumbs, &sparks, &floors, &shots, &dropped, &bridges, &streaks}) p->clear();
     clearEsp();
     soundboard::stopAll();
     game::setCollisions(true);
@@ -1914,6 +2286,10 @@ void loadMods(std::string const& path, std::string const& oldPath) {
                     if (!found && m.restoreChoice) m.restoreChoice(value);
                 }
                 if (m.kind != Mod::Toggle || !game::has(m.need) || (crashed && !c.alwaysAllowed)) continue;
+                if (m.group)
+                    for (auto& c2 : categories())
+                        for (auto& other : c2.mods)
+                            if (&other != &m && other.group == m.group) { other.enabled = false; setRunning(other, false); }
                 m.enabled = true;
                 count++;
                 if (c.alwaysAllowed || c.publicTag) setRunning(m, true);
@@ -1950,7 +2326,7 @@ void tickMods(Frame& f) {
         for (auto& m : c.mods)
             if (m.running && m.tick) m.tick(f);
     game::setCollisions(!noclipWanted);
-    for (auto* p : {&ice, &leftovers, &trails, &crumbs, &sparks, &floors, &shots}) p->expire();
+    for (auto* p : {&ice, &leftovers, &trails, &crumbs, &sparks, &floors, &shots, &bridges, &streaks}) p->expire();
     hud(f);
     enabledList(f);
     if (guardUntil < 0) guardUntil = f.time + 10;
